@@ -1746,6 +1746,23 @@ guard_who_end:  db 10, 0
 ; system's programs, and the one chosen starts and the screen is split again in as many parts - with it in the part
 ; that was empty. -> rax: 0 nothing asked, 4 or 9 the parts to come back to (and it is forgotten).
 split_empty_asked: dq 0
+; v3.4.03 (T09): the desk slides while Shift is HELD - key_mods tells only what went with the last key, so this asks
+; the keyboard's own state. -> rax: 1 Shift, 2 Ctrl, 4 Alt, added.
+keys_held_service:
+        xor eax,eax
+        cmp byte [rel key_shift],0x0
+        je short keys_held_ctrl
+        or eax,0x1
+keys_held_ctrl:
+        cmp byte [rel key_ctrl],0x0
+        je short keys_held_alt
+        or eax,0x2
+keys_held_alt:
+        cmp byte [rel key_alt],0x0
+        je short keys_held_done
+        or eax,0x4
+keys_held_done:
+        retq
 split_empty_service:
         xor eax,eax
         xchg rax,[rel split_empty_asked]
@@ -1886,6 +1903,8 @@ split_service:                          ; stands for the end of the programs fun
         je near task_close_service
         cmp rdi,0x30                    ; v3.4.00 (T03): an empty part of the split screen was clicked
         je near split_empty_service
+        cmp rdi,0x31                    ; v3.4.03 (T09): which of Shift, Ctrl, Alt are held now
+        je near keys_held_service
 split_not_store:
         cmp rdi,0x15                    ; v3.1.02: how big the program's window is now
         je near window_service

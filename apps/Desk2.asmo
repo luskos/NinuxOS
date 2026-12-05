@@ -84,6 +84,12 @@ over_h = 0
 menu_for = -1   # the icon the menu is for, -1: the desk itself
 task_at = 0     # v3.3.99 (T178): the program whose bubble's menu is open
 split_back = 0  # v3.4.00 (T03): an empty part was clicked - split again in so many parts once a program starts
+VX = 0          # v3.4.03 (T09 - T11): how far the desk is slid now, in dots (the icons and, with parallax, the wallpaper)
+VY = 0
+FX = 0          # where a free slide was let go
+FY = 0
+SLIDE = 0       # T10: 0 by pages (let go, it turns to the next desktop or back), 1 freely (it stays where let go)
+PARA = 0        # T11: 1 - freely, the wallpaper goes a quarter as far as the hand (the object desk_slide keeps both)
 menu_x = 0      # where the right button was pressed
 menu_y = 0
 seen_notes = -1 # how long the text `notices` was when it was last looked at (v3.1.46, T19)
@@ -211,14 +217,58 @@ def _collect():
         page = pages - 1
 
 
+def _sx(n):
+    # v3.4.03 (T09): where icon n stands on the screen: its desktop beside this one, the desk slid by VX, VY
+    return PX[n] + (PG[n] - page) * sw + VX
+
+
+def _sy(n):
+    return PY[n] + VY
+
+
 def _at(mx, my):
     # which icon is there; -1: none
     n = len(ITEMS) - 1
     while n >= 0:
-        if PG[n] == page and mx >= PX[n] + 16 and mx < PX[n] + 80 and my >= PY[n] and my < PY[n] + 76:
+        x = _sx(n)
+        y = _sy(n)
+        if mx >= x + 16 and mx < x + 80 and my >= y and my < y + 76:
             return n
         n = n - 1
     return -1
+
+
+def _wall():
+    # the wallpaper; v3.4.03 (T11): slid freely with parallax, it goes a quarter as far, in four pieces round the edge
+    if SLIDE == 0 or PARA == 0 or (VX == 0 and VY == 0):
+        image_fit(0, 0, sw, sh, "desktop")
+        return 0
+    px = VX // 4
+    while px < 0:
+        px = px + sw
+    while px >= sw:
+        px = px - sw
+    py = VY // 4
+    while py < 0:
+        py = py + sh
+    while py >= sh:
+        py = py - sh
+    image_fit(px - sw, py - sh, sw, sh, "desktop")
+    image_fit(px, py - sh, sw, sh, "desktop")
+    image_fit(px - sw, py, sw, sh, "desktop")
+    image_fit(px, py, sw, sh, "desktop")
+    return 1
+
+
+def _slide_load():
+    global SLIDE, PARA
+    t = load_text("desk_slide")
+    SLIDE = 0
+    PARA = 0
+    if "free" in t:
+        SLIDE = 1
+    if "parallax" in t:
+        PARA = 1
 
 
 # ---------------------------------------------------------------- drawing
@@ -259,8 +309,8 @@ def _net_icon(x, y, on, letter):
 
 
 def _icon(n):
-    x = PX[n]
-    y = PY[n]
+    x = _sx(n)
+    y = _sy(n)
     i = ITEMS[n]
     k = KIND[n]
     if k == 4:
@@ -460,12 +510,14 @@ def _all():
     over = 0                                    # whatever lay over the desk is drawn over
     over_keep = 0
     toast_on = 0
-    image_fit(0, 0, sw, sh, "desktop")          # the wallpaper is the DATA of the old desktop object
+    _wall()                                     # the wallpaper is the DATA of the old desktop object
     _peek(0)                                    # v3.2.21: the curtain shows a little at the top
     bar_keep = 0                                # (the screen is new: the taskbar keeps what lies under it anew)
     n = 0
     while n < len(ITEMS):
-        if PG[n] == page:
+        x = _sx(n)                              # v3.4.03: every icon that is on the screen, of whichever desktop
+        y = _sy(n)
+        if x > 0 - CW and x < sw and y > 0 - CH and y < sh - TB:
             _icon(n)
         n = n + 1
     _taskbar()
@@ -647,7 +699,7 @@ def _card(n):
         if len(lines[j]) > w:
             w = len(lines[j])
         j = j + 1
-    _over_open(PX[n] + 84, PY[n] + 8, w * 8 + 28, len(lines) * 20 + 16, 2)
+    _over_open(_sx(n) + 84, _sy(n) + 8, w * 8 + 28, len(lines) * 20 + 16, 2)
     j = 0
     while j < len(lines):
         c = _c("text_dim")
@@ -819,7 +871,7 @@ def _bag(n):
     if len(BAGN) == 0:
         return 0
     lab = ob_meta(ITEMS[n], "label")
-    _over_open(PX[n] + 70, PY[n] - 60, 288, 48 + ((len(BAGN) + 2) // 3) * 96, 3)
+    _over_open(_sx(n) + 70, _sy(n) - 60, 288, 48 + ((len(BAGN) + 2) // 3) * 96, 3)
     text(over_x + 144 - len(lab) * 4, over_y + 10, lab, _c("text"))
     j = 0
     while j < len(BAGN):
@@ -1143,12 +1195,30 @@ def _open(n, itself):
 
 def _do(act):
     # what a line of a menu does; 1: leave the desktop
-    global drawer, task_at
+    global drawer, task_at, SLIDE, PARA, VX, VY, FX, FY
     n = menu_for
     name = ""
     if n >= 0 and n < len(ITEMS):
         name = ob_meta(ITEMS[n], "name")
-    if act == "task_close":                     # v3.3.99 (T178): the bubble's menu
+    if act == "slide" or act == "parallax":     # v3.4.03 (T10, T11): kept in the object desk_slide
+        if act == "slide":
+            SLIDE = 1 - SLIDE
+        else:
+            PARA = 1 - PARA
+            SLIDE = 1
+        t = "pages"
+        if SLIDE == 1:
+            t = "free"
+        if PARA == 1:
+            t = t + " parallax"
+        save_text("desk_slide", t)
+        VX = 0
+        VY = 0
+        FX = 0
+        FY = 0
+        _all()
+        _say("Shift held and the desk pulled: it slides " + t + ".")
+    elif act == "task_close":                   # v3.3.99 (T178): the bubble's menu
         if task_at > 0:
             task_close(task_at)
         task_at = 0
@@ -1240,8 +1310,15 @@ def _do(act):
 
 def _move(n, mx, my):
     # the icon n was let go at mx, my: it stands there from now on
-    x = mx - 48
-    y = my - 30
+    x = mx - 48 - VX                            # (v3.4.03: on the desk as it lies, slid or not)
+    y = my - 30 - VY
+    g = page
+    while x < 0 and g > 0:                      # slid freely: the desktop it was let go on
+        x = x + sw
+        g = g - 1
+    while x > sw - CW and g < 8:
+        x = x - sw
+        g = g + 1
     if x < 0:
         x = 0
     if y < 0:
@@ -1250,11 +1327,10 @@ def _move(n, mx, my):
         x = sw - CW
     if y > sh - TB - CH:
         y = sh - TB - CH
-    g = page                                    # let go at the left or right edge: the desktop on that side
-    if mx < 10 and page > 0:
+    if mx < 10 and page > 0 and VX == 0:        # let go at the left or right edge: the desktop on that side
         g = page - 1
         x = sw - CW - 16
-    elif mx > sw - 10 and page < 8:
+    elif mx > sw - 10 and page < 8 and VX == 0:
         g = page + 1
         x = 16
     name = ob_meta(ITEMS[n], "name")
@@ -1367,14 +1443,20 @@ def _right(mx, my):
         _menu(mx, my, ["Back to the cabinet", "Settings", "Files", "The shell"],
               ["root", "settings", "files", "shell"], -1)
     else:
-        _menu(mx, my, ["Settings", "Files", "All at once: 4", "All at once: 9", "Tidy the icons", "The shell", "English", "The system's menu ..."],
-              ["settings", "files", "split4", "split9", "tidy", "shell", "english", "system"], -1)
+        sl = "Slide: freely"                    # v3.4.03 (T10, T11): Shift held and the desk pulled - by pages or freely
+        if SLIDE == 1:
+            sl = "Slide: by pages"
+        pa = "Parallax: on"
+        if PARA == 1:
+            pa = "Parallax: off"
+        _menu(mx, my, ["Settings", "Files", "All at once: 4", "All at once: 9", "Tidy the icons", sl, pa, "The shell", "English", "The system's menu ..."],
+              ["settings", "files", "split4", "split9", "tidy", "slide", "parallax", "shell", "english", "system"], -1)
     return 0
 
 
 def run(a, b):
     _look_tell()
-    global sw, sh, rows, seen_tasks, seen_notes, bag_hover, peek_lit, split_back
+    global sw, sh, rows, seen_tasks, seen_notes, bag_hover, peek_lit, split_back, VX, VY, FX, FY, page
     sw = screen_w()
     sh = screen_h()
     rows = (sh - TB - 18) // CH
@@ -1385,6 +1467,7 @@ def run(a, b):
         ob_call("login", "show", sw, sh)        # (apps/Login.asmo: it returns when the desk may open)
     ob_call("switches", "start", 0, 0)          # v3.3.45 (T169): the `sys` lines of autorun, once a start (apps/Switches.asmo)
     _places_load()
+    _slide_load()
     _collect()
     _all()
     seen_notes = len(_notes())
@@ -1395,6 +1478,8 @@ def run(a, b):
     held_x = 0
     held_y = 0
     carried = 0         # v3.1.02 (T04): 1 while the icon held goes with the mouse
+    sliding = 0         # v3.4.03 (T09): 1 while the desk is pulled
+    slid_t = 0
     carry_keep = 0      # what the screen showed under it (rect_save)
     rest_x = 0          # where the mouse rests, and since when
     rest_y = 0
@@ -1441,9 +1526,40 @@ def run(a, b):
                     held = _at(mx, my)
                     held_x = mx
                     held_y = my
-                if held < 0:
+                if held < 0 and over == 0 and drawer < 0 and my < sh - TB and my >= 6 and keys_held() % 2 == 1:
+                    sliding = 1                 # v3.4.03 (T09): Shift held, an empty place pressed - the desk is slid
+                    held_x = mx
+                    held_y = my
+                    slid_t = ticks()
+                elif held < 0:
                     if _click(mx, my) == 1:
                         break
+                rest_done = 1
+            elif b2 == 1 and old_b == 1 and sliding == 1:
+                if ticks() - slid_t >= 3:       # (drawn anew at most 33 times a second)
+                    slid_t = ticks()
+                    VX = mx - held_x
+                    VY = my - held_y
+                    if SLIDE == 1:
+                        VX = FX + VX
+                        VY = FY + VY
+                    if VY > 0:
+                        VY = 0
+                    _all()
+            elif b2 == 0 and old_b == 1 and sliding == 1:
+                sliding = 0
+                dx = mx - held_x
+                if SLIDE == 1:                  # freely: it stays where it was let go
+                    FX = VX
+                    FY = VY
+                else:                           # by pages: far enough to a side, the desktop there; else back
+                    VX = 0
+                    VY = 0
+                    if dx < 0 - sw // 5 and page + 1 < pages:
+                        page = page + 1
+                    elif dx > sw // 5 and page > 0:
+                        page = page - 1
+                _all()
                 rest_done = 1
             elif b2 == 1 and old_b == 1 and held >= 0 and held < len(ITEMS) and drawer < 0:
                 # v3.1.02 (T04): the icon taken hold of sticks to the mouse and goes with it
@@ -1465,8 +1581,8 @@ def run(a, b):
                     carry_keep = rect_save(cx, cy, CW, CH)
                     was_x = PX[held]
                     was_y = PY[held]
-                    PX[held] = cx
-                    PY[held] = cy
+                    PX[held] = cx - (PG[held] - page) * sw - VX
+                    PY[held] = cy - VY
                     _icon(held)
                     PX[held] = was_x
                     PY[held] = was_y

@@ -2213,6 +2213,9 @@ sys_task_close:                         ; v3.3.99 (T178): (a place) that program
 sys_split_empty:                        ; v3.4.00 (T03): -> 4 or 9 when an empty part of the split screen was clicked, else 0
         mov edi, 0x30
         NINUX_API 0x118
+sys_keys_held:                          ; v3.4.03 (T09): -> 1 Shift, 2 Ctrl, 4 Alt (added) held now
+        mov edi, 0x31
+        NINUX_API 0x118
 sys_tasks_changes:                      ; -> a number that grows whenever a program starts, ends or comes to the top
         mov edi, 4
         NINUX_API 0x118

@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.02 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.03 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -988,9 +988,9 @@ the formats and the rest we shall think of later." So these three stand before t
 - [x] **T06. Snapping of windows** - to an edge, to one another. [v3.1.02: written; to be seen by the owner.]
 - [x] **T07. Alt + Tab** - from window to window. [v3.1.02: written; to be seen by the owner.]
 - [ ] **T08. The interface can slide** - the system cannot slide anything yet (lists, pages, panels). [v3.4.02: pyton/slide.ptn - a list held and pulled goes with the hand and glides on when let go; Files first. Left: the other lists, pages and panels, the mouse's wheel.]
-- [ ] **T09. The desk slides** - Shift held, an empty place of the desk pressed, and the desk is slid as on a phone, in any direction.
-- [ ] **T10. The desk slides freely or by a grid** - a choice.
-- [ ] **T11. The desk without an end, with parallax** - as in games; an option that is on only if one wants it so.
+- [ ] **T09. The desk slides** - Shift held, an empty place of the desk pressed, and the desk is slid as on a phone, in any direction. [v3.4.03: done - Shift held, the desk pulled; to be seen by the owner.]
+- [ ] **T10. The desk slides freely or by a grid** - a choice. [v3.4.03: done - the desk's menu, "Slide: by pages / freely".]
+- [ ] **T11. The desk without an end, with parallax** - as in games; an option that is on only if one wants it so. [v3.4.03: done - "Parallax: on" in the desk's menu, freely only.]
 - [ ] **T12. XML** - a format that helps make the interface fluid. [v3.1.03: read and written in PyTon (pyton/formats.ptn), tried. Left: an interface drawn from such a description - with T45, Interfacer.]
 - [ ] **T13. JSON** - the same. [v3.1.03: as T12.]
 - [ ] **T14. CSV** - the same. [v3.1.03: as T12.]
@@ -1734,6 +1734,15 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.03** **T09, T10, T11: the desk slides.** Shift held, an empty place of the desk pressed and pulled: the desk goes with the
+hand, in any direction - its icons, and the icons of the desktops beside it come in from the side (a new programs
+function 0x31, `keys_held` in PyTon, tells which of Shift, Ctrl, Alt are held now: key_mods tells only what went with
+the last key). T10, the choice, in the desk's own menu (the right button on the desk): "Slide: by pages" - let go a
+fifth of the screen to a side, the next desktop; less, back - or "Slide: freely" - the desk stays where it was let go,
+the desktops lie side by side as one plane, an icon put down goes to the desktop it was let go on. T11, "Parallax: on"
+(freely only): the wallpaper goes a quarter as far as the hand, round and round - the desk has no end. Kept in the
+object desk_slide; a free slide starts again at its place at every start. Desk2 is 115 KB now (its old note said ~104:
+it has been past that since v3.3.45 and runs).
 - [ ] **v3.4.02** **T08, the first step: a list slides by the hand.** The owner: the system cannot slide anything yet. pyton/slide.ptn,
 a library for every program: a list held with the left button and pulled up or down goes with the hand, a row per
 row's height of the pull; let go while it moves, it glides on, slows down by itself and stops (or stops at an end);
@@ -5309,7 +5318,11 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.02):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.03):
+      149. (v3.4.03, T09 - T11) Shift held, an empty place of the desk pressed and pulled: the desk follows; by pages, let go far to
+a side - the next desktop (with two desktops: an icon pulled to the right edge makes the second); the right button on
+the desk, "Slide: freely" - it stays where let go, icons can still be opened and moved; "Parallax: on" - the wallpaper
+goes along slower. Without Shift a press on the desk does what it did.
       148. (v3.4.02, T08) Files: hold a row and pull up or down - the list goes with the hand; pull quickly and let go - it glides
 on and slows down; a short click still chooses a row, a second click on it opens it; the arrows and PgUp / PgDn as before.
       147. (v3.4.01, T05) Console, Search, Mail, Ask, Device and Projector: each opens and works as before (they are compiled anew -

@@ -471,3 +471,10 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [ ] **Files**: hold a row and pull - the list goes with the hand; a quick pull let go glides on and slows down; a
   short click chooses a row, a second click opens it. Under Python: test/slide/slide_test.py. Built in a copy, not run.
   **Result:**
+
+### v3.4.03 - the desk slides (T09, T10, T11) - to try
+- [ ] **Shift held, an empty place pulled**: the desk follows the hand; by pages, far enough to a side - the next desktop;
+  the desk's menu "Slide: freely" - it stays where let go, icons still open and move; "Parallax: on" - the wallpaper
+  goes slower. Without Shift as before. Desk2 is 115 KB (past its old ~104 KB note - to see that it starts). Built in a
+  copy, not run.
+  **Result:**
