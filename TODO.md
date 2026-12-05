@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.22 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.23 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1057,6 +1057,16 @@ the formats and the rest we shall think of later." So these three stand before t
   3D ring with the guest rendering in software (lavapipe - slow, but shows the way works), then (g) and the real GPU.
   The cost to watch: every frame's calls cross into the guest and its picture back - on one machine through shared
   memory, so a copy of a frame (8 MB at 1080p, a few ms), not a network.
+  **Correction (the owner, 5 December 2026: "we tested it already with guest vbios; guest linux ... the card worked and
+  ran the tests on the 1050")** - (g) is there, for tests: T142, v3.2.66 - the guest on a core of its own (`guest
+  start`, `guest vbios`), nxgpu on the GTX 1050 Ti, the `gpu` library (pyton/gpu.ptn: commands to the guest, models
+  kept on the card, the frame back), Gpu3d and MarsCraft seen working on the Y520. So the hybrid way's renderer
+  exists in its first form: Pine's 3D is a translation of the game's Direct3D calls into that same command path, not
+  a new one. Two depths: (i) Direct3D (8 / 9 first - the old games) turned by Pine itself into the `gpu` library's
+  commands, nxgpu draws - needs what nxgpu lacks (T142 1: textures; shaders as the games bring them - the big part);
+  (ii) NVIDIA's own driver in the guest (T142 "later still": 580) with DXVK / vkd3d over its Vulkan - the full
+  Direct3D 9 - 12, Pine only carries the calls across. (i) first for the old games, (ii) for the new. What T142 has
+  left counts for Pine too: frames without the kernel's copy (2) and the GPU ready by itself at boot (3).
 - [x] **T15. The desk starts first** - "I am tired of typing desktop": the system starts into the desk; who needs the shell goes in from the menu; with no desk - the shell. [Done in v3.0.95; the owner: "the desk is first at the start".]
 - [x] **T16. From the shell into the desk by the Windows key** - the other way: tapped twice, so that it is not done by chance. [Done in v3.0.95; the owner: "the double key works".]
 - [x] **T17. A loading screen** (the owner, 30 November 2026: keep the lines of the start as they are - no loading screen.)
@@ -1790,6 +1800,10 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.23** **T179 Pine: the GPU in the guest is there already (the owner, 5 December 2026).** guest vbios / guest start, nxgpu
+on the GTX 1050 Ti and the gpu library (T142, v3.2.66) are the hybrid way's renderer in its first form - Pine's 3D
+turns the game's Direct3D into that command path: (i) by Pine itself onto nxgpu (Direct3D 8 / 9, the old games;
+textures and shaders needed), (ii) NVIDIA's driver in the guest with DXVK for the new ones. In full under T179.
 - [ ] **v3.4.22** **T179 Pine, the steps written out (the owner, 5 December 2026).** The guest's way in seven steps (the screen, the keys,
 a disk, the network, the sound, more memory, the GPU passed through) and the hybrid way the owner asked for: Pine on
 NinuxOS itself from Wine's source, the guest loaded only with the 3D renders (the game's Direct3D through a ring in
@@ -5500,7 +5514,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.22):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.23):
+      169. (v3.4.23) nothing to try - the task corrected.
       168. (v3.4.22) nothing to try - the task written out.
       167. (v3.4.21) nothing to try - a task written down.
       166. (v3.4.20) Files / Explorer - the wheel scrolls the list three rows a notch, both ways, stops at the ends; the mouse
