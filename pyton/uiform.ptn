@@ -1,0 +1,267 @@
+# uiform.ptn - an interface drawn from a description in XML, JSON or CSV (NinuxOS v3.4.04; T12, T13, T14).
+#
+# The owner: XML, JSON and CSV - "formats that help make the interface fluid". pyton/formats.ptn reads them (v3.1.03);
+# this draws a window's inside from what they describe, so that a form is changed by changing a text, not a program.
+# The same form in the three:
+#
+#   XML   <form title="Hello" w="360" h="200">
+#           <label x="16" y="16" text="Your name:"/>
+#           <field name="who" x="16" y="40" w="200"/>
+#           <check name="news" x="16" y="80" text="Send me news"/>
+#           <button name="ok" x="16" y="120" w="90" text="OK"/>
+#         </form>
+#   JSON  {"title": "Hello", "w": 360, "h": 200, "items": [{"kind": "label", "x": 16, "y": 16, "text": "Your name:"},
+#          {"kind": "field", "name": "who", "x": 16, "y": 40, "w": 200}, ...]}
+#   CSV   kind,name,x,y,w,h,text,colour          (the first line names the columns, in any order; a row of the kind
+#         form,,,,360,200,Hello,                  "form" gives the title and the size)
+#         label,,16,16,,,Your name:,
+#
+# Kinds: label (a text), box (a filled rectangle: colour), field (a line to type into), check (a box ticked and
+# unticked), button. x, y inside the window; w, h have a size of their own kind if they are left out; colour as
+# 0xRRGGBB or RRGGBB.
+#
+#   f = ui_read(text)               -> [title, w, h, items]; an item: [kind, name, x, y, w, h, text, colour, value]
+#   ui_draw(f, ox, oy, focus)       the items at ox, oy (the inside of the window); focus: the field typed into, -1
+#   i = ui_hit(f, mx, my, ox, oy)   -> the item under the mouse, -1
+#   ui_press(f, i)                  a check is turned; a field takes the keys -> 1 if it is a field
+#   ui_key(f, i, k)                 a key for the field i (letters, Backspace)
+#   v = ui_values(f)                -> {name: what is in it} - the fields' texts, the checks "1" or "0"
+# Plain PyTon and plain Python (test/uiform/uiform_test.py reads the three and compares them).
+
+from formats import json_read, csv_read, xml_read
+
+
+def _ui_int(v, d):
+    t = str(v)
+    if len(t) == 0:
+        return d
+    neg = 0
+    if t[0] == "-":
+        neg = 1
+        t = t[1:]
+    n = 0
+    hexa = 0
+    if t[:2] == "0x" or t[:2] == "0X":
+        hexa = 1
+        t = t[2:]
+    for ch in t:
+        c = ord(ch)
+        if c >= 48 and c <= 57:
+            d2 = c - 48
+        elif hexa == 1 and c >= 97 and c <= 102:
+            d2 = c - 87
+        elif hexa == 1 and c >= 65 and c <= 70:
+            d2 = c - 55
+        elif c == 46:
+            break
+        else:
+            return d
+        if hexa == 1:
+            n = n * 16 + d2
+        else:
+            n = n * 10 + d2
+    if neg == 1:
+        return 0 - n
+    return n
+
+
+def _ui_colour(v, d):
+    t = str(v)
+    if len(t) == 0:
+        return d
+    if t[:2] != "0x" and t[:2] != "0X":
+        t = "0x" + t
+    return _ui_int(t, d)
+
+
+def _ui_trim(t):
+    a = 0
+    b = len(t)
+    while a < b and t[a] in " \t\r\n":
+        a = a + 1
+    while b > a and t[b - 1] in " \t\r\n":
+        b = b - 1
+    return t[a:b]
+
+
+def _ui_get(d, key):
+    if key in d:
+        return d[key]
+    return ""
+
+
+def _ui_item(d):
+    # d: a dict of the item's own values (texts or numbers) -> the item with every size filled in
+    kind = str(_ui_get(d, "kind"))
+    w = 0
+    h = 0
+    if kind == "button":
+        w = 90
+        h = 28
+    elif kind == "field":
+        w = 200
+        h = 26
+    elif kind == "check":
+        w = 18
+        h = 18
+    elif kind == "box":
+        w = 100
+        h = 40
+    colour = 0x2A2A3C
+    if kind == "label":
+        colour = 0xC9CEDE
+    elif kind == "button":
+        colour = 0x3A4A7A
+    return [kind, str(_ui_get(d, "name")), _ui_int(_ui_get(d, "x"), 0), _ui_int(_ui_get(d, "y"), 0),
+            _ui_int(_ui_get(d, "w"), w), _ui_int(_ui_get(d, "h"), h), str(_ui_get(d, "text")),
+            _ui_colour(_ui_get(d, "colour"), colour), ""]
+
+
+def _ui_from_dicts(head, rows):
+    items = []
+    for d in rows:
+        items.append(_ui_item(d))
+    return [str(_ui_get(head, "title")), _ui_int(_ui_get(head, "w"), 360), _ui_int(_ui_get(head, "h"), 240), items]
+
+
+def ui_read(text):
+    i = 0
+    while i < len(text) and text[i] in " \t\r\n":
+        i = i + 1
+    first = text[i:i + 1]
+    if first == "<":
+        el = xml_read(text)
+        rows = []
+        for ch in el["children"]:
+            d = {"kind": ch["tag"]}
+            for k in ch["attrs"]:
+                d[k] = ch["attrs"][k]
+            if len(_ui_trim(ch["text"])) > 0 and "text" not in d:
+                d["text"] = _ui_trim(ch["text"])
+            rows.append(d)
+        return _ui_from_dicts(el["attrs"], rows)
+    if first == "{":
+        d = json_read(text)
+        rows = []
+        if "items" in d:
+            rows = d["items"]
+        return _ui_from_dicts(d, rows)
+    table = csv_read(text)
+    if len(table) == 0:
+        return ["", 360, 240, []]
+    names = table[0]
+    head = {}
+    rows = []
+    r = 1
+    while r < len(table):
+        d = {}
+        c = 0
+        while c < len(names) and c < len(table[r]):
+            if len(table[r][c]) > 0:
+                d[_ui_trim(names[c])] = table[r][c]
+            c = c + 1
+        if _ui_get(d, "kind") == "form":
+            head = d
+            if "text" in d:
+                head["title"] = d["text"]
+        elif len(d) > 0:
+            rows.append(d)
+        r = r + 1
+    return _ui_from_dicts(head, rows)
+
+
+def ui_draw(f, ox, oy, focus):
+    items = f[3]
+    i = 0
+    while i < len(items):
+        it = items[i]
+        kind = it[0]
+        x = ox + it[2]
+        y = oy + it[3]
+        if kind == "label":
+            text(x, y, it[6], it[7])
+        elif kind == "box":
+            fill_round(x, y, it[4], it[5], it[7], 6)
+        elif kind == "button":
+            fill_round(x, y, it[4], it[5], it[7], 8)
+            text(x + (it[4] - len(it[6]) * 8) // 2, y + (it[5] - 14) // 2, it[6], 0xF5F4FF)
+        elif kind == "field":
+            c = it[7]
+            if i == focus:
+                c = 0x3A3A60
+            fill_round(x, y, it[4], it[5], c, 6)
+            v = it[8]
+            room = (it[4] - 16) // 8
+            if len(v) > room:
+                v = v[len(v) - room:]
+            text(x + 8, y + (it[5] - 14) // 2, v, 0xECECF5)
+            if i == focus:
+                fill(x + 8 + len(v) * 8, y + 5, 2, it[5] - 10, 0xFFB020)
+        elif kind == "check":
+            fill_round(x, y, it[4], it[5], it[7], 4)
+            if it[8] == "1":
+                fill_round(x + 4, y + 4, it[4] - 8, it[5] - 8, 0x00D6B4, 3)
+            if len(it[6]) > 0:
+                text(x + it[4] + 8, y + (it[5] - 14) // 2, it[6], 0xC9CEDE)
+        i = i + 1
+
+
+def ui_hit(f, mx, my, ox, oy):
+    items = f[3]
+    i = len(items) - 1
+    while i >= 0:
+        it = items[i]
+        if it[0] != "label" and it[0] != "box":
+            x = ox + it[2]
+            y = oy + it[3]
+            w = it[4]
+            if it[0] == "check":
+                w = w + 8 + len(it[6]) * 8
+            if mx >= x and mx < x + w and my >= y and my < y + it[5]:
+                return i
+        i = i - 1
+    return -1
+
+
+def ui_press(f, i):
+    if i < 0 or i >= len(f[3]):
+        return 0
+    it = f[3][i]
+    if it[0] == "check":
+        if it[8] == "1":
+            it[8] = ""
+        else:
+            it[8] = "1"
+        return 0
+    if it[0] == "field":
+        return 1
+    return 0
+
+
+def ui_key(f, i, k):
+    if i < 0 or i >= len(f[3]):
+        return 0
+    it = f[3][i]
+    if it[0] != "field":
+        return 0
+    if k == 8:
+        if len(it[8]) > 0:
+            it[8] = it[8][:len(it[8]) - 1]
+        return 1
+    if k >= 32 and k < 127 and len(it[8]) < 200:
+        it[8] = it[8] + chr(k)
+        return 1
+    return 0
+
+
+def ui_values(f):
+    out = {}
+    for it in f[3]:
+        if it[0] == "field":
+            out[it[1]] = it[8]
+        elif it[0] == "check":
+            if it[8] == "1":
+                out[it[1]] = "1"
+            else:
+                out[it[1]] = "0"
+    return out

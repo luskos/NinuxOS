@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.03 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.04 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -991,9 +991,9 @@ the formats and the rest we shall think of later." So these three stand before t
 - [ ] **T09. The desk slides** - Shift held, an empty place of the desk pressed, and the desk is slid as on a phone, in any direction. [v3.4.03: done - Shift held, the desk pulled; to be seen by the owner.]
 - [ ] **T10. The desk slides freely or by a grid** - a choice. [v3.4.03: done - the desk's menu, "Slide: by pages / freely".]
 - [ ] **T11. The desk without an end, with parallax** - as in games; an option that is on only if one wants it so. [v3.4.03: done - "Parallax: on" in the desk's menu, freely only.]
-- [ ] **T12. XML** - a format that helps make the interface fluid. [v3.1.03: read and written in PyTon (pyton/formats.ptn), tried. Left: an interface drawn from such a description - with T45, Interfacer.]
-- [ ] **T13. JSON** - the same. [v3.1.03: as T12.]
-- [ ] **T14. CSV** - the same. [v3.1.03: as T12.]
+- [ ] **T12. XML** - a format that helps make the interface fluid. [v3.1.03: read and written in PyTon (pyton/formats.ptn), tried. Left: an interface drawn from such a description - with T45, Interfacer.] [v3.4.04: pyton/uiform.ptn draws a window from a form in XML, JSON or CSV; the program Forms. Left: Interfacer and Studio using it (T44, T123).]
+- [ ] **T13. JSON** - the same. [v3.1.03: as T12.] [v3.4.04: as T12.]
+- [ ] **T14. CSV** - the same. [v3.1.03: as T12.] [v3.4.04: as T12.]
 - [ ] **T178. The taskbar's bubble opens and closes, always (the owner, 5 December 2026)** - *his words*: "a click of the
   mouse on the bubble should open it or close it, always: if it is open, minimise it; if it is closed, show it - one of the
   two it does not do." [v3.3.98: Desk2 only showed (task_focus), it never put a window away. Now the bubble asks the
@@ -1734,6 +1734,14 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.04** **T12, T13, T14: an interface drawn from XML, JSON or CSV.** The formats were read and written since v3.1.03; what was
+left was a window drawn from such a description. pyton/uiform.ptn reads a form in any of the three - labels, boxes,
+fields, checks and buttons, where they stand and what they say, a size of its own kind where one is left out - draws
+it, finds what the mouse is on, lets a field be typed into and a check be ticked, and gives back what the form holds.
+The same form written in the three is read into the very same things (test/uiform/uiform_test.py). Forms (a new
+program, apps/Forms.asmo) shows it: F1 the example in XML, F2 in JSON, F3 in CSV, F4 a text object of the user's own
+that holds a description; a button pressed says what the form holds. Next: Interfacer and Studio writing and reading
+their pages this way (T44, T123), and a program's own window laid out from a description it carries.
 - [ ] **v3.4.03** **T09, T10, T11: the desk slides.** Shift held, an empty place of the desk pressed and pulled: the desk goes with the
 hand, in any direction - its icons, and the icons of the desktops beside it come in from the side (a new programs
 function 0x31, `keys_held` in PyTon, tells which of Shift, Ctrl, Alt are held now: key_mods tells only what went with
@@ -5318,7 +5326,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.03):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.04):
+      150. (v3.4.04, T12 - T14) Forms: F1, F2, F3 - the same form each time, its title naming the format; type a name into the
+field, tick the check, press OK - the bottom line says "who=... news=1"; Tab goes from field to field. A text object
+with a description (Npad: write the XML of Forms' own text, keep it as `myform`), F4, `myform`, Enter - it is drawn.
       149. (v3.4.03, T09 - T11) Shift held, an empty place of the desk pressed and pulled: the desk follows; by pages, let go far to
 a side - the next desktop (with two desktops: an icon pulled to the right edge makes the second); the right button on
 the desk, "Slide: freely" - it stays where let go, icons can still be opened and moved; "Parallax: on" - the wallpaper

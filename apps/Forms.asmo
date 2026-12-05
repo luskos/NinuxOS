@@ -1,0 +1,161 @@
+# Forms.asmo - Forms: a window drawn from a description in XML, JSON or CSV (NinuxOS v3.4.04; T12, T13, T14).
+#
+# The owner: XML, JSON, CSV - "formats that help make the interface fluid". A form is a text: labels, boxes, fields,
+# checks and buttons, where they stand and what they say (pyton/uiform.ptn says how each format writes it). Forms
+# shows one - the same example in each of the three, or any text object of the cabinet - and lets it be used: typed
+# into, ticked, a button pressed says what the form holds. So an interface is changed by changing a text.
+# Keys: F1 / F2 / F3 - the example in XML, JSON, CSV; F4 - type the name of an object that holds a description;
+# Tab - the next field; ESC - leave.
+
+from uiform import ui_read, ui_draw, ui_hit, ui_press, ui_key, ui_values
+
+META = {"type": "icon", "label": "Forms", "kind": "app",
+        "about": "A window drawn from a description in XML, JSON or CSV (T12 - T14)"}
+
+XML = "<form title=\"A form written in XML\" w=\"420\" h=\"230\">\n  <box x=\"8\" y=\"8\" w=\"404\" h=\"30\" colour=\"1E2A3A\"/>\n  <label x=\"16\" y=\"16\" text=\"Your name, and whether news may come:\"/>\n  <field name=\"who\" x=\"16\" y=\"52\" w=\"240\"/>\n  <check name=\"news\" x=\"16\" y=\"96\" text=\"Send me news\"/>\n  <button name=\"ok\" x=\"16\" y=\"140\" text=\"OK\" colour=\"3A7A4A\"/>\n  <button name=\"no\" x=\"116\" y=\"140\" text=\"Cancel\"/>\n</form>\n"
+JSON = "{\"title\": \"A form written in JSON\", \"w\": 420, \"h\": 230, \"items\": [\n {\"kind\": \"box\", \"x\": 8, \"y\": 8, \"w\": 404, \"h\": 30, \"colour\": \"1E2A3A\"},\n {\"kind\": \"label\", \"x\": 16, \"y\": 16, \"text\": \"Your name, and whether news may come:\"},\n {\"kind\": \"field\", \"name\": \"who\", \"x\": 16, \"y\": 52, \"w\": 240},\n {\"kind\": \"check\", \"name\": \"news\", \"x\": 16, \"y\": 96, \"text\": \"Send me news\"},\n {\"kind\": \"button\", \"name\": \"ok\", \"x\": 16, \"y\": 140, \"text\": \"OK\", \"colour\": \"3A7A4A\"},\n {\"kind\": \"button\", \"name\": \"no\", \"x\": 116, \"y\": 140, \"text\": \"Cancel\"}]}\n"
+CSV = "kind,name,x,y,w,h,text,colour\nform,,,,420,230,A form written in CSV,\nbox,,8,8,404,30,,1E2A3A\nlabel,,16,16,,,\"Your name, and whether news may come:\",\nfield,who,16,52,240,,,\ncheck,news,16,96,,,Send me news,\nbutton,ok,16,140,,,OK,3A7A4A\nbutton,no,116,140,,,Cancel,\n"
+
+WX = 0
+WY = 0
+WW = 460
+WH = 330
+F = ["", 420, 230, []]
+focus = -1
+says = "F1 XML, F2 JSON, F3 CSV, F4 an object of yours."
+asking = 0
+NAME = []
+
+
+def draw(x, y):
+    fill_round(x + 26, y + 6, 44, 44, 0x1E2A3A, 8)
+    fill_round(x + 32, y + 12, 32, 8, 0x3A7A4A, 3)
+    fill_round(x + 32, y + 24, 32, 6, 0xC9CEDE, 2)
+    fill_round(x + 32, y + 34, 20, 8, 0x3A4A7A, 3)
+    icon_name(x, y, "Forms")
+
+
+def _load(text, what):
+    global F, focus, says
+    try:
+        F = ui_read(text)
+    except ValueError as err:
+        says = what + ": " + str(err)
+        return 0
+    focus = -1
+    says = what + ": " + str(len(F[3])) + " things drawn from it."
+    return 1
+
+
+def _show():
+    global WW, WH
+    WW = F[1] + 40
+    WH = F[2] + 100
+    if WW < 460:
+        WW = 460
+    window(WX, WY, WW, WH, "Forms - " + F[0])
+    fill(WX + 2, WY + 34, WW - 4, WH - 36, 0x141826)
+    ui_draw(F, WX + 20, WY + 44, focus)
+    fill(WX + 2, WY + WH - 54, WW - 4, 52, 0x20283A)
+    if asking == 1:
+        text(WX + 12, WY + WH - 48, "The object's name, Enter: " + textof(NAME) + "_", 0xFFB020)
+    else:
+        text(WX + 12, WY + WH - 48, says, 0xFFFFFF)
+    text(WX + 12, WY + WH - 26, "F1 XML  F2 JSON  F3 CSV  F4 an object  Tab the next field  ESC", 0x707890)
+
+
+def _pressed(i):
+    global focus, says
+    it = F[3][i]
+    if ui_press(F, i) == 1:
+        focus = i
+        return 1
+    if it[0] == "button":
+        v = ui_values(F)
+        t = ""
+        for k in v:
+            t = t + k + "=" + v[k] + " "
+        says = "Pressed '" + it[1] + "': " + t
+        log("Forms: " + it[1] + " pressed")
+    return 1
+
+
+def _next_field():
+    global focus
+    n = len(F[3])
+    i = focus + 1
+    k = 0
+    while k < n:
+        if i >= n:
+            i = 0
+        if F[3][i][0] == "field":
+            focus = i
+            return 1
+        i = i + 1
+        k = k + 1
+    return 0
+
+
+def _key(k):
+    global asking, says
+    if asking == 1:
+        if k == 27:
+            asking = 0
+        elif k == 13 or k == 10:
+            asking = 0
+            name = textof(NAME)
+            t = load_text(name)
+            if len(t) == 0:
+                says = "No text in an object '" + name + "'."
+            else:
+                _load(t, name)
+        elif k == 8:
+            if len(NAME) > 0:
+                NAME.pop()
+        elif k > 32 and k < 127 and len(NAME) < 15:
+            NAME.append(k)
+        return 1
+    if k == 27:
+        return -1
+    if k == 0x91:
+        return _load(XML, "XML")
+    if k == 0x92:
+        return _load(JSON, "JSON")
+    if k == 0x93:
+        return _load(CSV, "CSV")
+    if k == 0x94:
+        asking = 1
+        while len(NAME) > 0:
+            NAME.pop()
+        return 1
+    if k == 9:
+        return _next_field()
+    if focus >= 0:
+        return ui_key(F, focus, k)
+    return 0
+
+
+def open(sw, sh):
+    global WX, WY
+    _load(XML, "XML")
+    WX = (sw - 460) // 2
+    WY = (sh - 330) // 2
+    _show()
+    old_b = 0
+    while True:
+        e = poll()
+        redo = 0
+        if e == 1:
+            redo = _key(key())
+            if redo < 0:
+                break
+        elif e == 2:
+            b = mouse_buttons()
+            if b == 1 and old_b == 0:
+                i = ui_hit(F, mouse_x(), mouse_y(), WX + 20, WY + 44)
+                if i >= 0:
+                    redo = _pressed(i)
+            old_b = b
+        if redo > 0:
+            _show()
+    return 0

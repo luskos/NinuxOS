@@ -478,3 +478,9 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
   goes slower. Without Shift as before. Desk2 is 115 KB (past its old ~104 KB note - to see that it starts). Built in a
   copy, not run.
   **Result:**
+
+### v3.4.04 - a window drawn from XML, JSON or CSV (T12 - T14) - to try
+- [ ] **Forms**: F1 / F2 / F3 - the same form, its title naming the format; type into the field, tick, OK - the bottom
+  line says what the form holds; F4 and the name of a text object with a description - it is drawn. Under Python:
+  test/uiform/uiform_test.py. Built in a copy, not run.
+  **Result:**

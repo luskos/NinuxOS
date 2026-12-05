@@ -65,3 +65,4 @@ Mail.asmo      mail
 Ask.asmo       ask
 Device.asmo    device
 Projector.asmo projector
+Forms.asmo     forms          # v3.4.04 (T12 - T14): a window drawn from XML, JSON or CSV
