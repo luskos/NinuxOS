@@ -10450,9 +10450,14 @@ L_0eed2:
 shield_fault_object:
         push rbx
         push r12
+%ifdef PLAIN_KERNEL
         lea rdi,[rel d_16252]
         lea rsi,[rel d_162d3]
         call copy_text
+%else
+        call near fault_task_name       ; v3.4.55: the program's own name when it ran from its own memory
+        times 14 nop
+%endif
         call api_ob_count
         mov r12,rax
         xor ebx,ebx

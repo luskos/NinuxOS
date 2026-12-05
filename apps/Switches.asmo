@@ -48,9 +48,10 @@ FIRST = ["off"]     # the first line of autorun
 # v3.4.49 (T75): a machine with no autorun yet starts as if it said this - the floors made after the desk is up (on
 # the Y520 the desk did not start with them made before it, v3.1.24); untick the row and autorun is written without
 # them, which then stays
-# v3.4.53 (T70): and every program sees only its own pages (ownpages, tried in QEMU v3.3.79) - its row unticked,
-# the same
-AUTORUN_FIRST = "off" + chr(10) + "sys floors on" + chr(10) + "sys ownpages on"
+# v3.4.55: ownpages NOT at the start again - with it every program stopped at its first text: the smooth letters
+# (pyton/ninux_system.inc, ninux_letters) read the object `letters` in place, in the cabinet a program cannot reach
+# then (seen in QEMU). Back when the runtime takes what it reads of the cabinet through doors that copy (T70)
+AUTORUN_FIRST = "off" + chr(10) + "sys floors on"
 OTHER = []          # its other lines that are not this page's (run NAME, start NAME ...) - kept as they are
 
 

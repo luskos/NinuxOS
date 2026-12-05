@@ -8488,6 +8488,46 @@ own_tables_out:
 ; it was opened in every other program's tables as well, so a program running with `ownpages on` saw that part of the
 ; heap from then on. Now tables made by own_tables (the mark: bit 9 of their first line) keep it closed; the kernel's
 ; tables and those of programs started before `ownpages on` are opened as before.
+; v3.4.55: the red line said "Object 'test object' crashed" for every program: the fault is looked for among the
+; cabinet's objects, and a program runs from a copy in its own 8 MB. Now, when the fault lies in the 8 MB of the
+; task that ran, the line says that task's name (Npad, Engine ...).
+fault_task_name:                        ; stands for: the name 'test object' copied into d_16252
+        lea rdi,[rel d_16252]
+        lea rsi,[rel d_162d3]
+        call copy_text
+        push rax
+        push rcx
+        push rdx
+        call mux_this_task
+        test rax,rax
+        jz near fault_task_out
+        mov rcx,[rax+0x160]
+        test rcx,rcx
+        jz near fault_task_out
+        mov rdx,[rel d_14f0c]           ; where it stopped
+        cmp rdx,rcx
+        jb near fault_task_out
+        add rcx,0x800000
+        cmp rdx,rcx
+        jae near fault_task_out
+        lea rsi,[rax+0x120]             ; the task's name
+        lea rdi,[rel d_16252]
+        xor ecx,ecx
+fault_task_copy:
+        mov dl,[rsi+rcx]
+        mov [rdi+rcx],dl
+        test dl,dl
+        jz near fault_task_out
+        inc ecx
+        cmp ecx,0x10
+        jb near fault_task_copy
+        mov byte [rdi+0x10],0x0
+fault_task_out:
+        pop rdx
+        pop rcx
+        pop rax
+        retq
+
 own_guard:                              ; stands for: call mux_pages_user (rdi = a PD, rsi = the 8 MB, edx = 1 open / 0 closed)
         test edx,edx
         jz near mux_pages_user

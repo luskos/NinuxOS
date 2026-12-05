@@ -687,3 +687,7 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [ ] **With `ownpages on`**: start Npad and Engine, close Npad, start Base and a game; work a while -
   nothing stops, no page fault, no '[shield]' in `log`.
   **Result:**
+### v3.4.55 - the programs run again; the red line names the program - tried in QEMU
+- [x] **A fresh start, deskoff, `start npad`**: Npad opens and works (ownpages off by default again).
+- [x] **`sys ownpages on`, `start npad`**: stopped, the red line says 'Npad', not 'test object'.
+  **Result:** OK in QEMU (-cpu max, 2 GB). To try on the Y520: desk mode, several programs.

@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.54 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.55 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -143,7 +143,7 @@ the list is made from the entries: an open task with a [vX] step and a "Left"). 
 - **T185** The guards that wait for hardware (from T81 - T89) - last step v3.4.43
 - **T183** The overhaul (the QC run sheet done; left: a page of every program, the programs gone through) - last step v3.4.39
 - **T12** XML - last step v3.4.04
-- **T70** The kernel's own switches of the processor turned on (ownpages on by default, an ended program's memory kept closed; next: the desk on its own tables) - last step v3.4.54
+- **T70** The kernel's own switches of the processor turned on (ownpages off by default again - the runtime reads the cabinet in place; next: those reads through doors) - last step v3.4.55
 - **T176** Widgets (dragged, kept on the grid, as their own programs, in the start menu; left: more widgets) - last step v3.4.41
 
 ## The open tasks by kind (the owner, 14 October 2026: "split the tasks: kernel / functions of the OS / interface / programs")
@@ -1576,6 +1576,13 @@ other ways round." A task for each fence; each says what it stops. [Claude's lis
   kernel's heap again (windows, lists, buffers), seen by programs running with `ownpages on`. Tables made by
   own_tables now carry a mark (bit 9 of their first line, which the processor leaves alone) and keep it closed
   (own_guard); the kernel's and the older programs' are opened as before. Left: (2b) - (5), the SMAP road.]
+  [v3.4.55: `ownpages on` by default taken back - the owner: no program ran (v3.4.54). Seen in QEMU: every program
+  stopped at its first text - the smooth letters of the runtime (pyton/ninux_system.inc, ninux_letters) read the
+  object `letters` in place, in the cabinet that ownpages closes; with `sys ownpages off` Npad runs. The runtime
+  reads the cabinet in place in 8 more places (each `call [rax + 0x68]` of ninux_system.inc, and libload's
+  plat_lib_find). Next for ownpages: those reads through a door that copies into the program's memory (letters
+  once per program), each tried in QEMU, then on by default. The red line also named every program 'test object'
+  (the fault looked for among the cabinet's objects, a program runs from its own copy): now the task's name.]
 - [x] **T71. Every address a program hands the system is looked at** - the system does for a program what the program may not do itself only if every pointer and length it is given lies in that program's own memory (the confused deputy). A walk through every function of the system's table. [`memory_ok` is there for some.] [v3.3.59: memory_ok itself was short -
   behind the shield it asked only whether the FIRST and the LAST byte were the program's: a block from its own pages
   over the kernel's closed pool (tables of pages, stacks) into its own again passed, and the kernel wrote into its
@@ -2019,6 +2026,13 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.55** **The programs run again; the red line names the program (tried in QEMU).** The owner on v3.4.54: the system runs,
+but no program does - each stops with a red line. Seen in QEMU: `ownpages on` by default (v3.4.53) closed the
+cabinet to the programs, and the runtime's smooth letters read the object `letters` in place at every text - every
+program stopped at its first word. ownpages is off by default again (`sys ownpages on` still turns it on); it comes
+back when the runtime's reads of the cabinet (letters and 8 more) go through doors that copy. The red line said
+'test object' for every program: the fault was looked for among the cabinet's objects, and a program runs from its
+own copy - now it says the program's name.
 - [ ] **v3.4.54** **T70: an ended program's memory stays closed to the others (built, not run).** A program that ended gave its 8 MB
 back - the kernel's heap again, where windows, lists and buffers go next - and it was opened in every other program's
 tables, so a program running with `ownpages on` saw that part of the kernel's heap from then on. Tables made for
@@ -5915,7 +5929,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.54):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.55):
+      201. (v3.4.55) Desk mode: Npad, Engine, Printer, Base, a game run. Deskoff: sys ownpages on, start npad - red line 'Npad'.
       200. (v3.4.54) With ownpages on: programs started and closed in turn, a while of work - nothing stops, no page fault.
       199. (v3.4.53) A fresh stick: `ownpages` says on, programs run as before; unticked in Switches and restarted - off.
       198. (v3.4.52) Libtry and Codex load their libraries and work; a store program starts; no "[shield]" or page fault in log.

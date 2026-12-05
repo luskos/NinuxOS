@@ -84,9 +84,9 @@ docs/QC.md, събрани по **програма** (не по версия) и
    "[guard] a block of memory was written past its end" и няма "[net] one machine sent more than 3000 frames".
    Ако има - думите и името на програмата към Claude.  →
 
-2.11г **Всяка програма вижда само своите страници - от старта** [v3.4.53, T70] - нова флашка (без записан autorun):
-   `ownpages` казва on; Npad, Engine, Printer, Base, игра - работят както преди. Ако някоя спре с page fault - името
-   ѝ и редовете от `log` към Claude. После в Switches махни отметката на последния ред, рестарт: `ownpages` казва off.  →
+2.11г **Програмите пак работят** [v3.4.55] - нова флашка: в десктоп мод пусни Npad, Engine, Printer, Base, игра -
+   работят (ownpages пак е изключен по подразбиране). В Deskoff: `sys ownpages on`, `start npad` - спира, а червеният
+   ред горе казва 'Npad' (не 'test object'). В Deskoff командите на ядрото са със `sys` отпред.  →
 
 2.11д **Затворена програма не оставя паметта си отворена** [v3.4.54, T70] - с `ownpages on`: пусни Npad и Engine,
    затвори Npad, пусни Base и игра; поработи малко - нищо не спира, няма page fault, в `log` няма "[shield]".  →
