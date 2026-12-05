@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.21 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.22 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1036,6 +1036,27 @@ the formats and the rest we shall think of later." So these three stand before t
   NinuxOS's GPU path (T142) as DXVK does onto Vulkan; the biggest, it needs our own GPU driver first. The order
   proposed: (1) to see a game at all, then (2), (3) last. The games' anti-cheat and the DRM that check the kernel will
   not run in any of the three.]
+  **The way (1) step by step** (the owner, 5 December 2026: "write them out"; `guest linux` today has 512 MB, the
+  processor, the timer and the serial line only - no PCI devices, screen, disk, network, sound, keys): (a) **the screen**
+  - the guest's frame shown in a window of the desk (its memory GL_FRAME is there already, the 3D test leaves frames in
+  it) - a framebuffer the guest's Linux draws into (simplefb / a small virtio-gpu); (b) **the keys and the mouse** (the
+  wheel of v3.4.20 too) carried into the guest - a virtio-input or a PS/2 shown to it; (c) **a disk** - a place of the
+  guest's own on NinuxOS's disk (virtio-blk) where Wine and the games stay and are kept; (d) **the network** - or the
+  game taken down by NinuxOS (NET) and handed to the guest's disk; (e) **the sound** - the guest's (virtio-snd or an
+  HDA shown to it) played by NinuxOS's sound; (f) **more memory** - 2 - 4 GB for Wine and a game (512 now); (g) **the
+  GPU for 3D** - the GTX 1050 passed into the guest (VT-d / IOMMU: its windows into memory locked to the guest's),
+  NVIDIA's or Mesa's driver inside; the hardest piece. After (a) - (f) the 2D and the old games run; (g) for 3D.
+  **The hybrid way (the owner, 5 December 2026: "or our own Pine from Wine's source, and the guest loaded only with the
+  3D renders")** - the one proposed: Pine runs on NinuxOS itself (the way (2): the PE loader and the Windows calls,
+  Wine's source taken where it fits) - its window, keys, mouse, sound, files and network are NinuxOS's own, so (a) -
+  (f) are not needed in the guest at all. Only Direct3D goes to the guest: Pine writes the game's 3D calls into a
+  ring in shared memory (as VirGL / Venus carry a guest's GL / Vulkan to a host - here the other way round), a small
+  program in the guest's Linux plays them through DXVK / vkd3d onto Vulkan and the GPU's driver, and the finished
+  frame comes back through GL_FRAME into Pine's window. The guest is then a renderer only - no screen, disk or keys of
+  its own; it needs (f) (less: 1 - 2 GB) and (g). The order: Pine's 2D (games without 3D, on NinuxOS alone), then the
+  3D ring with the guest rendering in software (lavapipe - slow, but shows the way works), then (g) and the real GPU.
+  The cost to watch: every frame's calls cross into the guest and its picture back - on one machine through shared
+  memory, so a copy of a frame (8 MB at 1080p, a few ms), not a network.
 - [x] **T15. The desk starts first** - "I am tired of typing desktop": the system starts into the desk; who needs the shell goes in from the menu; with no desk - the shell. [Done in v3.0.95; the owner: "the desk is first at the start".]
 - [x] **T16. From the shell into the desk by the Windows key** - the other way: tapped twice, so that it is not done by chance. [Done in v3.0.95; the owner: "the double key works".]
 - [x] **T17. A loading screen** (the owner, 30 November 2026: keep the lines of the start as they are - no loading screen.)
@@ -1769,6 +1790,10 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.22** **T179 Pine, the steps written out (the owner, 5 December 2026).** The guest's way in seven steps (the screen, the keys,
+a disk, the network, the sound, more memory, the GPU passed through) and the hybrid way the owner asked for: Pine on
+NinuxOS itself from Wine's source, the guest loaded only with the 3D renders (the game's Direct3D through a ring in
+shared memory to DXVK in the guest, the frame back) - proposed as the way. In full under T179.
 - [ ] **v3.4.21** **T179 Pine written down (the owner, 5 December 2026):** Windows games on NinuxOS - Wine in the Linux guest first,
 then a Pine of our own (a PE loader and the Windows calls, Wine's code where it fits) for the old and 2D games, 3D
 last over the GPU path. The task in full under the desk's tasks (search "**T179.").
@@ -5475,7 +5500,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.21):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.22):
+      168. (v3.4.22) nothing to try - the task written out.
       167. (v3.4.21) nothing to try - a task written down.
       166. (v3.4.20) Files / Explorer - the wheel scrolls the list three rows a notch, both ways, stops at the ends; the mouse
 moves and clicks as before (a mouse without a wheel too); on the Y520's touchpad - two fingers, if it sends a wheel.

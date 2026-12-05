@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.22** (4 December 2026)
+  - T179 Pine: the guest's seven steps and the hybrid way (Pine on NinuxOS, the guest renders 3D only).
 - **v3.4.21** (4 December 2026)
   - T179 Pine: Windows games - the task and its three ways written down.
 - **v3.4.20** (4 December 2026)
