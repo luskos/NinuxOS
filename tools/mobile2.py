@@ -12,6 +12,8 @@
 #   python tools/mobile2.py internal  no card reader: ninux_card.img written, Android started once from RAM, its adb
 #                                     puts PHONE.ELF and MOBILE.RES into the phone's memory (/data/local/tmp),
 #                                     a restart - the card constructor finds them there
+#   python tools/mobile2.py stream    NinuxOS Mobile (build/carry/phone.elf + mobile.res) poured into the phone down the
+#                                     cable, when its screen says WAITING FOR THE PC
 #   python tools/mobile2.py listen    what the card constructor says down the cable (and the kernel's log), shown and
 #                                     kept in build/carry/phone_log.txt (install-card listens by itself after writing)
 #   python tools/mobile2.py android   Android's own boot (from Ninux/phone/R800i/kernel.sin) written back
@@ -161,6 +163,8 @@ def main():
         print('mobile2: this WRITES the card constructor into the boot partition')
         go('install', path)
         return listen()
+    if a and a[0] == 'stream':
+        return stream()
     if a and a[0] == 'listen':
         return listen()
     if not a or a[0] not in ('make', 'try', 'install', 'android'):
@@ -268,6 +272,32 @@ def listen(secs=600):
             sys.stdout.flush()
     out.close()
     return 0
+
+
+def stream():
+    import pipe_send
+    phone = open(os.path.join(CARRY, 'phone.elf'), 'rb').read()
+    pack = open(PACK, 'rb').read()
+    data = struct.pack('<II', len(phone), len(pack)) + phone + pack
+    data += bytes(-len(data) % 512)
+    print('mobile2: waiting for the phone pipe (its screen: WAITING FOR THE PC)')
+    while True:
+        t = pipe_send.find_adb(4)
+        if t is None:
+            time.sleep(1)
+            continue
+        try:
+            t.write(data)
+            t.close()
+            print('mobile2: NinuxOS Mobile poured in (%d + %d bytes) - it starts by itself' % (len(phone), len(pack)))
+            return 0
+        except OSError as e:
+            print('mobile2: the pipe went (%s) - again' % e)
+            try:
+                t.close()
+            except OSError:
+                pass
+            time.sleep(1)
 
 
 def blue():

@@ -880,6 +880,38 @@ def inner():
     return -1
 
 
+def fromp():
+    # NinuxOS Mobile poured in from the PC down the loader's pipe (fd 4, inherited): python tools/mobile2.py stream.
+    # One stream: [phone length][look length][PHONE.ELF][MOBILE.RES], little-endian; read in whole 512-byte packets
+    # (this phone's f_adb drains only those - the loader's way). Returns PHONE.ELF's length, or -1.
+    b = sys6(192, 0, 8388608, 3, 34, -1, 0)
+    got = 0
+    while got < 8:
+        n = sys(3, 4, b + got, 512)
+        if n <= 0:
+            return -1
+        got = got + n
+    lp = peek(b)
+    lr = peek(b + 4)
+    if lp <= 0 or lp > 4000000 or lr < 0 or lr > 4000000:
+        return -1
+    while got < 8 + lp + lr:
+        n = sys(3, 4, b + got, 512)
+        if n <= 0:
+            return -1
+        got = got + n
+    if lr > 0:
+        fd = sys(5, "/res.pack", 577, 420)
+        sys(4, fd, b + 8 + lp, lr)
+        sys(6, fd, 0, 0)
+    fd = sys(5, "/phone", 577, 493)
+    if fd < 0:
+        return -1
+    sys(4, fd, b + 8, lp)
+    sys(6, fd, 0, 0)
+    return lp
+
+
 def main():
     global FB, LINE, BYTES, ROFF, RLEN, GOFF, GLEN, BOFF, BLEN, W, H, SFD, XDIR, ENTS, MB, STUCK
     sys(39, "/sys", 493, 0)
@@ -955,15 +987,23 @@ def main():
             sys(6, r, 0, 0)
             ok = 1
             poke(RES, 2)
-    screenlog()
-    STUCK = 0
-    show(0)
-    pause(2)
-    updtest()
     if ok == 0:
+        box(0, 0, W, H, colour(8, 12, 20))
+        word("NINUXOS", 18, 200, 6, colour(255, 255, 255))
+        word("WAITING FOR THE PC", 18, 300, 3, colour(230, 220, 120))
+        word("MOBILE2 STREAM", 18, 350, 3, colour(120, 220, 120))
+        STUCK = 0
+        show(0)
+        q = fromp()
+        poke(RES, q)
+        if q > 0:
+            ok = 1
+    if ok == 0:
+        screenlog()
+        STUCK = 0
+        show(0)
         pause(3600)
         return 0
-    pause(3)
     sys(6, SFD, 0, 0)
     poke(AV, "/phone")
     poke(AV + 4, 0)
