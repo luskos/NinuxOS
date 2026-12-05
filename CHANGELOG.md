@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.30** (5 December 2026)
+  - T114: windows made whole stay off the bar when it is at the top (bar_edge in the kernel); R3 step 2: nxasm, nxuefi.
 - **v3.4.29** (4 December 2026)
   - T180: the keyboard / mouse stops after an idle while - written down with where to look.
 - **v3.4.28** (4 December 2026)

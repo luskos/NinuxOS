@@ -117,7 +117,7 @@ SYSTEM = {
     'gpu_state': ('', 'i'), 'gpu_send': ('lii', 'i'), 'gpu_frame': ('i', 'i'), 'gpu_name': ('', 's'), 'gpu_started': ('', 'i'),     # v3.2.65: the GPU of the guest (pyton/gpu.ptn)
     'source_read': ('ii', 'i'),         # v3.1.96: sectors of the locked source container of the stick, into my memory (peek reads them)
     'text_ui': ('iisii', 'i'), 'text_ui_w': ('si', 'i'), 'icon_name': ('iis', 'n'), 'admin_check': ('i', 'i'), 'stick_list': ('', 's'),   # v3.3.06: a desk icon's name      # v3.3.00: Inter, smooth (the object `letters`)
-    'task_name': ('i', 's'), 'task_focus': ('i', 'n'), 'task_flip': ('i', 'i'), 'task_close': ('i', 'i'), 'split_empty': ('', 'i'), 'keys_held': ('', 'i'), 'mouse_wheel': ('', 'i'), 'split_mode': ('i', 'i'), 'tasks_changes': ('', 'i'), 'task_focused': ('', 'i'),
+    'task_name': ('i', 's'), 'task_focus': ('i', 'n'), 'task_flip': ('i', 'i'), 'task_close': ('i', 'i'), 'split_empty': ('', 'i'), 'keys_held': ('', 'i'), 'mouse_wheel': ('', 'i'), 'split_mode': ('i', 'i'), 'bar_edge': ('i', 'i'), 'tasks_changes': ('', 'i'), 'task_focused': ('', 'i'),
 }
 
 # a built-in function of Python -> the function of prelude.ptn that does it

@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.29 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.30 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -70,7 +70,10 @@ but PyTon builds a long text by adding letter to letter, square time: a linear w
   build_disk 1522 -> 1183 lines and imports them (build_disk.sign, make_object ... still there for the other tools).
   Proof: byte for byte cannot be - the image carries the sources, build_disk's among them, and a new key each build;
   so: the build's report line for line the same (every object, its size and sector), only the two new files more in
-  the sources. Left: the kernel and suits, UEFI, the guest's area, the seal - the same way.]
+  the sources. Left: the kernel and suits, UEFI, the guest's area, the seal - the same way.] [v3.4.30: step 2 -
+  assembling (tools/nxasm.py: find_nasm, by_own, assemble, compile_program) and the areas outside the cabinet
+  (tools/nxuefi.py: the UEFI volume, the guest's area) out; build_disk 1183 -> 1025 lines; the report the same. Left:
+  the kernel and the suits, the seal, the disk's map, and main (370 lines - R5's kind).]
 - [x] **R4**: the other code copied between programs - the resizable window (`_resized`, 11 near-copies), `_frame`,
   `_bar`, `_status` - one helper each where they truly are one thing. [v3.4.27: measured and closed - they are not
   one thing: `_resized` 23 copies of 23 kinds, `_frame` 19 of 18 kinds (each the program's own parts in its own
@@ -129,13 +132,13 @@ checks the last.
 Open tasks with a step already done and a part left (each written in full further down - search "**T<number>.";
 the list is made from the entries: an open task with a [vX] step and a "Left"). Kept up to date with each release.
 
-- **R3** build_disk.py in parts (left: the kernel and suits, UEFI, the guest's area, the seal) - last step v3.4.26
+- **R3** build_disk.py in parts (left: the kernel and suits, the seal, the map, main) - last step v3.4.30
 - **T140** The key: NinuxOS on the stick, the machine keeps only data (left: (c) - (f), the whole disk) - last step v3.2.71
 - **T91** Room in the kernel: out into suits - last step v3.1.04
 - **T98** One sign for a path: the bar `|` - last step v3.1.09
 - **T100** Npad and its reader - last step v3.1.15
 - **T103** Printer: a program, and the functions to join a printer - last step v3.3.85
-- **T114** The desk put together from objects (left: windows made whole leave the bottom with the bar at the top) - last step v3.4.19
+- **T114** The desk put together from objects (the bar's edge done in the kernel too; left: more parts of the owner's own) - last step v3.4.30
 - **T125** The telephone: NinuxOS Mobile on the Xperia PLAY (M0.9.55 to be tried) - last step v3.4.07
 - **T03** More desks when the screen is split (left: a desk of its own in every part) - last step v3.4.28
 - **T08** The interface can slide (lists and the wheel done; left: pages and panels, a USB mouse's wheel) - last step v3.4.20
@@ -1881,6 +1884,12 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.30** **T114: the kernel knows the bar's edge; R3 step 2 (5 December 2026).** With the bar at the top (desk_layout `bar
+top`) a window made whole by a double click on its bar now stands under the bar, not over it, and pulling by the
+corner and snapping to the edges keep off it too - Desk2 tells the kernel (bar_edge, 0x34; kernel/New.kasm: the
+taskbar's height taken from bar_top_dots / bar_bottom_dots instead of a fixed 34 at the bottom). R3: assembling
+(tools/nxasm.py) and the UEFI volume with the guest's area (tools/nxuefi.py) out of build_disk (1183 -> 1025 lines);
+the build's report the same.
 - [ ] **v3.4.29** **T180 written down (the owner, 5 December 2026):** the keyboard, sometimes the mouse, stops after the machine stands
 idle a while - to be looked into and kept awake: the PS/2 port, USB suspend and the transfers, the machine's idle
 (EC / ACPI, C-states), the Y520's EC. In full under T180.
@@ -5622,7 +5631,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.29):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.30):
+      176. (v3.4.30) Deskset - the bar at the top; a window that follows its size (Files) - a double click on its bar: whole,
+under the bar; again - back; pulled by its corner down to the bottom - it reaches the screen's edge.
       175. (v3.4.29) nothing to try - a task written down.
       174. (v3.4.28) split in 4 (start menu, All at once: 4) - Deskset "double": a double click on a part - type, it goes there;
 the mouse works inside it; one click - the screen whole with it as before; ESC - whole with the active one in front.

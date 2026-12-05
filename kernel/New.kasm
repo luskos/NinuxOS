@@ -2026,6 +2026,8 @@ split_service:                          ; stands for the end of the programs fun
         je near mouse_wheel_service
         cmp rdi,0x33                    ; v3.4.28 (T03): how a part of the split screen is made the active one
         je near split_mode_service
+        cmp rdi,0x34                    ; v3.4.30 (T114): the taskbar at the top (1) or at the bottom (0)
+        je near bar_edge_service
 split_not_store:
         cmp rdi,0x15                    ; v3.1.02: how big the program's window is now
         je near window_service
@@ -2427,6 +2429,23 @@ split_fw_out:
         retq
 ; v3.4.28 (T03): rsi = how a part is made the active one: 0 none (a click makes the screen whole, as before v3.4.28),
 ; 1 a click, 2 a double click (one click: whole, as before). -> rax what it was
+; v3.4.30 (T114): rsi = 1 the taskbar at the top, 0 at the bottom (Desk2 says, desk_layout `bar`): a window made
+; whole, pulled by its corner or snapped to the edges stays off it. -> rax 1 / 0 as it was
+bar_edge_service:
+        xor eax,eax
+        cmp qword [rel bar_top_dots],0x0
+        setne al
+        mov qword [rel bar_top_dots],0x0
+        mov qword [rel bar_bottom_dots],0x22
+        test rsi,rsi
+        jz bar_edge_said
+        mov qword [rel bar_top_dots],0x22
+        mov qword [rel bar_bottom_dots],0x0
+bar_edge_said:
+        retq
+bar_top_dots: dq 0x0
+bar_bottom_dots: dq 0x22
+
 split_mode_service:
         movzx eax,byte [rel split_mode]
         cmp rsi,0x2
@@ -4188,11 +4207,11 @@ window_snap_edges:
         sub rdx,[rbx+0x80]
         call window_snap_by
         lea rdi,[rbx+0x88]
-        mov rdx,[rbx+0x88]              ; the top
-        neg rdx
+        mov rdx,[rel bar_top_dots]      ; the top (v3.4.30: under the taskbar, if it is at the top)
+        sub rdx,[rbx+0x88]
         call window_snap_by
         mov rdx,[rel mux_screen_height] ; the taskbar
-        sub rdx,0x22
+        sub rdx,[rel bar_bottom_dots]   ; v3.4.30 (T114): the taskbar, if it is at the bottom
         sub rdx,[rbx+0x78]
         sub rdx,[rbx+0x88]
         call window_snap_by
@@ -4265,7 +4284,7 @@ window_sizing_wide:
         mov rdx,r13
         sub rdx,[rbx+0x88]
         mov rax,[rel mux_screen_height]
-        sub rax,0x22
+        sub rax,[rel bar_bottom_dots]   ; v3.4.30 (T114): the taskbar, if it is at the bottom
         sub rax,[rbx+0x88]
         cmp rdx,rax
         jle short window_sizing_h
@@ -4602,7 +4621,7 @@ join_key:                               ; Alt + J: join, stand below, apart (eve
         pop r9
         pop r8
         mov rax,[rel mux_screen_height] ; both on the screen: the first lifted as far as needed
-        sub rax,0x22
+        sub rax,[rel bar_bottom_dots]   ; v3.4.30 (T114): the taskbar, if it is at the bottom
         sub rax,[r8+0x78]
         sub rax,JOIN_GAP
         sub rax,[r9+0x78]
@@ -5427,7 +5446,7 @@ window_outline_w2:
         mov edx,WINDOW_LEAST_H
 window_outline_h:
         mov rax,[rel mux_screen_height]
-        sub rax,0x22
+        sub rax,[rel bar_bottom_dots]   ; v3.4.30 (T114): the taskbar, if it is at the bottom
         sub rax,[rbx+0x88]
         cmp rdx,rax
         jle short window_outline_h2
@@ -8186,10 +8205,11 @@ window_bar_click:                       ; stands for: mov [rel mux_dragged],rax 
         mov rax,[rbx+0x78]
         mov [rbx+0x1e8],rax
         mov qword [rbx+0x80],0x0
-        mov qword [rbx+0x88],0x0
+        mov rax,[rel bar_top_dots]      ; v3.4.30 (T114): under the taskbar, if it is at the top
+        mov [rbx+0x88],rax
         mov rsi,[rel mux_screen_width]
         mov rdx,[rel mux_screen_height]
-        sub rdx,0x22
+        sub rdx,[rel bar_bottom_dots]   ; v3.4.30 (T114): the taskbar, if it is at the bottom
         jmp short window_bar_size
 window_bar_back:
         mov rax,[rbx+0x1d0]

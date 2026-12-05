@@ -485,6 +485,7 @@ def _edge():
     # v3.4.19 (T114): the bar at the bottom (as born) or at the top - where it stands and where the desk lies
     global BY, DY, DB
     split_mode(LAY[11])                         # v3.4.28 (T03): told to the kernel
+    bar_edge(1 - LAY[10])                       # v3.4.30 (T114): so windows made whole stay off the bar
     if LAY[10] == 0:
         BY = 0
         DY = TB
