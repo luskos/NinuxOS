@@ -4120,6 +4120,9 @@ join_key_below_up:
         mov [r8+0x88],rax
 join_key_below_fits:
         call join_put_b
+        mov rbx,r8                      ; v3.3.87: and the windows joined to these two
+        xor edx,edx
+        call join_chain
         call join_save
         call join_repaint
         jmp near join_key_done
@@ -4232,69 +4235,207 @@ join_key_done:
 
 join_follow:                            ; stands for mux_keep_on_screen at the end of window_snap: rbx = the window moved
         call mux_keep_on_screen
+        push rdx
+        mov edx,0x1                     ; v3.3.87: every window joined to it, and to those, follows (each drawn again)
+        call join_chain
+        pop rdx
+        retq
+
+; ---- v3.3.87 (T104): three (or more) programs in one window -----------------------------------------------
+; Left in v3.3.43: "a pair of pairs". A window may now stand in more than one pair: let go with Shift over a
+; window that is in a pair already, the one dropped joins it on a side still free - beside it, or below it (the
+; side the person chose; taken: the other; both taken: nothing). The pairs make a tree (the one dropped is always
+; one in no pair), so following ends: join_chain moves, from the window moved, every other half, and theirs.
+; Each pair keeps its own divider (join_grab looks at every pair the window clicked is the first of); the channel
+; (0x2B) is the first pair a window stands in.
+join_set:
+        times 8 dq 0                    ; the records already where they must be
+join_n:
+        dq 0
+
+join_in_set:                            ; rax = a record -> ecx = 1: it is in join_set (rsi lost)
+        xor ecx,ecx
+        xor esi,esi
+join_in_set_next:
+        cmp rsi,[rel join_n]
+        jae short join_in_set_out
+        push rdx
+        lea rdx,[rel join_set]
+        cmp rax,[rdx+rsi*8]
+        pop rdx
+        je short join_in_set_yes
+        inc rsi
+        jmp short join_in_set_next
+join_in_set_yes:
+        mov ecx,0x1
+join_in_set_out:
+        retq
+
+join_chain:                             ; rbx = the record of a window moved; edx = 1: each one that follows drawn again
+        push rax                        ; where it was and where it is. Every register kept, the pair worked on too.
+        push rcx
+        push rdx
+        push rsi
+        push rdi
+        push r8
+        push r9
+        push r10
+        push r11
         push r12
         push r13
         push r14
         push r15
-        xor r15d,r15d
-join_follow_pair:                       ; the pair the moved window stands in
-        cmp r15,JOIN_PAIRS
-        jnc near join_follow_done
-        mov rdi,r15
-        inc r15
+        push qword [rel join_a]
+        push qword [rel join_b]
+        push qword [rel join_side]
+        push qword [rel join_cur]
+        mov r15d,edx
+        mov [rel join_set],rbx
+        mov qword [rel join_n],0x1
+        xor r14d,r14d                   ; the pairs done, a bit each
+join_chain_pass:
+        xor r13d,r13d                   ; 1: one followed in this pass
+        xor r12d,r12d
+join_chain_pair:
+        cmp r12,JOIN_PAIRS
+        jae near join_chain_passed
+        bt r14,r12
+        jc near join_chain_next
+        mov rdi,r12
         call join_load
         call join_check
         push rax
         call join_save
         pop rax
         test eax,eax
-        jz short join_follow_pair
-        cmp rbx,r8
-        je short join_follow_first
-        cmp rbx,r9
-        jne short join_follow_pair
-        mov r12,r8                      ; the second was moved: the first follows
-        mov r13,[rel join_a]
-        xor r14d,r14d
-        jmp short join_follow_go
-join_follow_first:
-        mov r12,r9
-        mov r13,[rel join_b]
-        mov r14d,0x1
-join_follow_go:
+        jz near join_chain_next
+        mov rax,r8
+        call join_in_set
+        mov r10d,ecx
+        mov rax,r9
+        call join_in_set
+        mov r11d,ecx
+        cmp r10d,r11d
+        jne short join_chain_one
+        test r10d,r10d
+        jz near join_chain_next         ; neither moved (yet)
+        bts r14,r12                     ; both where they are
+        jmp near join_chain_next
+join_chain_one:
+        bts r14,r12
+        mov r13d,0x1
+        mov rsi,r9                      ; the first moved: the second follows
+        mov rcx,[rel join_b]
+        mov edx,0x1
+        test r10d,r10d
+        jnz short join_chain_add
+        mov rsi,r8                      ; the second moved: the first follows
+        mov rcx,[rel join_a]
+        xor edx,edx
+join_chain_add:
+        mov rax,[rel join_n]
+        cmp rax,0x8
+        jae short join_chain_added
+        lea rdi,[rel join_set]
+        mov [rdi+rax*8],rsi
+        inc qword [rel join_n]
+join_chain_added:
+        test r15d,r15d
+        jz short join_chain_put
         push qword [rel d_565b8]        ; where the moved window was (mux_drag draws it again after)
         push qword [rel d_565c0]
         push qword [rel d_565c8]
         push qword [rel d_565d0]
+        push rcx
+        push rdx
         push r8
         push r9
-        mov rdi,r12
-        call mux_clip_of                ; where the other was
+        mov rdi,rsi
+        call mux_clip_of                ; where the one that follows was
         pop r9
         pop r8
-        test r14d,r14d
-        jz short join_follow_a
-        call join_put_b
-        jmp short join_follow_moved
-join_follow_a:
-        call join_put_a
-join_follow_moved:
+        pop rdx
+        push rdx
+        call join_chain_put_it
         mov rdi,[rel d_565b8]
         mov rsi,[rel d_565c0]
         mov rdx,[rel d_565c8]
         mov rcx,[rel d_565d0]
         call mux_repaint
-        mov rdi,r13
+        pop rdx
+        pop rdi
         call mux_repaint_task
         pop qword [rel d_565d0]
         pop qword [rel d_565c8]
         pop qword [rel d_565c0]
         pop qword [rel d_565b8]
-join_follow_done:
+        jmp short join_chain_next
+join_chain_put:
+        call join_chain_put_it
+join_chain_next:
+        inc r12
+        jmp near join_chain_pair
+join_chain_passed:
+        test r13d,r13d
+        jnz near join_chain_pass
+        pop qword [rel join_cur]
+        pop qword [rel join_side]
+        pop qword [rel join_b]
+        pop qword [rel join_a]
         pop r15
         pop r14
         pop r13
         pop r12
+        pop r11
+        pop r10
+        pop r9
+        pop r8
+        pop rdi
+        pop rsi
+        pop rdx
+        pop rcx
+        pop rax
+        retq
+join_chain_put_it:                      ; edx = 1: join_put_b, else join_put_a (r8, r9; rax, rdx lost)
+        test edx,edx
+        jz short join_chain_put_a
+        jmp near join_put_b
+join_chain_put_a:
+        jmp near join_put_a
+
+join_sides:                             ; rdi = a place -> eax: 1 it is the first of a pair side by side, 2 of a pair
+        push rbx                        ; one below the other, 3 both (rdi, r8, r9 lost)
+        push r12
+        push r13
+        mov r12,rdi
+        xor ebx,ebx
+        xor r13d,r13d
+join_sides_next:
+        cmp rbx,JOIN_PAIRS
+        jae short join_sides_out
+        mov rdi,rbx
+        inc rbx
+        call join_load
+        call join_check
+        push rax
+        call join_save
+        pop rax
+        test eax,eax
+        jz short join_sides_next
+        cmp r12,[rel join_a]
+        jne short join_sides_next
+        mov eax,0x1
+        cmp qword [rel join_side],0x0
+        je short join_sides_set
+        mov eax,0x2
+join_sides_set:
+        or r13d,eax
+        jmp short join_sides_next
+join_sides_out:
+        mov eax,r13d
+        pop r13
+        pop r12
+        pop rbx
         retq
 
 join_grab:                              ; from window_corner: rbx = the window clicked, r12, r13 = the mouse -> edx = 1: the divider is held
@@ -4324,14 +4465,14 @@ join_grab_pair:
         add rax,[r8+0x70]
         sub rax,r12
         cmp rax,JOIN_GRIP
-        ja short join_grab_no
+        ja short join_grab_pair         ; v3.3.87: not this divider - the window may be the first of another pair
         jmp short join_grab_yes
 join_grab_under:
         mov rax,[r8+0x88]
         add rax,[r8+0x78]
         sub rax,r13
         cmp rax,JOIN_GRIP
-        ja short join_grab_no
+        ja short join_grab_pair
 join_grab_yes:
         mov qword [rel join_dragging],0x1
         mov edx,0x1
@@ -4439,6 +4580,9 @@ join_drag_b:
         test eax,eax
         jz short join_drag_off
         call join_put_b
+        mov rbx,r8                      ; v3.3.87: and the windows joined to these two
+        xor edx,edx
+        call join_chain
         call join_repaint
         jmp near join_drag_exit
 join_drag_off:
@@ -4685,11 +4829,12 @@ join_drop_look:                         ; the highest window under the mouse but
 join_drop_found:
         test r12,r12
         jz near join_drop_out
-        mov rdi,r12
-        call join_find
-        cmp rax,0xffffffffffffffff
-        jne near join_drop_out
+        mov rdi,r12                     ; v3.3.87: one in a pair already takes it on a side still free
+        call join_sides
+        mov r11d,eax
+        push r11
         call join_free
+        pop r11
         cmp rax,0xffffffffffffffff
         je near join_drop_out
         mov [rel join_a],r12
@@ -4698,8 +4843,22 @@ join_drop_found:
         lea rax,[r15*4]
         lea rcx,[r14*2+r14]
         cmp rax,rcx
-        jl short join_drop_side
+        jl short join_drop_free
         mov qword [rel join_side],0x1
+join_drop_free:
+        mov rax,[rel join_side]
+        inc eax
+        test r11d,eax
+        jz short join_drop_side
+        xor qword [rel join_side],0x1   ; that side taken: the other
+        mov rax,[rel join_side]
+        inc eax
+        test r11d,eax
+        jz short join_drop_side
+        mov qword [rel join_a],0x0      ; both taken: nothing
+        mov qword [rel join_b],0x0
+        mov qword [rel join_side],0x0
+        jmp near join_drop_saved
 join_drop_side:
         call join_check
         test eax,eax

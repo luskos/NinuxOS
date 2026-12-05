@@ -385,3 +385,8 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
   In Printer add one with the address `usb`; the test page comes out. Unplugged: Printer says so, `mnt` finds it
   again. Built in a copy, not run.
   **Result:**
+
+### v3.3.87 - three programs in one window (T104) - to try
+- [ ] **Alt + J two windows, then Shift-drag a third over one of them**: it joins on a free side (beside or below);
+  taking any of the three by its bar moves all three; each divider pulls on its own. Built in a copy, not run.
+  **Result:**

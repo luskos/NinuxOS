@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.86 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.87 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1715,6 +1715,13 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.87** **T104: three (or more) programs in one window.** Left in v3.3.43: "a pair of pairs". A window may now stand in more
+than one pair: let go with Shift over a window that is in a pair already, the one dropped joins it on a side still
+free - beside it or below it (the side chosen; taken: the other; both taken: nothing). The pairs make a tree, so
+following ends: a window taken by its bar moves every window joined to it and to those (join_chain in
+kernel/New.kasm), each drawn again where it was; a divider let go or Alt + J (below) moves the rest too; each pair's
+divider is held on its own (before, a window that was the first of two pairs found only one). The channel (0x2B) is
+the first pair a window stands in. Up to four pairs. Built in a copy, not tried in QEMU.
 - [ ] **v3.3.86** **T103: a printer on USB.** Printer spoke only to a printer on the network (port 9100). Now the kernel takes a USB
 printer too: when xHCI finds a device it has no driver for, its configuration is read, and an interface of class 7
 (printer) with a bulk OUT endpoint gets a ring of its own and is kept (kernel/New.kasm usb_printer_try; the newest
@@ -5158,7 +5165,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.86):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.87):
+      133. (v3.3.87, T104) Alt + J two windows (Npad and Deskoff), then drag a third (Printer) by its bar with Shift held and let
+go over one of them: it joins beside or below; take any of the three by its bar - all three move; pull each divider.
       132. (v3.3.86, T103) plug a USB printer into a USB 3 port, the shell: `mnt` - the log says "[usb] a printer on USB". In
 Printer add one with the address `usb`, Text (or PCL for a printer that prints nothing of plain text); the test
 page comes out. If nothing happens: tell Claude what the log says after `mnt`.
