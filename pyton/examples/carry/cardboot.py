@@ -38,6 +38,7 @@ TB = bytes(160)
 TB2 = bytes(200)
 ST4 = bytes(8)
 KLOG = 0
+PRIMED = 0
 MDPM = 0
 LBUF = bytes(1700)
 LN = 0
@@ -942,6 +943,38 @@ def kicktest():
     return 0
 
 
+def prime(go):
+    # the screen made ready the way it was when NinuxOS Mobile ran (4 Dec 2026, poured in from the PC): the first
+    # picture of the start in a child left waiting (that update never returns - it keeps the chip powered), the
+    # chip started by hand a few times; only then NinuxOS Mobile. Started without this (the image, 5 Dec) it stopped
+    # at its first picture, the white line.
+    global STUCK, PRIMED
+    PRIMED = 1
+    box(0, 0, W, H, colour(8, 12, 20))
+    word("NINUXOS", 18, 200, 6, colour(255, 255, 255))
+    if go == 1:
+        word("STARTING", 18, 300, 3, colour(120, 220, 120))
+    else:
+        word("WAITING FOR THE PC", 18, 300, 3, colour(230, 220, 120))
+        word("MOBILE2 STREAM", 18, 350, 3, colour(120, 220, 120))
+    r = mdpopen()
+    word("MEM", 18, 420, 3, colour(200, 200, 200))
+    if r > 0:
+        word("OK", 100, 420, 3, colour(120, 220, 120))
+    else:
+        shownum(r, 100, 420, 3, colour(255, 120, 120))
+    bignum(1)
+    if r > 0:
+        regs(470)
+    STUCK = 0
+    show(9)
+    if r > 0:
+        box(0, 460, W, 70, colour(8, 12, 20))
+        regs(470)
+    kicktest()
+    return 0
+
+
 def fromp():
     # NinuxOS Mobile poured in from the PC down the loader's pipe (fd 4, inherited): python tools/mobile2.py stream.
     # One stream: [phone length][look length][PHONE.ELF][MOBILE.RES], little-endian; read in whole 512-byte packets
@@ -1050,25 +1083,7 @@ def main():
             ok = 1
             poke(RES, 2)
     if ok == 0:
-        box(0, 0, W, H, colour(8, 12, 20))
-        word("NINUXOS", 18, 200, 6, colour(255, 255, 255))
-        word("WAITING FOR THE PC", 18, 300, 3, colour(230, 220, 120))
-        word("MOBILE2 STREAM", 18, 350, 3, colour(120, 220, 120))
-        r = mdpopen()
-        word("MEM", 18, 420, 3, colour(200, 200, 200))
-        if r > 0:
-            word("OK", 100, 420, 3, colour(120, 220, 120))
-        else:
-            shownum(r, 100, 420, 3, colour(255, 120, 120))
-        bignum(1)
-        if r > 0:
-            regs(470)
-        STUCK = 0
-        show(9)
-        if r > 0:
-            box(0, 460, W, 70, colour(8, 12, 20))
-            regs(470)
-        kicktest()
+        prime(0)
         q = fromp()
         poke(RES, q)
         if q > 0:
@@ -1079,6 +1094,8 @@ def main():
         show(0)
         pause(3600)
         return 0
+    if PRIMED == 0:
+        prime(1)
     sys(6, SFD, 0, 0)
     poke(AV, "/phone")
     poke(AV + 4, 0)
