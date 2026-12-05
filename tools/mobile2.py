@@ -304,7 +304,10 @@ def blue():
     """the phone on the blue light only: the loader's own link (E15D, WinUSB too) is not fastboot"""
     while True:
         if any('PID_0DDE' in d[0].upper() for d in fb.seen()):
-            return fb.phone(30)
+            try:
+                return fb.phone(30)
+            except (OSError, SystemExit):                         # the light went before it opened: wait again
+                pass
         time.sleep(0.5)
 
 
