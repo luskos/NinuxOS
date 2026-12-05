@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.53** (5 December 2026)
+  - T70: ownpages on by default for a machine with no autorun yet; T186 moved to the open tasks.
 - **v3.4.52** (5 December 2026)
   - T69: the code of store programs and of libload's libraries closed to writing once in place; the kernel and the desk go on under T70.
 - **v3.4.51** (5 December 2026)

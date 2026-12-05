@@ -48,7 +48,9 @@ FIRST = ["off"]     # the first line of autorun
 # v3.4.49 (T75): a machine with no autorun yet starts as if it said this - the floors made after the desk is up (on
 # the Y520 the desk did not start with them made before it, v3.1.24); untick the row and autorun is written without
 # them, which then stays
-AUTORUN_FIRST = "off" + chr(10) + "sys floors on"
+# v3.4.53 (T70): and every program sees only its own pages (ownpages, tried in QEMU v3.3.79) - its row unticked,
+# the same
+AUTORUN_FIRST = "off" + chr(10) + "sys floors on" + chr(10) + "sys ownpages on"
 OTHER = []          # its other lines that are not this page's (run NAME, start NAME ...) - kept as they are
 
 

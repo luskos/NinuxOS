@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.52 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.53 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -140,11 +140,10 @@ the list is made from the entries: an open task with a [vX] step and a "Left"). 
 - **T03** More desks when the screen is split (side by side v3.4.41 to try; left: a desk of its own in every part) - last step v3.4.41
 - **T181** From OOP to OP (the first port, Figlet, done; left: bigger ports - T160, T165) - last step v3.4.37
 - **T182** pup, the packages of PyTon (left: imports in the META card, packages from another machine) - last step v3.4.38
-- **T186** Trust by key, not by code (the owner's key signs what runs, a circle of machines, a measured start)
 - **T185** The guards that wait for hardware (from T81 - T89) - last step v3.4.43
 - **T183** The overhaul (the QC run sheet done; left: a page of every program, the programs gone through) - last step v3.4.39
 - **T12** XML - last step v3.4.04
-- **T70** The kernel's own switches of the processor turned on - last step v3.3.54
+- **T70** The kernel's own switches of the processor turned on (ownpages on by default; next: the desk on its own tables) - last step v3.4.53
 - **T176** Widgets (dragged, kept on the grid, as their own programs, in the start menu; left: more widgets) - last step v3.4.41
 
 ## The open tasks by kind (the owner, 14 October 2026: "split the tasks: kernel / functions of the OS / interface / programs")
@@ -156,7 +155,7 @@ Only the number and a few words - each task is written out in full further down 
 only, proved start, self-check, signed updates, closed network, keys to the front program, sticks, DMA ports, CPU
 leaks, rowhammer, wiping, limits, undo, the refusal log, lock, honesty, random numbers) - T91 room in the kernel ->
 suits - T92 GPU kernels in PyTon - T93 / T96 / T105 / T128 Vatman (circuits in memory, fast, on the SSD, the engine's
-own instructions) - T94 work and current - T95 floors - T97 / T126 the 3D engine - T98 the bar `|` (texts left) -
+own instructions) - T186 trust by key, not by code (the owner's key signs what runs, a circle of machines, a measured start; written v3.4.50, not begun) - T94 work and current - T95 floors - T97 / T126 the 3D engine - T98 the bar `|` (texts left) -
 T117 paging - T120 many channels - T142 the GPU path, what is left (textures, frames without a copy, the GPU at boot) - T121 a kernel for every architecture - T125 a telephone - T127 the memory zipper.
 
 **Functions of the OS** (services, formats, protocols, data - for every program): T12 - T14 XML / JSON / CSV
@@ -1567,6 +1566,10 @@ other ways round." A task for each fence; each says what it stops. [Claude's lis
   Waits for the owner's run of `ownpages on`.]
   [v3.4.52: T69's last part comes here - once the desk has its own tables, the kernel's and the desk's code pages
   closed to writing and their data pages never run (4 KB pages where code and data meet).]
+  [v3.4.53: `ownpages on` by default - a machine with no autorun written yet starts with it (Switches' AUTORUN_FIRST,
+  as the floors in v3.4.49); it ran in QEMU in v3.3.79 (Explorer, Npad, typing). Its row in Switches unticked, it
+  stays off. A machine whose autorun is written already keeps it as written - the row ticked turns it on. Next:
+  (2b) the desk on tables of its own - to be tried in QEMU before (2c), (3) - (5).]
 - [x] **T71. Every address a program hands the system is looked at** - the system does for a program what the program may not do itself only if every pointer and length it is given lies in that program's own memory (the confused deputy). A walk through every function of the system's table. [`memory_ok` is there for some.] [v3.3.59: memory_ok itself was short -
   behind the shield it asked only whether the FIRST and the LAST byte were the program's: a block from its own pages
   over the kernel's closed pool (tables of pages, stacks) into its own again passed, and the kernel wrote into its
@@ -2010,6 +2013,12 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.53** **T70: every program sees only its own pages, from the start (built, not run).** A machine with no autorun written yet
+starts with `ownpages on` beside the floors (Switches' AUTORUN_FIRST, as in v3.4.49): a program started then gets
+tables where the kernel's heap, the cabinet's objects and every other program's memory are closed to it - and with
+it the fences under the tasks' kernel stacks and the data only through doors. It ran in QEMU in v3.3.79. Unticked in
+Switches it stays off; a machine whose autorun is written keeps it. T186 moved from the partial tasks to the open
+ones (not begun). Next for T70: the desk on tables of its own.
 - [ ] **v3.4.52** **T69 done for the programs: their code is never written, their data never run (built, not run).** A program of the
 store is now closed as one of the cabinet: its code pages read only, its values' pages never run (when py2asm made
 it). A library of libload, once copied into the program and given its addresses, asks the kernel to close its pages
@@ -5894,7 +5903,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.52):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.53):
+      199. (v3.4.53) A fresh stick: `ownpages` says on, programs run as before; unticked in Switches and restarted - off.
       198. (v3.4.52) Libtry and Codex load their libraries and work; a store program starts; no "[shield]" or page fault in log.
       197. (v3.4.51) Two machines: serve on / get IP NAME of a shared page - kept; a name not there answers with the right words.
       196. (v3.4.50) A start as usual: the shell's lines say the map is whole, the desk comes by itself as before.

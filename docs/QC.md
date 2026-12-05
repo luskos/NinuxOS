@@ -678,3 +678,8 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [ ] **Libtry and Codex**: they load their libraries and work as before (Wordkit's words come); a store
   program starts and works; no '[shield]' or page fault in `log`.
   **Result:**
+### v3.4.53 - T70 every program sees only its own pages, from the start - to try
+- [ ] **A fresh stick (no autorun yet)**: `ownpages` says on; Npad, Engine, Printer, Base, a game - each runs
+  as before. A program that stops with a fault of the page: its name and the `log` lines to Claude.
+- [ ] **Switches, the last row unticked, a restart**: `ownpages` says off.
+  **Result:**
