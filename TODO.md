@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.13 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.14 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -755,7 +755,12 @@ the formats and the rest we shall think of later." So these three stand before t
   widgets - on / off) is read by Desk2 at its start and whenever the cabinet changes; every part of the bar and the
   desk can be left out and the bar's buttons stand on the left or in the middle. apps/Deskset.asmo writes it - ticks,
   and three ready looks: Desk2, the middle, one bar. Still to do: the parts as objects of their own behind the relay
-  (step 1), the bar at another edge, a part a user writes himself.]
+  (step 1), the bar at another edge, a part a user writes himself.] [v3.4.14, step 1 begun - the way and the first
+  part: pyton/deskpart.ptn (a part answers the desk's question through the relay with a drawing as text; the desk
+  draws it clipped to the part's place, at most 400 marks); the tray (apps/Trayp.asmo, object trayp) runs as a task of
+  its own when desk_layout says `tray part` (Deskset: "its own program"); a part that leaves three questions
+  unanswered is asked no more for a minute and the desk draws the tray itself. Parts get no bubble on the bar. Next:
+  the widgets and the bubbles the same way; clicks handed to a part (its socket `press`).]
 - [ ] **T115. Television and radio from the air (the owner, 12 October 2026; a question, for the list)** - "can the
   laptop, with what it has as an adapter, catch BNT, which is broadcast over the air? It would be great to watch BNT
   on the laptop straight from the air - decode the signal and show it in an application ... maybe not with the
@@ -1748,6 +1753,15 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.14** **T114 step 1: a part of the desk as a program of its own.** By the safe choice - a faulty part must not take the
+desk down - a part now can run as a task of its own: once a second Desk2 asks it through the relay (pyton/serve.ptn)
+what to draw in its place, and the part answers with a drawing written as text (pyton/deskpart.ptn: fill, rounded,
+text, smooth letters, large letters). The desk draws the answer clipped to the part's place - at most 400 marks, a
+line it does not know is passed by - so a part can draw nothing outside its place. A part that leaves three questions
+unanswered is asked no more for a minute, and the desk draws that part its old way meanwhile. The first part is the
+tray (apps/Trayp.asmo: network, Bluetooth, sound, the battery), turned on in Deskset - "its own program" on the tray's
+row (desk_layout: `tray part`). Parts get no bubble on the bar. test/deskpart/deskpart_test.py. Next: the widgets and
+the bubbles the same way, and clicks handed to a part.
 - [ ] **v3.4.13** **T176, more widgets.** Three more beside the clock, each an object of the kind widget drawn by the desk once a
 second: the calendar (calendw - the day of the week on a red band, the day large, the month and the year), the
 battery (batteryw - drawn as iOS draws it, green while it charges, red under a fifth, the number large) and a note
@@ -5396,7 +5410,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.13):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.14):
+      160. (v3.4.14, T114 step 1) Deskset: the tray's row, "its own program" - the tray looks as before (drawn by trayp now; the
+desk's log says nothing bad), the battery and the network change as before, no bubble "trayp" on the bar; turned off
+again - the desk draws it itself. Desk2 is 121 KB.
       159. (v3.4.13, T176) Deskset: the chips Clock, Calendar, Battery, Note - each puts its widget on the desk's right side or
 takes it off; the calendar shows today; the battery its level (or "no battery"); Npad: write the text `note` - the
 note shows it within a second.

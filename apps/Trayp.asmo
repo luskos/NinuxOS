@@ -1,0 +1,93 @@
+# Trayp.asmo - the tray as a part of the desk that runs as a program of its own (NinuxOS v3.4.14; T114 step 1).
+#
+# The first part taken out of Desk2 (T114: "the bar at the bottom first"): the four flat icons at the right of the
+# bar - the network, Bluetooth, sound, the battery as iOS draws it. Desk2 no longer draws them itself when desk_layout
+# says `tray part` (Deskset: "the tray as a program of its own"): once a second it asks this object, through the relay
+# (pyton/serve.ptn), what to draw in the tray's place, and this answers with a drawing (pyton/deskpart.ptn). It runs as
+# a task of its own: if it fails or is slow, the desk draws the tray its old way again - the tray cannot take the desk
+# down, and cannot draw outside its place (132 x 24 dots).
+
+from serve import svc_next, svc_reply
+from deskpart import dp_new, dp_fill, dp_round, dp_text, dp_ui, dp_out
+from look import look_load, look_c
+
+META = {"type": "deskpart", "label": "Trayp", "kind": "deskpart",
+        "about": "The desk's tray (network, Bluetooth, sound, battery) as a program of its own (T114)"}
+
+LK = []
+
+
+def _c(role):
+    return look_c(LK, role)
+
+
+def _net(name):
+    if meta_of(name, "type") == "text" and load_text(name)[0:1] == "1":
+        return 1
+    return 0
+
+
+def _tray(L, glass):
+    # the place is 132 x 24; what Desk2 drew at sw - 174 is 0 here
+    on = _c("text")
+    off = _c("text_dim")
+    if glass == 0:
+        dp_fill(L, 0, 0, 132, 24, _c("panel"))
+    y = 5
+    if text_ui_w("z", 5) == 0:                  # no smooth letters: the classic letters
+        c = off
+        if _net("wifi_status") == 1:
+            c = _c("on")
+        dp_text(L, 4, 4, "W", c)
+        c = off
+        if _net("bt_status") == 1:
+            c = _c("on")
+        dp_text(L, 24, 4, "B", c)
+        b = battery()
+        if b >= 0:
+            dp_text(L, 44, 4, str(b & 255) + "%", on)
+        return 1
+    if _net("wifi_status") == 1:
+        dp_ui(L, 4, y, "z", on, 5)
+    else:
+        dp_ui(L, 4, y, "n", off, 5)
+    c = off
+    if _net("bt_status") == 1:
+        c = on
+    dp_ui(L, 28, y - 1, "b", c, 5)
+    dp_ui(L, 45, y - 1, "s", on, 5)
+    b = battery()
+    if b < 0:
+        dp_ui(L, 70, y + 1, "X", off, 5)
+        return 1
+    dp_ui(L, 70, y + 1, "B", on, 5)
+    pct = b & 255
+    st = b >> 8
+    c = on
+    if (st & 2) != 0:
+        c = 0x34C759
+    elif pct < 20:
+        c = 0xFF3B30
+    lvl = (19 * pct) // 100
+    if lvl < 2:
+        lvl = 2
+    dp_round(L, 73, y + 4, lvl, 6, c, 2)
+    if (st & 2) != 0:
+        dp_ui(L, 101, y + 1, "c", 0x34C759, 5)
+    return 1
+
+
+def paint(a, b):
+    # the desk's question: its box, then "glass" (1: the bar is of glass - no ground of our own); the answer: a drawing
+    if relay_has("trayp") == 0:
+        return 0
+    req = svc_next("trayp")
+    if len(LK) == 0:
+        LK.append(look_load())
+    L = dp_new()
+    g = 0
+    if req[1][0:1] == "1":
+        g = 1
+    _tray(L, g)
+    svc_reply(req[0], dp_out(L))
+    return 1

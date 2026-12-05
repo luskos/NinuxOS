@@ -1,0 +1,112 @@
+# deskpart.ptn - a part of the desk that runs as a program of its own (NinuxOS v3.4.14; T114 step 1).
+#
+# The owner (T114): the desk taken apart into objects - a bar, a start button, a tray, a clock - and put together as
+# each user wants. Step 1, by the rule "when there is a choice, the safe one first": a part is not run INSIDE the desk
+# (where a faulty one takes the desk with it) but as a task of its own. The desk asks it, through the relay, what to
+# draw in its place; the part answers with a short drawing - a text, a line a mark - and the desk draws it, clipped to
+# the part's place. A part that does not answer in time, or falls, is drawn by the desk's own old way again: nothing
+# of a part can break the desk, and nothing of it can draw outside its place.
+#
+# The part's side (an object of the kind deskpart, with a socket paint - pyton/serve.ptn's way):
+#   req = svc_next(LABEL)                         the desk's question: [its box, "W H"] - the size of the place
+#   L = dp_new()
+#   dp_fill(L, x, y, w, h, colour)   dp_round(L, x, y, w, h, colour, r)
+#   dp_text(L, x, y, s, colour)      dp_ui(L, x, y, s, colour, face)       dp_big(L, x, y, s, colour, scale)
+#   svc_reply(req[0], dp_out(L))                  the answer
+# The desk's side:
+#   dp_draw(said, x, y, w, h)        the answer drawn at x, y, clipped to w x h; -> how many marks it drew
+# The drawing, as text: "f x y w h c" | "r x y w h c rad" | "t x y c text" | "u x y c face text" | "b x y c scale text"
+# - whole numbers, the colour as 0xRRGGBB written in decimal; at most 400 marks; a line it does not know is passed by.
+
+
+def dp_new():
+    return []
+
+
+def dp_fill(L, x, y, w, h, c):
+    L.append("f " + str(x) + " " + str(y) + " " + str(w) + " " + str(h) + " " + str(c))
+
+
+def dp_round(L, x, y, w, h, c, r):
+    L.append("r " + str(x) + " " + str(y) + " " + str(w) + " " + str(h) + " " + str(c) + " " + str(r))
+
+
+def dp_text(L, x, y, s, c):
+    L.append("t " + str(x) + " " + str(y) + " " + str(c) + " " + s)
+
+
+def dp_ui(L, x, y, s, c, face):
+    L.append("u " + str(x) + " " + str(y) + " " + str(c) + " " + str(face) + " " + s)
+
+
+def dp_big(L, x, y, s, c, scale):
+    L.append("b " + str(x) + " " + str(y) + " " + str(c) + " " + str(scale) + " " + s)
+
+
+def dp_out(L):
+    return chr(10).join(L)
+
+
+def _dp_num(t):
+    n = 0
+    neg = 0
+    i = 0
+    if len(t) > 0 and t[0] == "-":
+        neg = 1
+        i = 1
+    while i < len(t):
+        c = ord(t[i])
+        if c < 48 or c > 57:
+            return 0
+        n = n * 10 + c - 48
+        i = i + 1
+    if neg == 1:
+        return 0 - n
+    return n
+
+
+def _dp_cut(ln, n):
+    # the first n words of a line as numbers, and the rest (a text) after them
+    out = []
+    i = 2
+    k = 0
+    while k < n:
+        j = i
+        while j < len(ln) and ln[j] != " ":
+            j = j + 1
+        out.append(_dp_num(ln[i:j]))
+        i = j + 1
+        k = k + 1
+    if i > len(ln):
+        i = len(ln)
+    out.append(ln[i:])
+    return out
+
+
+def dp_draw(said, x, y, w, h):
+    clip(x, y, w, h)
+    n = 0
+    for ln in said.split(chr(10)):
+        if n >= 400:
+            break
+        if len(ln) < 3 or ln[1] != " ":
+            continue
+        k = ln[0]
+        if k == "f":
+            a = _dp_cut(ln, 5)
+            fill(x + a[0], y + a[1], a[2], a[3], a[4])
+        elif k == "r":
+            a = _dp_cut(ln, 6)
+            fill_round(x + a[0], y + a[1], a[2], a[3], a[4], a[5])
+        elif k == "t":
+            a = _dp_cut(ln, 3)
+            text(x + a[0], y + a[1], a[3], a[2])
+        elif k == "u":
+            a = _dp_cut(ln, 4)
+            text_ui(x + a[0], y + a[1], a[4], a[2], a[3])
+        elif k == "b":
+            a = _dp_cut(ln, 4)
+            text_big(x + a[0], y + a[1], a[4], a[2], a[3])
+        n = n + 1
+    clip_off()
+    return n

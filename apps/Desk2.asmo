@@ -24,6 +24,7 @@
 #
 # Everything here is plain PyTon over the system's functions - this file is the source.
 
+from deskpart import dp_draw
 from look import look_load, look_changed, look_colour, look_element, look_size, look_slider, look_frame, look_fit, look_c, look_renew
 META = {"type": "desktop", "label": "Desk2", "screen": "full"}
 
@@ -96,6 +97,10 @@ LAYN = ["start", "shell", "tasks", "tray", "bags", "pages", "icons", "peek", "wi
 SX0 = 8         # where the bar's parts stand now (the start button, the shell's, the first bubble)
 HX0 = 42
 TX0 = 80
+PT = [""]       # v3.4.14 (T114 step 1): the tray as a program of its own (trayp) - its last drawing, when it came,
+PTT = 0         # questions it left without an answer in a row, and until when it is asked no more
+PMISS = 0
+PREST = 0
 menu_x = 0      # where the right button was pressed
 menu_y = 0
 seen_notes = -1 # how long the text `notices` was when it was last looked at (v3.1.46, T19)
@@ -308,6 +313,8 @@ def _layout_load():
                     LAY[k] = 1
             elif v == "off":
                 LAY[k] = 0
+            elif v == "part" and k == 3:            # v3.4.14 (T114 step 1): the tray drawn by its own program
+                LAY[k] = 2
             else:
                 LAY[k] = 1
 
@@ -446,6 +453,8 @@ def _clock_draw():
             text(sw - 28, sh - TB + 9, "B", _c("text"))
     if LAY[3] == 0:
         return 0
+    if LAY[3] == 2 and len(PT[0]) > 0 and ticks() - PTT < 500:
+        return dp_draw(PT[0], sw - 174, sh - TB + 5, 132, 24)     # v3.4.14 (T114 step 1): what trayp drew, clipped
     if text_ui_w("z", 5) > 0:                    # v3.3.06 (T132): the flat icons of the mobile's status bar, smooth
         return _tray_icons()
     if _glass() == 0:                           # the classic letters: the four as letters
@@ -502,13 +511,44 @@ def _tray_icons():
     return 1
 
 
+def _part_tick():
+    # v3.4.14 (T114 step 1): once a second - the tray's last answer taken, a new question put. A part that leaves
+    # three questions in a row unanswered is asked no more for a minute; the desk draws the tray itself meanwhile.
+    global PTT, PMISS, PREST
+    if LAY[3] != 2:
+        return 0
+    now = ticks()
+    got = 0
+    while relay_has("desk2.tray") != 0:
+        PT[0] = relay_take("desk2.tray")
+        PTT = now
+        PMISS = 0
+        got = 1
+    if got == 0 and now - PTT > 150:
+        PMISS = PMISS + 1
+        if PMISS >= 3:
+            PMISS = 0
+            PREST = now + 6000
+            log("[desk2] the tray's program does not answer - drawn by the desk for a minute")
+    if now >= PREST:
+        relay_put("trayp", "desk2.tray" + chr(10) + str(_glass()))
+        open_with("trayp", "paint", "trayp")
+    return got
+
+
+def _is_part(name):
+    # v3.4.14: a part of the desk running for a moment is no program of the user's: no bubble for it
+    return meta_of(name, "kind") == "deskpart"
+
+
 def _bar_places():
     # v3.4.12 (T114): where the start button, the shell's and the bubbles stand - on the left, or all in the middle
     global SX0, HX0, TX0
     n = 0
     slot = 1
     while slot < 8:
-        if len(task_name(slot)) > 0:
+        nm = task_name(slot)
+        if len(nm) > 0 and _is_part(nm) == 0:
             n = n + 1
         slot = slot + 1
     w = n * 112
@@ -569,7 +609,7 @@ def _taskbar():
     slot = 1
     while slot < 8:
         name = task_name(slot)
-        if len(name) > 0:
+        if len(name) > 0 and _is_part(name) == 0:
             if len(name) > 11:
                 name = name[:11]
             c = _c("panel_hi")
@@ -1749,6 +1789,7 @@ def run(a, b):
                 cursor_show(mx, my)
             elif ticks() - last >= 100:
                 last = ticks()
+                _part_tick()                    # v3.4.14 (T114 step 1): the tray's program asked; _clock draws it
                 if over == 0:
                     cursor_hide()
                     _clock()

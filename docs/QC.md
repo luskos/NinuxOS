@@ -533,3 +533,9 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [ ] **Deskset, Widgets**: Clock, Calendar, Battery, Note each put on and off the desk; the calendar shows today, the
   battery its level, the note the text `note` (written in Npad). Built in a copy, not run.
   **Result:**
+
+### v3.4.14 - a desk part as a program of its own (T114 step 1) - to try
+- [ ] **Deskset, the tray's row, "its own program"**: the tray looks as before (drawn by trayp, once a second), no
+  bubble "trayp" on the bar, the desk does not stutter; off again - the desk draws it itself. Desk2 is 121 KB. Built
+  in a copy, not run.
+  **Result:**

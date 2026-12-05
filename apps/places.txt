@@ -44,3 +44,4 @@ langley    system      # v3.3.30 (T157; Langley since v3.3.48): the languages op
 batteryw   archive     # v3.4.13 (T176): the widgets - drawn by the desk, found by their names, not started from it
 calendw    archive
 notew      archive
+trayp      archive     # v3.4.14 (T114 step 1): a part of the desk run as its own program - asked by Desk2, not started from the desk

@@ -17,9 +17,9 @@ META = {"type": "icon", "label": "Deskset", "kind": "app",
 
 NAMES = ["start", "shell", "tasks", "tray", "bags", "pages", "icons", "peek", "widgets"]
 LABELS = ["The start button (N)", "The shell's button (>_)", "The running programs' bubbles",
-          "The tray: network, Bluetooth, sound, battery", "The bags", "The desktops' switcher",
+          "The tray (network, sound, battery)", "The bags", "The desktops' switcher",
           "The icons on the desk", "The curtain's peek at the top", "The widgets"]
-ON = [1, 1, 0, 1, 1, 1, 1, 1, 1]       # tasks: 0 on the left, 1 in the middle
+ON = [1, 1, 0, 1, 1, 1, 1, 1, 1]       # tasks: 0 on the left, 1 in the middle; tray: 2 - a program of its own
 LOOKS = ["Desk2", "The middle", "One bar"]
 WN = ["clockw", "calendw", "batteryw", "notew"]     # v3.4.13 (T176): the widgets, chosen here (the desk keeps widgets_on)
 WL = ["Clock", "Calendar", "Battery", "Note"]
@@ -61,6 +61,8 @@ def _load():
                             ON[j] = 1
                     elif v == "off":
                         ON[j] = 0
+                    elif v == "part" and j == 3:
+                        ON[j] = 2
                     else:
                         ON[j] = 1
                 j = j + 1
@@ -109,6 +111,8 @@ def _save():
                 v = "middle"
         elif ON[j] == 0:
             v = "off"
+        elif ON[j] == 2:
+            v = "part"
         t = t + NAMES[j] + " " + v + "\n"
         j = j + 1
     if save_text("desk_layout", t) != 0:          # (0: written)
@@ -139,8 +143,24 @@ def _look(n):
         said = "The look '" + LOOKS[n] + "' - written into desk_layout."
 
 
+def _part(i):
+    # v3.4.14 (T114 step 1): the tray drawn by the desk itself, or by a program of its own (trayp) the desk asks
+    global said
+    if ON[i] == 2:
+        ON[i] = 1
+    else:
+        ON[i] = 2
+    if _save() == 1:
+        if ON[i] == 2:
+            said = "The tray is drawn by its own program now (trayp); if it fails, the desk draws it."
+        else:
+            said = "The tray is drawn by the desk itself again."
+
+
 def _turn(i):
     global said
+    if ON[i] == 2:
+        ON[i] = 1
     ON[i] = 1 - ON[i]
     if _save() == 1:
         if i == 2:
@@ -173,8 +193,14 @@ def _row(i):
         text(WX + WW - 96, y + 7, "middle", 0xF5F4FF)
     else:
         fill_round(WX + WW - 52, y + 4, 20, 20, 0x2A2A3C, 4)
-        if ON[i] == 1:
+        if ON[i] >= 1:
             fill_round(WX + WW - 48, y + 8, 12, 12, 0x00D6B4, 3)
+        if i == 3 and ON[i] >= 1:
+            c = 0x2A2A3C
+            if ON[i] == 2:
+                c = 0x3A7A4A
+            fill_round(WX + WW - 196, y + 4, 136, 20, c, 6)
+            text(WX + WW - 188, y + 7, "its own program", 0xF5F4FF)
 
 
 def _show():
@@ -228,6 +254,8 @@ def _click(mx, my):
                 _turn(2)
             elif mx >= WX + WW - 108 and mx < WX + WW - 28 and ON[2] == 0:
                 _turn(2)
+        elif i == 3 and ON[i] >= 1 and mx >= WX + WW - 196 and mx < WX + WW - 60:
+            _part(i)
         else:
             _turn(i)
         return 1
