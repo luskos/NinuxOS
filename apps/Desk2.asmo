@@ -49,6 +49,9 @@ def _net_status(name):
 
 
 TB = 34         # the height of the taskbar
+BY = 0          # v3.4.19 (T114): where the bar stands (its top), where the desk begins and where it ends - the bar at
+DY = 0          # the bottom (desk_layout `bar bottom`, as born) or at the top (`bar top`)
+DB = 0
 CW = 96         # an icon's cell
 CH = 92
 ITEMS = []      # the numbers of the objects that have icons, in the order they are drawn
@@ -100,8 +103,8 @@ PLY = []
 PLW = []
 PLH = []
 PARA = 0        # T11: 1 - freely, the wallpaper goes a quarter as far as the hand (the object desk_slide keeps both)
-LAY = [1, 1, 0, 1, 1, 1, 1, 1, 1, 1]    # v3.4.12 (T114): the desk's parts from the object desk_layout - start, shell,
-LAYN = ["start", "shell", "tasks", "tray", "bags", "pages", "icons", "peek", "widgets", "grid"]    # tasks: 1 the middle
+LAY = [1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1]    # v3.4.12 (T114): the desk's parts from the object desk_layout - start, shell,
+LAYN = ["start", "shell", "tasks", "tray", "bags", "pages", "icons", "peek", "widgets", "grid", "bar"]    # tasks: 1 the middle
 SX0 = 8         # where the bar's parts stand now (the start button, the shell's, the first bubble)
 HX0 = 42
 TX0 = 80
@@ -243,7 +246,7 @@ def _sx(n):
 
 
 def _sy(n):
-    return PY[n] + VY
+    return PY[n] + VY + DY
 
 
 def _at(mx, my):
@@ -300,12 +303,12 @@ def _wpos(k):
         if WPN[j] == nm:
             return [WPX[j], WPY[j]]
         j = j + 1
-    return [sw - 148, 24 + k * 148]
+    return [sw - 148, DY + 24 + k * 148]
 
 
 def _widget_at(mx, my):
     # the widget under the mouse, or -1
-    if LAY[8] == 0 or my >= sh - TB:
+    if LAY[8] == 0 or my >= DB or my < DY:
         return -1
     k = len(WID) - 1
     while k >= 0:
@@ -323,12 +326,12 @@ def _widget_put(k, x, y):
         y = 18 + (y - 18 + CH // 2) // CH * CH
     if x > sw - 132:
         x = sw - 132
-    if y > sh - TB - 132:
-        y = sh - TB - 132
+    if y > DB - 132:
+        y = DB - 132
     if x < 0:
         x = 0
-    if y < 0:
-        y = 0
+    if y < DY:
+        y = DY
     nm = WID[k]
     j = 0
     while j < len(WPN) and WPN[j] != nm:
@@ -367,7 +370,9 @@ def _pl_box(k):
     if x < 0:
         x = sw + x
     if y < 0:
-        y = sh - TB + y
+        y = DB + y
+    else:
+        y = DY + y
     return [x, y, PLW[k], PLH[k]]
 
 
@@ -409,7 +414,7 @@ def _widgets():
         p = _wpos(k)
         x = p[0]
         y = p[1]
-        if y + 132 < sh - TB and len(meta_of(nm, "type")) > 0:
+        if y + 132 < DB and len(meta_of(nm, "type")) > 0:
             if LAY[8] == 2:                     # v3.4.15 (T114): the widget runs as its own program - its drawing
                 d = _part_got(nm)
                 if len(d) > 0:
@@ -459,6 +464,10 @@ def _layout_load():
                 LAY[k] = 0
                 if v == "middle":
                     LAY[k] = 1
+            elif k == 10:                       # v3.4.19 (T114): the bar at the top or at the bottom
+                LAY[k] = 1
+                if v == "top":
+                    LAY[k] = 0
             elif v == "off":
                 LAY[k] = 0
             elif v == "part" and (k == 3 or k == 8):    # v3.4.14 (T114 step 1): the tray / widgets as programs
@@ -467,9 +476,30 @@ def _layout_load():
                 LAY[k] = 1
 
 
+def _edge():
+    # v3.4.19 (T114): the bar at the bottom (as born) or at the top - where it stands and where the desk lies
+    global BY, DY, DB
+    if LAY[10] == 0:
+        BY = 0
+        DY = TB
+        DB = sh
+    else:
+        BY = sh - TB
+        DY = 0
+        DB = sh - TB
+
+
+def _bar_pop(h):
+    # where a panel h high that opens from the bar stands: over the bar at the bottom, under it at the top
+    if BY > 0:
+        return BY - h
+    return TB
+
+
 def _slide_load():
     global SLIDE, PARA
     _layout_load()
+    _edge()
     t = load_text("desk_slide")
     SLIDE = 0
     PARA = 0
@@ -604,24 +634,24 @@ def _clock_draw():
     if over == 5:
         bc = _c("accent")
     if LAY[4] == 1:                             # v3.4.12 (T114): the bags and the tray are parts that may be left out
-        fill_round(sw - 40, sh - TB + 5, 32, 24, bc, 8)
+        fill_round(sw - 40, BY + 5, 32, 24, bc, 8)
         if text_ui_w("g", 5) > 0:
-            text_ui(sw - 32, sh - TB + 9, "g", _c("text"), 5)  # v3.3.06 (T133): the bag, drawn as the other icons
+            text_ui(sw - 32, BY + 9, "g", _c("text"), 5)  # v3.3.06 (T133): the bag, drawn as the other icons
         else:
-            text(sw - 28, sh - TB + 9, "B", _c("text"))
+            text(sw - 28, BY + 9, "B", _c("text"))
     if LAY[3] == 0:
         return 0
     if LAY[3] == 2 and len(_part_got("trayp")) > 0:
-        return dp_draw(_part_got("trayp"), sw - 174, sh - TB + 5, 132, 24)   # v3.4.14 (T114 step 1): trayp's drawing
+        return dp_draw(_part_got("trayp"), sw - 174, BY + 5, 132, 24)   # v3.4.14 (T114 step 1): trayp's drawing
     if text_ui_w("z", 5) > 0:                    # v3.3.06 (T132): the flat icons of the mobile's status bar, smooth
         return _tray_icons()
     if _glass() == 0:                           # the classic letters: the four as letters
-        fill(sw - 174, sh - TB + 5, 132, 24, _c("panel"))
-    text(sw - 170, sh - TB + 9, "W", _tray(_net_status("wifi_status")))
-    text(sw - 150, sh - TB + 9, "B", _tray(_net_status("bt_status")))
+        fill(sw - 174, BY + 5, 132, 24, _c("panel"))
+    text(sw - 170, BY + 9, "W", _tray(_net_status("wifi_status")))
+    text(sw - 150, BY + 9, "B", _tray(_net_status("bt_status")))
     b = battery()
     if b >= 0:
-        text(sw - 130, sh - TB + 9, str(b & 255) + "%", _c("text"))
+        text(sw - 130, BY + 9, str(b & 255) + "%", _c("text"))
 
 
 def _tray(on):
@@ -634,9 +664,9 @@ def _tray_icons():
     # v3.3.06 (T132): the icons are face 5 of the object letters (tools/smooth_letters.py): drawn smooth, in any colour
     # - Wi-Fi (the fan; struck through when there is none), Bluetooth, sound, the battery as iOS draws it: an outline,
     # the level filled inside, a bolt beside it while it charges
-    y = sh - TB + 10
+    y = BY + 10
     if _glass() == 0:
-        fill(sw - 174, sh - TB + 5, 132, 24, _c("panel"))
+        fill(sw - 174, BY + 5, 132, 24, _c("panel"))
     on = _c("text")
     off = _c("text_dim")
     if _net_status("wifi_status") == 1:
@@ -770,25 +800,25 @@ def _taskbar():
         cursor_hide()
         if bar_keep != 0:
             rect_restore(bar_keep)
-        bar_keep = rect_save(0, sh - TB, sw, TB)
+        bar_keep = rect_save(0, BY, sw, TB)
         x = 0
         while x < sw:
-            image(x, sh - TB, "gls_bar")
+            image(x, BY, "gls_bar")
             x = x + 64
         if LAY[0] == 1:
-            image(SX0, sh - TB + 5, "gls_start")
-            text(SX0 + 10, sh - TB + 9, "N", _c("text"))
+            image(SX0, BY + 5, "gls_start")
+            text(SX0 + 10, BY + 9, "N", _c("text"))
         if LAY[1] == 1:
-            image(HX0, sh - TB + 5, "gls_shell")
-            text(HX0 + 6, sh - TB + 9, ">_", _c("text"))
+            image(HX0, BY + 5, "gls_shell")
+            text(HX0 + 6, BY + 9, ">_", _c("text"))
     else:
-        fill(0, sh - TB, sw, TB, _c("panel"))
+        fill(0, BY, sw, TB, _c("panel"))
         if LAY[0] == 1:
-            fill_round(SX0, sh - TB + 5, 28, 24, _c("accent"), 8)
-            text(SX0 + 10, sh - TB + 9, "N", _c("text"))
+            fill_round(SX0, BY + 5, 28, 24, _c("accent"), 8)
+            text(SX0 + 10, BY + 9, "N", _c("text"))
         if LAY[1] == 1:
-            fill_round(HX0, sh - TB + 5, 28, 24, _c("panel_hi"), 8)
-            text(HX0 + 6, sh - TB + 9, ">_", _c("on"))
+            fill_round(HX0, BY + 5, 28, 24, _c("panel_hi"), 8)
+            text(HX0 + 6, BY + 9, ">_", _c("on"))
     while len(TASKS) > 0:
         TASKS.pop()
     now = task_focused()
@@ -804,12 +834,12 @@ def _taskbar():
                 c = _c("accent")
             if gl == 1:
                 if slot == now:
-                    image(x, sh - TB + 5, "gls_chip_on")
+                    image(x, BY + 5, "gls_chip_on")
                 else:
-                    image(x, sh - TB + 5, "gls_chip")
+                    image(x, BY + 5, "gls_chip")
             else:
-                fill_round(x, sh - TB + 5, 104, 24, c, 8)
-            _ui_mid(x + 52, sh - TB + 7, name, _c("text"))
+                fill_round(x, BY + 5, 104, 24, c, 8)
+            _ui_mid(x + 52, BY + 7, name, _c("text"))
             TASKS.append(slot)
             x = x + 112
         slot = slot + 1
@@ -817,7 +847,7 @@ def _taskbar():
     room = (sw - 248 - x) // 8
     if drawer < 0 and LAY[5] == 1:              # which desktop, and the way to the next
         t = "< " + str(page + 1) + "/" + str(pages) + " >"
-        text_ui(sw - 230, sh - TB + 7, t, _c("text"), 1)
+        text_ui(sw - 230, BY + 7, t, _c("text"), 1)
     if room < 0:
         room = 0
     if len(m) > room:
@@ -825,7 +855,7 @@ def _taskbar():
     ink = _c("warn")
     if gl == 1:
         ink = 0xFFFFFF
-    text_ui(x + 8, sh - TB + 7, m, ink, 1)
+    text_ui(x + 8, BY + 7, m, ink, 1)
     _clock_draw()
 
 
@@ -843,7 +873,7 @@ def _all():
     while n < len(ITEMS):
         x = _sx(n)                              # v3.4.03: every icon that is on the screen, of whichever desktop
         y = _sy(n)
-        if LAY[6] == 1 and x > 0 - CW and x < sw and y > 0 - CH and y < sh - TB:
+        if LAY[6] == 1 and x > 0 - CW and x < sw and y > 0 - CH and y < DB:
             _icon(n)
         n = n + 1
     _widgets()
@@ -946,8 +976,8 @@ def _over_open(x, y, w, h, what):
         h = look_fit(h)
     if x + w > sw - 4:
         x = sw - 4 - w
-    if y + h > sh - TB - 4:
-        y = sh - TB - 4 - h
+    if y + h > DB - 4:
+        y = DB - 4 - h
     if x < 4:
         x = 4
     if y < 4:
@@ -1235,6 +1265,8 @@ def _bag(n):
 
 
 def _peek(lit):
+    if BY == 0:                                 # v3.4.19: the bar at the top - no peek
+        return 0
     # v3.2.21: the curtain always shows a little at the top edge, so that one knows it is there; lit: the mouse is on it
     c = _c("line")
     if lit == 1:
@@ -1356,7 +1388,7 @@ def _in_over(mx, my):
 
 def _bag_drop(n, mx, my):
     # an icon let go on the B of the taskbar or on the open bags goes in; 1: it was let go there
-    on_b = mx >= sw - 40 and my >= sh - TB
+    on_b = mx >= sw - 40 and my >= BY and my < BY + TB
     if not on_b and not (over == 5 and _in_over(mx, my)):
         return 0
     if n >= len(ITEMS) or KIND[n] == 3 or KIND[n] == 4:
@@ -1376,7 +1408,7 @@ def _bags_open():
         if spawn(BAG) < 0:
             _say("The bags are locked, and Bags is not in the cabinet.")
         return 0
-    _over_open(sw - BW - 8, sh - TB - BH - 6, BW, BH, 5)
+    _over_open(sw - BW - 8, _bar_pop(BH + 6), BW, BH, 5)
     bag_hover = -1
     _bags_draw()
     _clock_draw()                               # (B lit while they are open)
@@ -1665,7 +1697,7 @@ def _do(act):
 def _move(n, mx, my):
     # the icon n was let go at mx, my: it stands there from now on
     x = mx - 48 - VX                            # (v3.4.03: on the desk as it lies, slid or not)
-    y = my - 30 - VY
+    y = my - 30 - VY - DY
     g = page
     while x < 0 and g > 0:                      # slid freely: the desktop it was let go on
         x = x + sw
@@ -1788,10 +1820,10 @@ def _click(mx, my):
     k = _widget_at(mx, my)                      # v3.4.15: a widget
     if k >= 0:
         return _widget_tap(k, mx, my)
-    if LAY[7] == 1 and my < 8 and mx >= sw // 2 - 80 and mx < sw // 2 + 80:     # v3.2.21: a click on the peek
+    if LAY[7] == 1 and BY > 0 and my < 8 and mx >= sw // 2 - 80 and mx < sw // 2 + 80:     # v3.2.21: a click on the peek
         _curtain()
         return 0
-    if my >= sh - TB:
+    if my >= BY and my < BY + TB:
         if LAY[4] == 1 and mx >= sw - 40:       # v3.2.20 (T133): the bags
             _bags_open()
             return 0
@@ -1805,7 +1837,7 @@ def _click(mx, my):
                 _turn(page + 1)
             return 0
         if mx >= SX0 and mx < SX0 + 32:        # v3.4.12 (T114): the parts stand where desk_layout put them
-            _menu(SX0, sh - TB - 238, ["System programs", "Settings", "Files", "All at once: 4", "All at once: 9", "The shell", "English", "Restart", "Shut down"],
+            _menu(SX0, _bar_pop(238), ["System programs", "Settings", "Files", "All at once: 4", "All at once: 9", "The shell", "English", "Restart", "Shut down"],
                   ["programs", "settings", "files", "split4", "split9", "shell", "english", "restart", "off"], -1)
             return 0
         if mx >= HX0 and mx < HX0 + 32:
@@ -1828,12 +1860,12 @@ def _right(mx, my):
             _all()
             _bags_open()
         return 0
-    if my >= sh - TB:
+    if my >= BY and my < BY + TB:
         j = (mx - TX0) // 112                   # v3.3.99 (T178): a program's bubble - its own menu
         if mx >= TX0 and j < len(TASKS):
             menu_x = mx
             menu_y = my
-            _menu(mx, sh - TB - 40, ["Close"], ["task_close"], -1)
+            _menu(mx, _bar_pop(40), ["Close"], ["task_close"], -1)
             task_at = TASKS[j]
         return 0
     menu_x = mx
@@ -1865,6 +1897,7 @@ def run(a, b):
     global sw, sh, rows, seen_tasks, seen_notes, bag_hover, peek_lit, split_back, VX, VY, FX, FY, page
     sw = screen_w()
     sh = screen_h()
+    _edge()
     rows = (sh - TB - 18) // CH
     if rows < 1:
         rows = 1
@@ -1930,7 +1963,7 @@ def run(a, b):
                 _bags_draw()
             if b2 == 1 and old_b == 0:
                 held = -1
-                if (over == 0 or (over == 5 and not _in_over(mx, my))) and my < sh - TB and my >= 6:
+                if (over == 0 or (over == 5 and not _in_over(mx, my))) and my < DB and my >= DY + 6:
                     held = _at(mx, my)
                     held_x = mx
                     held_y = my
@@ -1941,7 +1974,7 @@ def run(a, b):
                     held_y = my
                 if wheld >= 0:
                     wcar = 0
-                elif held < 0 and over == 0 and drawer < 0 and my < sh - TB and my >= 6 and keys_held() % 2 == 1:
+                elif held < 0 and over == 0 and drawer < 0 and my < DB and my >= DY + 6 and keys_held() % 2 == 1:
                     sliding = 1                 # v3.4.03 (T09): Shift held, an empty place pressed - the desk is slid
                     held_x = mx
                     held_y = my
@@ -1961,12 +1994,12 @@ def run(a, b):
                     cy = p[1] + my - held_y
                     if cx < 0:
                         cx = 0
-                    if cy < 0:
-                        cy = 0
+                    if cy < DY:
+                        cy = DY
                     if cx > sw - 132:
                         cx = sw - 132
-                    if cy > sh - TB - 132:
-                        cy = sh - TB - 132
+                    if cy > DB - 132:
+                        cy = DB - 132
                     carry_keep = rect_save(cx, cy, 132, 132)
                     fill_round(cx, cy, 132, 132, _c("panel"), 26)
                     text(cx + 12, cy + 58, WID[wheld], _c("text_dim"))
@@ -2020,17 +2053,17 @@ def run(a, b):
                     cy = my - 30
                     if cx < 0:
                         cx = 0
-                    if cy < 0:
-                        cy = 0
+                    if cy < DY:
+                        cy = DY
                     if cx > sw - CW:
                         cx = sw - CW
-                    if cy > sh - TB - CH:
-                        cy = sh - TB - CH
+                    if cy > DB - CH:
+                        cy = DB - CH
                     carry_keep = rect_save(cx, cy, CW, CH)
                     was_x = PX[held]
                     was_y = PY[held]
                     PX[held] = cx - (PG[held] - page) * sw - VX
-                    PY[held] = cy - VY
+                    PY[held] = cy - VY - DY
                     _icon(held)
                     PX[held] = was_x
                     PY[held] = was_y
@@ -2099,7 +2132,7 @@ def run(a, b):
             elif rest_done == 0 and over == 0 and old_b == 0 and ticks() - rest_t >= 70:
                 rest_done = 1
                 n = _at(mx, my)
-                if n >= 0 and my < sh - TB:
+                if n >= 0 and my < DB:
                     _card(n)
                     cursor_show(mx, my)
     log("[desk2] closed")

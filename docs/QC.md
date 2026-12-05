@@ -559,3 +559,8 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [ ] **rest the mouse on an icon**: a line near the card's bottom; under it "on disk ... (N sectors)" and the size
   with its DATA. Built in a copy, not run.
   **Result:**
+
+### v3.4.19 - the bar at the top - to try
+- [ ] **Deskset, The bar's edge: top**: the bar at the top, icons and widgets under it, the start menu and the bags
+  open downwards; back to bottom - as before. Built in a copy, not run.
+  **Result:**

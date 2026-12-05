@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.18 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.19 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1753,6 +1753,14 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.19** **T114: the bar at the top or at the bottom (the owner, 4 December 2026: "start with the small things of the
+interface").** The small tasks of the interface named in the list are done already (T17, T18, T104, T106, T164; T163
+and T09 - T11 wait to be seen by the owner); T08's mouse wheel needs the kernel (the PS/2 mouse is read in packets of
+three bytes - the wheel's fourth byte and a word for programs), so it stays for a step of its own. Done now, what T114
+had left: desk_layout `bar top / bottom` - Deskset, "The bar's edge": top / bottom. At the top the desk lies under the
+bar (the icons, widgets and parts moved down by its height, the icons' places kept as they were), the start menu, the
+bubble's menu and the bags open under it, and the curtain's peek is not drawn (its edge is the bar's). Left: windows
+made whole still take the whole screen less the bottom (the kernel's), with the bar at the top they cover it.
 - [ ] **v3.4.18** **The META card: a line, and the system's live values under it (the owner, 4 December 2026).** "In the metadata window
 add a dynamic value from the system - how big the object is on the disk - and a divider, so other dynamic values of
 the system can be shown at the bottom of the bubble after it; the divider can be just a line." The card of an icon
@@ -5440,7 +5448,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.18):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.19):
+      165. (v3.4.19) Deskset - The bar's edge: top - the bar at the top, the icons under it, the start menu opens downwards, an
+icon dragged stays where let go; back to bottom - as before.
       164. (v3.4.18) rest the mouse on an icon - the card has a line near its bottom; under it "on disk ... (N sectors)" and
 "size ..., ... of it DATA".
       163. (v3.4.17) drag the clock widget to the middle of the desk - it snaps to a cell, stays after a restart; Deskset grid

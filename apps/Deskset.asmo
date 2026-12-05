@@ -15,12 +15,12 @@
 META = {"type": "icon", "label": "Deskset", "kind": "app",
         "about": "The desk put together from its parts: what is on it, where the bar's buttons stand (T114)"}
 
-NAMES = ["start", "shell", "tasks", "tray", "bags", "pages", "icons", "peek", "widgets", "grid"]
+NAMES = ["start", "shell", "tasks", "tray", "bags", "pages", "icons", "peek", "widgets", "grid", "bar"]
 LABELS = ["The start button (N)", "The shell's button (>_)", "The running programs' bubbles",
           "The tray (network, sound, battery)", "The bags", "The desktops' switcher",
           "The icons on the desk", "The curtain's peek at the top", "The widgets",
-          "Icons on a grid (off: where let go)"]
-ON = [1, 1, 0, 1, 1, 1, 1, 1, 1, 1]      # tasks: 0 on the left, 1 in the middle; tray: 2 - a program of its own
+          "Icons on a grid (off: where let go)", "The bar's edge"]
+ON = [1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1]     # tasks: 0 on the left, 1 in the middle; tray: 2 - a program of its own
 LOOKS = ["Desk2", "The middle", "One bar"]
 WN = ["clockw", "calendw", "batteryw", "notew"]     # v3.4.13 (T176): the widgets, chosen here (the desk keeps widgets_on)
 WL = ["Clock", "Calendar", "Battery", "Note"]
@@ -28,7 +28,7 @@ WON = [0, 0, 0, 0]
 WX = 0
 WY = 0
 WW = 560
-WH = 500
+WH = 530
 RH = 30
 sel = 0
 said = "Each change is written at once into desk_layout - the desk follows it."
@@ -60,6 +60,10 @@ def _load():
                         ON[j] = 0
                         if v == "middle":
                             ON[j] = 1
+                    elif j == 10:               # v3.4.19: the bar at the bottom (1) or at the top (0)
+                        ON[j] = 1
+                        if v == "top":
+                            ON[j] = 0
                     elif v == "off":
                         ON[j] = 0
                     elif v == "part" and (j == 3 or j == 8):
@@ -110,6 +114,10 @@ def _save():
             v = "left"
             if ON[j] == 1:
                 v = "middle"
+        elif j == 10:
+            v = "bottom"
+            if ON[j] == 0:
+                v = "top"
         elif ON[j] == 0:
             v = "off"
         elif ON[j] == 2:
@@ -169,6 +177,11 @@ def _turn(i):
             if ON[i] == 1:
                 w = "in the middle"
             said = "The bar's buttons stand " + w + " now."
+        elif i == 10:
+            w = "at the bottom"
+            if ON[i] == 0:
+                w = "at the top"
+            said = "The bar stands " + w + " now (the desk takes it at once)."
         else:
             w = "on"
             if ON[i] == 0:
@@ -183,15 +196,19 @@ def _row(i):
         bg = 0x24324A
     fill(WX + 12, y, WW - 24, RH - 2, bg)
     text(WX + 24, y + 7, LABELS[i], 0xC9CEDE)
-    if i == 2:
+    if i == 2 or i == 10:
         fill_round(WX + WW - 196, y + 4, 80, 20, 0x2A2A3C, 6)
         fill_round(WX + WW - 108, y + 4, 80, 20, 0x2A2A3C, 6)
         if ON[i] == 0:
             fill_round(WX + WW - 196, y + 4, 80, 20, 0x3A7A4A, 6)
         else:
             fill_round(WX + WW - 108, y + 4, 80, 20, 0x3A7A4A, 6)
-        text(WX + WW - 180, y + 7, "left", 0xF5F4FF)
-        text(WX + WW - 96, y + 7, "middle", 0xF5F4FF)
+        if i == 2:
+            text(WX + WW - 180, y + 7, "left", 0xF5F4FF)
+            text(WX + WW - 96, y + 7, "middle", 0xF5F4FF)
+        else:
+            text(WX + WW - 176, y + 7, "top", 0xF5F4FF)
+            text(WX + WW - 96, y + 7, "bottom", 0xF5F4FF)
     else:
         fill_round(WX + WW - 52, y + 4, 20, 20, 0x2A2A3C, 4)
         if ON[i] >= 1:
@@ -250,11 +267,11 @@ def _click(mx, my):
     if my >= WY + 92 and my < WY + 92 + len(NAMES) * RH and mx >= WX + 12 and mx < WX + WW - 12:
         i = (my - WY - 92) // RH
         sel = i
-        if i == 2:
-            if mx >= WX + WW - 196 and mx < WX + WW - 116 and ON[2] == 1:
-                _turn(2)
-            elif mx >= WX + WW - 108 and mx < WX + WW - 28 and ON[2] == 0:
-                _turn(2)
+        if i == 2 or i == 10:
+            if mx >= WX + WW - 196 and mx < WX + WW - 116 and ON[i] == 1:
+                _turn(i)
+            elif mx >= WX + WW - 108 and mx < WX + WW - 28 and ON[i] == 0:
+                _turn(i)
         elif (i == 3 or i == 8) and ON[i] >= 1 and mx >= WX + WW - 196 and mx < WX + WW - 60:
             _part(i)
         else:
