@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.3.83** (4 December 2026)
+  - Refusals of the Sentinel, of the memory and of the network say who asked or knocked (T87).
 - **v3.3.82** (4 December 2026)
   - Chance mixed with the moments of keys and of the network's frames (T90); the phone's slide-mode refresh bug noted (T125).
 - **v3.3.81** (4 December 2026)

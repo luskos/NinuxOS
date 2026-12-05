@@ -4280,7 +4280,11 @@ ob_call:
         jz short L_0add5
         push rdi
         lea rdi,[rel d_12179]
+%ifdef PLAIN_KERNEL
         call api_log
+%else
+        call guard_say_who_this         ; v3.3.83 (T87): and who asked
+%endif
         pop rdi
         mov rax,0xffffffffffffffff
         retq
@@ -4299,7 +4303,11 @@ L_0add5:
         jnz short L_0adfc
         push rdi
         lea rdi,[rel d_121ac]
+%ifdef PLAIN_KERNEL
         call api_log
+%else
+        call guard_say_who_this         ; v3.3.83 (T87): and who asked
+%endif
         pop rdi
         mov rax,0xffffffffffffffff
         retq
@@ -14255,10 +14263,10 @@ d_12121:
         db 'The Sentinel refuses: this system object was CHANGED since the build (see ', 39, 'sentinel', 39, ').', 10, 0
 
 d_12179:
-        db '[sentinel] refused to run a CHANGED system object', 10, 0
+        db '[sentinel] refused to run a CHANGED system object', 32, 0
 
 d_121ac:
-        db '[gate] refused: code the Sentinel has not verified does not run on the kernel', 39, 's page tables', 10, 0
+        db '[gate] refused: code the Sentinel has not verified does not run on the kernel', 39, 's page tables', 32, 0
 
 d_12209:
         db 'This object', 39, 's code is not verified by the Sentinel: it runs only as a program in a window', 10
@@ -23141,7 +23149,7 @@ d_568df:
         db '[mux] new task: ', 0
 
 d_568f0:
-        db '[mux] free refused: that memory belongs to another program', 10, 0
+        db '[mux] free refused: that memory belongs to another program', 32, 0
 
 d_5692c:
         db '[mux] a window was closed by its close box', 10, 0
@@ -23494,7 +23502,11 @@ L_56d01:
 
 L_56d06:
         lea rdi,[rel d_568f0]
+%ifdef PLAIN_KERNEL
         call api_log
+%else
+        call guard_say_who_this         ; v3.3.83 (T87): and who asked
+%endif
         pop r12
         pop rbx
 

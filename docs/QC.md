@@ -364,3 +364,8 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [ ] **keys, the network, Source and the data key** work as before (chance_stir is called at every key and frame).
   Built in a copy, not run.
   **Result:**
+
+### v3.3.83 - refusals say who (T87) - to try
+- [ ] **a knock on a closed port**: from another machine `nc NINUX-IP 80` - the log names the port and that machine.
+  Built in a copy, not run.
+  **Result:**

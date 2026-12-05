@@ -955,6 +955,47 @@ arp_liar_out:
         retq
 arp_lies:       db 0
 arp_says:       db '[net] a machine says it is one already known (ARP) - not believed (T78)', 10, 0
+; ---- v3.3.83 (T87): a machine that asks to connect where nothing is open (or to the inbox while it is closed) was
+; let go without a word; now the log says the port and who knocked - the first 16 of a start (a scan cannot fill the
+; log). eax = the port asked for, r14d = the machine's address (its first number in the low byte).
+knock_says:     db '[net] a machine asked to connect where nothing is open - refused (T77): port ', 0
+knock_from:     db ', from ', 0
+knock_dot:      db '.', 0
+knock_count:    db 0
+net_knock_refused:
+        cmp byte [rel knock_count],16
+        jae near L_878b1
+        inc byte [rel knock_count]
+        push rax
+        lea rdi,[rel knock_says]
+        call api_log
+        mov edi,[rsp]
+        call log_number
+        lea rdi,[rel knock_from]
+        call api_log
+        movzx edi,r14b
+        call log_number
+        lea rdi,[rel knock_dot]
+        call api_log
+        mov edi,r14d
+        shr edi,8
+        and edi,0xff
+        call log_number
+        lea rdi,[rel knock_dot]
+        call api_log
+        mov edi,r14d
+        shr edi,16
+        and edi,0xff
+        call log_number
+        lea rdi,[rel knock_dot]
+        call api_log
+        mov edi,r14d
+        shr edi,24
+        call log_number
+        lea rdi,[rel suit_start + (d_153bf - 0x86000)]
+        call api_log
+        pop rax
+        jmp near L_878b1
 L_86e2e:
         mov [rdx+rax],edi
         mov r8d,[rsi]
@@ -1686,7 +1727,7 @@ L_876a7:
         test byte [r12+0xd],0x10
         jnz near L_878b1
         cmp eax,0x1b9e
-        jnz near L_878b1
+        jnz near net_knock_refused      ; v3.3.83 (T87): a door not open - said, with who knocked
         cmp byte [rel d_8948d],0x0
         jnz short L_876f7
         cmp byte [rel d_8bfdd],0x0
@@ -1698,7 +1739,7 @@ L_876e1:
         jnz short L_876f7
         dec ecx
         jns short L_876e1
-        jmp near L_878b1
+        jmp near net_knock_refused      ; v3.3.83 (T87): the inbox closed - said, with who knocked
 L_876f7:
         push rax
         call tcp_connection_new

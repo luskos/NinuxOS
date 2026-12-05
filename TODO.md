@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.3.82 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.3.83 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1437,7 +1437,9 @@ other ways round." A task for each fence; each says what it stops. [Claude's lis
 - [ ] **T87. Everything refused is written down** - the log that cannot be rewritten (chainlog) gets every refusal of the guard, of the Sentinel, of the conductor and of the network, with who asked. One place to look when something tried. [v3.3.60: memory_ok's refusals behind the shield said in the
   log with who asked (guard_say_who_this), the first 16 of a start - a program probing the kernel's memory cannot fill
   the log. Already said since v3.3.23: the guard's refusals of power, the extension, another program. Left: the
-  Sentinel's, the conductor's and the network's into the same words.]
+  Sentinel's, the conductor's and the network's into the same words.] [v3.3.83: made - the Sentinel's two refusals and the conductor's
+  "free refused" end with who asked (guard_say_who_this); a machine that asks to connect where nothing is open, or to
+  the closed inbox, is logged with the port and its address (net_knock_refused, the first 16 of a start).]
 - [ ] **T88. The machine under lock** - a login before the desk and after a time away; the cabinet enciphered on the disk by a key from the person's password, so that a disk taken out says nothing. [So it stands: the data enciphered by the key and a PIN (Key.kasm, v3.2.68, T140). v3.3.77: open and
   no key typed for 15 minutes, the data key is forgotten as by `key close`. Left: a login screen before the desk and
   when one comes back (today `key open` in the shell); the mouse counted as somebody here; the time as a setting.]
@@ -1710,6 +1712,12 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.3.83** **T87: the Sentinel's, the memory's and the network's refusals say who.** The Sentinel's two refusals (a changed
+system object, code it has not verified) and the conductor's (a program giving back memory that is another's) now
+end with who asked - the object of the cabinet or @NAME of the store - as the guard's do (guard_say_who_this; the
+same five bytes in the old code). And the network said nothing when a machine asked to connect where nothing is
+open, or to the inbox while it is closed: now the log has the port and the machine's address - the first 16 of a
+start, so a scan cannot fill it. Built in a copy, not tried in QEMU.
 - [ ] **v3.3.82** **T90: chance from the moments of keys and of the network.** random_bytes took the clock and the processor's
 own chance (RDRAND); now also one word stirred by the processor's cycle at every key (display_key - the built-in and
 the USB keyboards both pass it) and at every frame the network brings (net_frame): chance_stir in kernel/New.kasm,
@@ -5128,7 +5136,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.82):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.3.83):
+      129. (v3.3.83, T87) `net on`, then from another machine try to connect to a port of NinuxOS that is not open (e.g.
+`nc NINUX-IP 80`): the log says "[net] a machine asked to connect where nothing is open - refused (T77): port 80,
+from ..." with that machine's address.
       128. (v3.3.82, T90) nothing to see: keys, the network and anything that makes a key (Source, the data key, the secure
 channel) work as before.
       127. (v3.3.81, T71a) open a program behind the shield (Deskoff, Npad) and another window; type into each in turn - the
