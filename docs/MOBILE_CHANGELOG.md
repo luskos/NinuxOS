@@ -7,6 +7,18 @@ Settings - so the owner always knows which build is on the phone. How to get it 
 
 Newest first.
 
+- **M0.9.55** (4 December 2026)
+  - The owner: play mode froze off the cable and ran on it; once it was swapped (the slide closed: play mode, open:
+    the normal icons).
+  - **Awake off the cable**: on the cable, USB keeps the processor out of its deep idle sleep (power collapse), and in
+    that sleep the screen's update can stick. NinuxOS Mobile now keeps it awake itself at the start: a wake lock
+    (/sys/power/wake_lock), the power collapse modes off (/sys/module/pm2/modes/cpu0/...), and a latency of 0 asked
+    through /dev/cpu_dma_latency, kept open while it runs. It costs battery - to be made smarter once it is proven.
+  - **The slide, only the slide**: every switch (EV_SW) was compared with the start - the headphones' or the cable's
+    switched play mode too. Now only the switches that can be the slide count (lid 0, 1, keypad slide 10, unknown
+    ones past 16), and a D-pad press while the slide is held "closed" turns the start's state round.
+  - Put on the phone with `NX_CARRY_PHONE=1 python tools/mobile2.py internal` (the phone memory and the image);
+    the program before it is kept as build/carry/phone_m0954.elf.
 - **M0.9.54** (2 December 2026)
   - The owner: "fix my calling and receiving calls first - a phone that can't call or receive calls is nothing";
     the dial button said "Calling needs the modem object". Screacher goes to the mobile TODO (T146).

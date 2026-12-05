@@ -505,3 +505,8 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [ ] **the slider**: M0.9.52 starts with Power; open the slider (play mode) - no freeze; close it - the normal icons.
   Written into the boot partition (flash OKAY).
   **Result:**
+
+### v3.4.09 - NinuxOS Mobile M0.9.55: play mode off the cable (T125) - to try on the phone
+- [ ] **off the cable**: open the slider - play mode, no freeze; Tetris plays; close it - the normal icons; again a
+  few times; Settings, the phone's senses: M0.9.55. Built in a copy, put on the phone with mobile2 internal.
+  **Result:**

@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.08 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.09 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -839,7 +839,10 @@ the formats and the rest we shall think of later." So these three stand before t
   it showed play mode, and opened it showed the normal icons - the slider's state is read the wrong way round (or
   kept stale) somewhere. The phone was reinstalled that day with the card constructor (ninux_card.img); with it, going into play mode FROZE
   the screen again and play mode did not turn back to the normal icons properly - so it was rewritten with M0.9.52
-  (ninux_m0952.img, `mobile2.py install`). The freeze on entering play mode is the first to fix.] [NinuxOS Mobile is its own line since M0.1.01 (VERSION_MOBILE, docs/MOBILE_CHANGELOG.md); M0.1.02: `python tools/mobile.py` - run first, then Search + cable; M0.2.00: the mockup itself is the look (tools/mobile/build_res.py -> build/carry/mobile.res, Inter + open emoji), phone.py its player; M0.3.00: pinch zoom, upright/sideways, the cast ticker, Notes real with the sideways keyboard - the road to nothing mocked: docs/MOBILE_ROADMAP.md; one core with the PC (must / optional, security first): docs/MOBILE_CORE.md; v3.2.73: NinuxOS Mobile - the phone's own face after the owner's mockup (pyton/examples/carry/phone.py, docs/XPERIA_PLAY.md); next: the apps' ASMO objects] NinuxOS on a telephone, carried by the telephone's own Linux kernel (the owner, 14 October 2026; to be decided)** -
+  (ninux_m0952.img, `mobile2.py install`). The freeze on entering play mode is the first to fix. M0.9.52 did not start at all (the USB sound again and
+  again), so the card constructor went back. The owner then saw it: ON the cable play mode works, OFF the cable it
+  freezes. M0.9.55 (v3.4.09): the processor kept awake by NinuxOS Mobile itself (wake lock, power collapse off,
+  cpu_dma_latency 0), and only the slide's switch turns play mode. To see on the phone.] [NinuxOS Mobile is its own line since M0.1.01 (VERSION_MOBILE, docs/MOBILE_CHANGELOG.md); M0.1.02: `python tools/mobile.py` - run first, then Search + cable; M0.2.00: the mockup itself is the look (tools/mobile/build_res.py -> build/carry/mobile.res, Inter + open emoji), phone.py its player; M0.3.00: pinch zoom, upright/sideways, the cast ticker, Notes real with the sideways keyboard - the road to nothing mocked: docs/MOBILE_ROADMAP.md; one core with the PC (must / optional, security first): docs/MOBILE_CORE.md; v3.2.73: NinuxOS Mobile - the phone's own face after the owner's mockup (pyton/examples/carry/phone.py, docs/XPERIA_PLAY.md); next: the apps' ASMO objects] NinuxOS on a telephone, carried by the telephone's own Linux kernel (the owner, 14 October 2026; to be decided)** -
   "it will be hard, from the side of the corporations, to take Linux out of Android - it is a Linux kernel, if I am right ...
   can we find a minimal version, the kernel of Linux alone, that we use as the carry system: the telephone knows it and starts
   well, and from there on it loads our operating system?" [Claude: yes, and it is the realistic road - but the carrier has to be
@@ -1740,6 +1743,11 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.09** **T125, NinuxOS Mobile M0.9.55: play mode off the cable.** The owner found it: on the cable play mode works, off the
+cable it freezes. USB keeps the PLAY's processor out of its deep idle sleep (power collapse), where the screen's update
+can stick. NinuxOS Mobile now keeps it awake itself (a wake lock, the power collapse modes off, cpu_dma_latency 0 held
+open). And play mode turned over by the wrong switch (the headphones', the cable's): only the slide's switch counts
+now, and a D-pad press with the slide "closed" turns the start's state round. docs/MOBILE_CHANGELOG.md.
 - [ ] **v3.4.08** **T125, the phone froze entering play mode (the owner, 4 Dec 2026).** With the card constructor (ninux_card.img) the
 screen froze when the slider opened into play mode, and closing it did not bring back the normal icons properly. The
 phone was rewritten with M0.9.52 (ninux_m0952.img, the last image seen working). The freeze on entering play mode is
@@ -5356,7 +5364,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.08):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.09):
+      155. (v3.4.09, M0.9.55, T125) on the phone, OFF the cable: open the slider - play mode, no freeze; Tetris; close it - the
+normal icons; open and close a few times; Settings, the phone's senses says M0.9.55.
       154. (v3.4.08, T125) on the phone: M0.9.52 starts with Power; open the slider (play mode) and close it again.
       153. (v3.4.07, T125) nothing to try on the PC: a note of the phone's bugs in play mode for the mobile line.
       152. (v3.4.06, T176) the right button on the desk, "Widget: the clock": an analog clock in the upper right, its second hand

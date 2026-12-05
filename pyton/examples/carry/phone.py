@@ -298,6 +298,9 @@ SWSEEN = 0
 SWLC = -1
 SWLV = 0
 SWB = bytes(16)
+SLM = -130045                                        # the switches that can be the slide: lid 0, 1, keypad 10, past 16
+QOSB = bytes(8)
+QOSFD = -1
 LBUF = 0
 MIXP = 0
 MXL = bytes(72)
@@ -1940,7 +1943,7 @@ def diag():
     tput("< Settings")
     tdraw(0, 20, 50, 0, 0x0A84FF, 256, 0)
     tclear()
-    tput("The phone's senses - M0.9.54")
+    tput("The phone's senses - M0.9.55")
     y = dline(100, 1, 0xFFFFFF)
     tclear()
     tput("Touch raw ")
@@ -2743,6 +2746,40 @@ def caltap():
     return 0
 
 
+def slidesw(co):
+    # M0.9.55: 1 if the switch co can be the slide (SW_LID 0, 1, SW_KEYPAD_SLIDE 10, an unknown past 16); the
+    # headphones (2, 4, 6, 7), the dock and the cable (5), video out (8) and the others are not
+    if co == 0 or co == 1 or co == 10 or co > 16:
+        return 1
+    return 0
+
+
+def awake():
+    # M0.9.55: off the cable the PLAY froze in play mode, on the cable it ran - USB keeps the processor out of its deep
+    # idle sleep (power collapse), and in that sleep the screen's update can stick. NinuxOS Mobile keeps it awake now:
+    # a wake lock, the power collapse modes off, and the latency asked for kept at 0 while the program runs
+    global QOSFD
+    wfile("/sys/power/wake_lock", "ninux", 5)
+    wfile("/sys/module/pm2/modes/cpu0/power_collapse/idle_enabled", "0", 1)
+    wfile("/sys/module/pm2/modes/cpu0/standalone_power_collapse/idle_enabled", "0", 1)
+    wfile("/sys/module/pm2/modes/cpu0/power_collapse/suspend_enabled", "0", 1)
+    fd = sys(5, "/dev/cpu_dma_latency", 1, 0)
+    if fd < 0:
+        if readfile("/sys/class/misc/cpu_dma_latency/dev") > 0:
+            maj = numat(FBUF)
+            i = 0
+            while peek8(FBUF + i) != 58 and peek8(FBUF + i) != 0:
+                i = i + 1
+            mino = numat(FBUF + i + 1)
+            sys(14, "/dev/cpu_dma_latency", 8576, maj * 256 + mino)     # mknod, a character device
+            fd = sys(5, "/dev/cpu_dma_latency", 1, 0)
+    if fd >= 0:
+        poke(QOSB, 0)
+        sys(4, fd, QOSB, 4)
+        QOSFD = fd                                           # kept open: closed, the request ends
+    return 0
+
+
 def blight(v):
     # the backlight to v (0: off)
     fd = sys(5, "/sys/class/leds/lcd-backlight/brightness", 1, 0)
@@ -2802,7 +2839,7 @@ def dmap(code):
 
 
 def onkey(code):
-    global ROT, NOEDIT, PAGE, MENU, SRUN, BRUN
+    global ROT, NOEDIT, PAGE, MENU, SRUN, BRUN, SW0
     if LAND == 1:
         code = dmap(code)
     if code == 116:                                          # Power: dark / awake
@@ -2836,6 +2873,10 @@ def onkey(code):
     if SWSEEN == 0 and PAGE < 40 and ROT == 0 and MENU == 0:
         if code == 103 or code == 108 or code == 105 or code == 106 or code == 304 or code == 307 or code == 308:
             return slideset(1)                               # the D-pad is under the slide: it is open
+    if SWSEEN == 1 and SLOPEN == 0 and SWLC >= 0 and PAGE < 40 and ROT == 0 and MENU == 0:
+        if code == 103 or code == 108 or code == 105 or code == 106 or code == 304 or code == 307 or code == 308:
+            SW0 = SWCUR ^ (1 << SWLC)                        # M0.9.55: the D-pad pressed with the slide "closed":
+            return slideset(1)                               # the start's state was read the other way round
     if (PAGE == P_SNAKE or PAGE == P_BLOCKS) and code != 158 and code != 102:
         return gamekey(code)
     if (PAGE == P_SNAKE or PAGE == P_BLOCKS) and code == 158:
@@ -3001,10 +3042,11 @@ def pump():
                     SWCUR = SWCUR | (1 << co)
                 else:
                     SWCUR = SWCUR & (-1 - (1 << co))
-                SWSEEN = 1
+            if t == 5 and co < 32 and slidesw(co) == 1:      # M0.9.55: only a switch that can be the slide - the
+                SWSEEN = 1                                   # headphones' or the cable's turned play mode over
                 SWLC = co
                 SWLV = v
-                if SWCUR != SW0:
+                if (SWCUR & SLM) != (SW0 & SLM):
                     slideset(1)
                 else:
                     slideset(0)
@@ -10833,6 +10875,7 @@ def main():
     FB = M + peek(VI + 20) * LINE
     CR = W
     fastinit()
+    awake()
     setlight(200)
     box(0, 0, W, H, rgb(0, 0, 0))
     bar(0, 0)
