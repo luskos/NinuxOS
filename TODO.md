@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.56 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.57 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -143,7 +143,7 @@ the list is made from the entries: an open task with a [vX] step and a "Left"). 
 - **T185** The guards that wait for hardware (from T81 - T89) - last step v3.4.43
 - **T183** The overhaul (the QC run sheet done; left: a page of every program, the programs gone through) - last step v3.4.39
 - **T12** XML - last step v3.4.04
-- **T70** The kernel's own switches of the processor turned on (ownpages off by default again - the runtime reads the cabinet in place; next: those reads through doors) - last step v3.4.55
+- **T70** The kernel's own switches of the processor turned on (ownpages on by default, the cabinet read through copies; next: the desk on its own tables, SMAP) - last step v3.4.57
 - **T187** Aparathus, a phone on the desktop (the prototype with made-up contents; left: the taskbar button, apps inside its screen, the sync with NinuxOS Mobile) - last step v3.4.56
 - **T176** Widgets (dragged, kept on the grid, as their own programs, in the start menu; left: more widgets) - last step v3.4.41
 
@@ -1603,6 +1603,18 @@ other ways round." A task for each fence; each says what it stops. [Claude's lis
   plat_lib_find). Next for ownpages: those reads through a door that copies into the program's memory (letters
   once per program), each tried in QEMU, then on by default. The red line also named every program 'test object'
   (the fault looked for among the cabinet's objects, a program runs from its own copy): now the task's name.]
+  [v3.4.57: done, `ownpages on` by default again - tried in QEMU. (1) The runtime's reads of the cabinet go through
+  copies: ninux_find_copy (pyton/ninux_system.inc) asks the kernel (programs function 0x36, by name, the same keys
+  as the search) for a copy of the whole object in the program's own memory and keeps 32 of them until the cabinet
+  changes - load_text, data_*, own_*, pictures, sound, the big letters' font, the frame's look, libload's library;
+  the smooth letters a copy of their own; META values copied by 0x37, an object's head by 0x38. (2) The doors let
+  an object of the cabinet through as a HANDLE where the kernel only reads it (META 14, a call 15 / 16, META's lines
+  25, opening a program and the copies through 35) - cabinet_holds: inside an object the cabinet has loaded; never
+  where the kernel writes. (3) The old programs (no 'CODE' of py2asm - NET, Studio ...) read the cabinet with a
+  runtime of their own: their tables are opened again as before (own_reopen, said in the log) until T123 writes them
+  anew. Seen running with it: Npad, Engine (desk mode too), Aparathus, Libtry (a library), Switches, Base, Printer,
+  NET started from Aparathus; no refusal in the log. Left: an object bigger than 7 MB is not copied (none to read);
+  a copy given back while the multiplexer still draws a picture from it (32 kept) - a picture drawn wrong, once.]
 - [x] **T71. Every address a program hands the system is looked at** - the system does for a program what the program may not do itself only if every pointer and length it is given lies in that program's own memory (the confused deputy). A walk through every function of the system's table. [`memory_ok` is there for some.] [v3.3.59: memory_ok itself was short -
   behind the shield it asked only whether the FIRST and the LAST byte were the program's: a block from its own pages
   over the kernel's closed pool (tables of pages, stacks) into its own again passed, and the kernel wrote into its
@@ -2046,6 +2058,13 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.57** **T70: the cabinet read through copies - `ownpages on` by default again, and the programs run with it (tried in
+QEMU).** A program behind ownpages sees only its own memory; the runtime read the cabinet's objects in place, so in
+v3.4.54 every program stopped. Now what a program reads of an object itself is a copy in its own memory, made by the
+kernel with the same keys as the search (kept until the cabinet changes); META values and an object's head are
+copied too; the doors take an object of the cabinet as a handle only where the kernel reads it, never where it
+writes. The old programs (NET, Studio - not made by py2asm) see the heap as before until they are written anew.
+Npad, Engine, Aparathus, Libtry, Switches, Base, Printer and NET ran with it, desk mode too, no refusal in the log.
 - [ ] **v3.4.56** **T187 written, and its prototype made: Aparathus, a phone on the desktop (seen in QEMU).** The owner's idea: beside
 Bags, a widget in the style of an Android phone - its own wallpaper and settings, screens that slide (the leftmost a
 news feed), apps that run only inside its screen, programs pinned to it that go out to the full desktop; later the
@@ -5956,7 +5975,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.56):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.57):
+      203. (v3.4.57) A fresh stick, desk mode: every program in turn runs; no "[shield] ... refused", no page fault in log.
       202. (v3.4.56) Aparathus from the desk: slide the screens, pin a program and send it out, answer in Messages, a wallpaper.
       201. (v3.4.55) Desk mode: Npad, Engine, Printer, Base, a game run. Deskoff: sys ownpages on, start npad - red line 'Npad'.
       200. (v3.4.54) With ownpages on: programs started and closed in turn, a while of work - nothing stops, no page fault.

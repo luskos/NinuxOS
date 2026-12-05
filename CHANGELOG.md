@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.57** (5 December 2026)
+  - T70: the runtime reads the cabinet through copies (0x36 - 0x38), the doors take cabinet objects as handles; ownpages on by default again; old programs as before.
 - **v3.4.56** (5 December 2026)
   - T187 Aparathus: a phone on the desktop - the concept written, the prototype made (made-up contents).
 - **v3.4.55** (5 December 2026)

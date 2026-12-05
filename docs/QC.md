@@ -696,3 +696,8 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
   the pinned ones; Messages - the talks, Maria's, `hello` + Enter sent; Settings - Sea chosen; the bar - the shade.
   **Result:** OK in QEMU (docs/aparathus_v3456.png). To try on the Y520: the drag with the mouse, a pinned program
   sent out to the desk, the icon on the desk.
+### v3.4.57 - T70 the cabinet read through copies; ownpages on by default - tried in QEMU
+- [x] **A fresh start (ownpages on), deskoff**: Npad, Engine, Aparathus, Libtry, Switches, Base, Printer started -
+  all run, no '[shield]' refusal, no fault. NET (an old program) pinned in Aparathus and started from it - runs.
+- [x] **Desk mode**: Engine from its icon - runs.
+  **Result:** OK in QEMU (-cpu max, 2 GB). To try on the Y520: desk mode, every program in turn; the log.

@@ -10176,7 +10176,11 @@ d_0ebd1:
         shr rax,byte 0x20
         jnz near L_0ed08
         mov rax,rdi
+%ifdef PLAIN_KERNEL
         call memory_user_ok
+%else
+        call near handle_ok             ; v3.4.57 (T70): or an object of the cabinet handed as a handle
+%endif
         jz near L_0ed08
 
 L_0ec48:
@@ -10190,7 +10194,11 @@ L_0ec48:
         shr rax,byte 0x20
         jnz near L_0ed08
         mov rax,rsi
+%ifdef PLAIN_KERNEL
         call memory_user_ok
+%else
+        call near handle_ok             ; v3.4.57 (T70)
+%endif
         jz near L_0ed08
 
 L_0ec7b:

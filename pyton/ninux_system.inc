@@ -61,8 +61,7 @@ sys_screen_h:
         ret
 
 sys_load_text:                          ; (name) -> the DATA of that object as a text, or 0
-        mov rax, [rel ninux_api]
-        call [rax + 0x68]
+        call ninux_find_copy                ; v3.4.57 (T70): a copy in my own memory
         test rax, rax
         jz ninux_nothing
         add rax, [rax + 0x10]
@@ -78,12 +77,15 @@ sys_meta_of:                            ; (name of the object, key)
         push rsi
         mov rax, [rel ninux_api]
         call [rax + 0x68]
-ninux_meta_value:
-        pop rsi
+ninux_meta_value:                       ; v3.4.57 (T70): the value copied into my memory (the object itself may be
+        pop rdx                         ; closed to me - ownpages); the object stays a handle the kernel reads
         test rax, rax
         jz ninux_nothing
-        mov rdi, rax
-        NINUX_API 0x70
+        mov rsi, rax
+        mov edi, 0x37
+        lea rcx, [rel ninux_mv_buf]
+        mov r8d, 4096
+        NINUX_API 0x118
 
 sys_system:                             ; (what) -> a text: "hour", "year", "cpu" ... (ninux_system_names)
         push rbx
@@ -207,6 +209,7 @@ sys_ob_size:                            ; (number of the object) -> its size in 
         call [rax + 0x60]
         test rax, rax
         jz ninux_nothing
+        call ninux_head                 ; v3.4.57 (T70): its head copied
         mov rax, [rax + 0x08]
         ret
 sys_ob_data:                            ; (number of the object) -> the length of its DATA
@@ -214,6 +217,7 @@ sys_ob_data:                            ; (number of the object) -> the length o
         call [rax + 0x60]
         test rax, rax
         jz ninux_nothing
+        call ninux_head                 ; v3.4.57 (T70)
         mov rax, [rax + 0x58]
         ret
 
@@ -250,8 +254,7 @@ ninux_own_ending:
 ninux_own_find:
         mov byte [rbx + rcx], 0
         mov rdi, rbx
-        mov rax, [rel ninux_api]
-        call [rax + 0x68]
+        call ninux_find_copy                ; v3.4.57 (T70): a copy in my own memory
         pop r12
         pop rbx
         ret
@@ -348,8 +351,7 @@ sys_load_image:                         ; (name, list) -> how many dots were put
         push rbx
         push r12
         mov r12, rsi
-        mov rax, [rel ninux_api]
-        call [rax + 0x68]
+        call ninux_find_copy                ; v3.4.57 (T70): a copy in my own memory
         test rax, rax
         jz ninux_image_none
         test r12b, 1
@@ -483,8 +485,7 @@ sys_sound_play:                         ; (name of a sound object, from which by
         push r12
         push r13
         mov r12, rsi
-        mov rax, [rel ninux_api]
-        call [rax + 0x68]
+        call ninux_find_copy                ; v3.4.57 (T70): a copy in my own memory
         test rax, rax
         jz ninux_sound_none
         mov rbx, rax
@@ -579,8 +580,7 @@ sys_image:                              ; (x, y, name of a picture object): draw
         push rdi
         push rsi
         mov rdi, rdx
-        mov rax, [rel ninux_api]
-        call [rax + 0x68]
+        call ninux_find_copy                ; v3.4.57 (T70): a copy in my own memory
         pop rsi
         pop rdi
         test rax, rax
@@ -612,8 +612,7 @@ sys_image_fit:                          ; (x, y, width, height, name): the pictu
         push rdx
         push rcx
         mov rdi, r8
-        mov rax, [rel ninux_api]
-        call [rax + 0x68]
+        call ninux_find_copy                ; v3.4.57 (T70): a copy in my own memory
         pop rcx
         pop rdx
         pop rsi
@@ -752,8 +751,7 @@ ninux_object_save:
         pop rbx
         ret
 sys_data_len:                           ; (name of an object) -> the length of its DATA; 0: none
-        mov rax, [rel ninux_api]
-        call [rax + 0x68]
+        call ninux_find_copy                ; v3.4.57 (T70): a copy in my own memory
         test rax, rax
         jz ninux_nothing
         mov rax, [rax + 0x58]
@@ -1245,8 +1243,7 @@ sys_picture_show:                       ; (picture, x, y, times): into my window
         add rsp, 56
         ret
 sys_data_take:                          ; (name of an object) -> where a copy of its DATA lies in my own memory (0: none);
-        mov rax, [rel ninux_api]        ; peek() reads it. For data read byte by byte many times: a map, a table (v3.1.16)
-        call [rax + 0x68]
+        call ninux_find_copy                ; peek() reads it. For data read byte by byte many times: a map, a table (v3.1.16)
         test rax, rax
         jz ninux_nothing
         push rbx
@@ -1271,8 +1268,7 @@ sys_peek:                               ; (where) -> the byte that stands there
         ret
 sys_data_code:                          ; (name of an object, i) -> byte i of its DATA; 0: beyond it
         push rsi
-        mov rax, [rel ninux_api]
-        call [rax + 0x68]
+        call ninux_find_copy                ; v3.4.57 (T70): a copy in my own memory
         pop rsi
         test rax, rax
         jz ninux_nothing
@@ -1297,8 +1293,7 @@ sys_text_big:                           ; (x, y, text, colour, times): letters 1
         test r14, r14
         jle ninux_big_out
         lea rdi, [rel ninux_font_name]
-        mov rax, [rel ninux_api]
-        call [rax + 0x68]
+        call ninux_find_copy                ; v3.4.57 (T70): a copy in my own memory
         test rax, rax
         jz ninux_big_out
         mov r15, rax
@@ -1782,8 +1777,7 @@ sys_image_part:                         ; (x, y, an object, where in its DATA): 
         mov r12, rsi
         mov r13, rcx
         mov rdi, rdx
-        mov rax, [rel ninux_api]
-        call [rax + 0x68]
+        call ninux_find_copy                ; v3.4.57 (T70): a copy in my own memory
         test rax, rax
         jz .none
         lea rcx, [r13 + 8]
@@ -2138,6 +2132,7 @@ sys_ob_flags:                           ; (number of the object) -> the number a
         call [rax + 0x60]
         test rax, rax
         jz ninux_nothing
+        call ninux_head                 ; v3.4.57 (T70)
         mov eax, [rax + 0x50]
         ret
 sys_ob_state:                           ; (number of the object) -> the number at 0x38 of its header (3: locked)
@@ -2145,6 +2140,7 @@ sys_ob_state:                           ; (number of the object) -> the number a
         call [rax + 0x60]
         test rax, rax
         jz ninux_nothing
+        call ninux_head                 ; v3.4.57 (T70)
         mov rax, [rax + 0x38]
         ret
 sys_open_with:                          ; (a program, one of its sockets, an object): start the program as a task
@@ -2240,8 +2236,7 @@ sys_task_focused:                       ; -> the place of the program the keys g
 
 sys_data_dump:                          ; (name of an object, a new name): its DATA out, as an object of
         push rsi                        ; its own; the object keeps them. -> 0 no such object or no DATA
-        mov rax, [rel ninux_api]
-        call [rax + 0x68]
+        call ninux_find_copy                ; v3.4.57 (T70): a copy in my own memory
         pop rdi
         test rax, rax
         jz ninux_nothing
@@ -2358,6 +2353,179 @@ ninux_meta_sound_end:
 ; one picture for one letter. The pictures are kept: what a window was told to draw is drawn later, from where it
 ; lies (the multiplexer keeps a note of the place, not a copy), so a letter is never made in a place used again.
 ; The classic letters: the object `letters_way` saying "classic" (Settings), or no object `letters`.
+; ---- v3.4.57 (T70): the cabinet read through doors that copy --------------------------------------------------
+; With `ownpages on` the cabinet's objects are closed to a program; what it reads of one itself is a copy in its own
+; memory, made by the kernel (0x36, by name - the same keys as the search). The copies are kept (32, the oldest
+; given back first) until the cabinet changes, so a picture or a text read again is not copied again.
+ninux_find_copy:                        ; rdi = a name -> rax = a copy of that object in my memory; 0: none
+        push rbx
+        push r12
+        push r13
+        mov r12, rdi
+        mov rax, [rel ninux_api]
+        call [rax + 0xF0]               ; the cabinet changed: every copy given back
+        cmp rax, [rel ninux_fc_seen]
+        je .look
+        mov [rel ninux_fc_seen], rax
+        xor ebx, ebx
+.free:
+        cmp ebx, 32
+        jae .freed
+        lea rdx, [rel ninux_fc_ptrs]
+        mov rdi, [rdx + rbx*8]
+        mov qword [rdx + rbx*8], 0
+        inc ebx
+        test rdi, rdi
+        jz .free
+        mov rax, [rel ninux_api]
+        call [rax + 0xB8]
+        jmp .free
+.freed:
+        lea rdi, [rel ninux_fc_names]
+        xor eax, eax
+        mov ecx, 32 * 32
+        rep stosb
+.look:
+        xor ebx, ebx
+.slot:
+        cmp ebx, 32
+        jae .make
+        lea rdx, [rel ninux_fc_ptrs]
+        cmp qword [rdx + rbx*8], 0
+        je .slot_next
+        mov rsi, rbx
+        shl rsi, 5
+        lea rdx, [rel ninux_fc_names]
+        add rsi, rdx
+        xor ecx, ecx
+.letter:
+        mov al, [r12 + rcx]
+        cmp al, [rsi + rcx]
+        jne .slot_next
+        test al, al
+        jz .hit
+        inc ecx
+        cmp ecx, 31
+        jb .letter
+.slot_next:
+        inc ebx
+        jmp .slot
+.hit:
+        lea rdx, [rel ninux_fc_ptrs]
+        mov rax, [rdx + rbx*8]
+        jmp .out
+.make:
+        mov rdi, r12
+        call ninux_copy_new
+        test rax, rax
+        jz .out
+        mov r13, rax
+        mov rbx, [rel ninux_fc_next]
+        lea rax, [rbx + 1]
+        and eax, 31
+        mov [rel ninux_fc_next], rax
+        lea rdx, [rel ninux_fc_ptrs]
+        mov rdi, [rdx + rbx*8]
+        mov [rdx + rbx*8], r13
+        test rdi, rdi
+        jz .name
+        mov rax, [rel ninux_api]
+        call [rax + 0xB8]               ; the oldest given back
+.name:
+        mov rdi, rbx
+        shl rdi, 5
+        lea rdx, [rel ninux_fc_names]
+        add rdi, rdx
+        xor ecx, ecx
+.name_letter:
+        mov al, [r12 + rcx]
+        mov [rdi + rcx], al
+        test al, al
+        jz .named
+        inc ecx
+        cmp ecx, 31
+        jb .name_letter
+        mov byte [rdi], 0               ; (a name too long is not kept: copied anew each time)
+.named:
+        mov rax, r13
+.out:
+        pop r13
+        pop r12
+        pop rbx
+        ret
+
+ninux_copy_new:                         ; rdi = a name -> rax = a new copy of that object (mine to give back); 0: none
+        push rbx
+        push r12
+        push r13
+        mov r12, rdi
+        mov edi, 0x36
+        mov rsi, r12
+        xor edx, edx
+        xor r8d, r8d
+        mov rax, [rel ninux_api]
+        call [rax + 0x118]              ; its size
+        cmp rax, 0x60
+        jl .none
+        cmp rax, 0x700000               ; (bigger than my memory can hold: none)
+        ja .none
+        mov r13, rax
+        mov rdi, rax
+        mov rax, [rel ninux_api]
+        call [rax + 0xB0]
+        test rax, rax
+        jz .none
+        mov rbx, rax
+        mov edi, 0x36
+        mov rsi, r12
+        mov rdx, rbx
+        mov r8, r13
+        mov rax, [rel ninux_api]
+        call [rax + 0x118]
+        cmp rax, r13
+        je .made
+        mov rdi, rbx
+        mov rax, [rel ninux_api]
+        call [rax + 0xB8]
+.none:
+        xor eax, eax
+        jmp .out
+.made:
+        mov rax, rbx
+.out:
+        pop r13
+        pop r12
+        pop rbx
+        ret
+
+ninux_letters_copy:                     ; rdi = `letters` -> rax = a copy of my own (the one before given back)
+        push rdi
+        mov rdi, [rel ninux_lt_copy]
+        mov qword [rel ninux_lt_copy], 0
+        test rdi, rdi
+        jz .new
+        mov rax, [rel ninux_api]
+        call [rax + 0xB8]
+.new:
+        pop rdi
+        call ninux_copy_new
+        mov [rel ninux_lt_copy], rax
+        ret
+
+ninux_head:                             ; rax = an object (a handle) -> rax = its first 0x60 bytes, copied (0s: none)
+        mov rsi, rax
+        lea rdi, [rel ninux_hd_buf]
+        xor eax, eax
+        mov ecx, 12
+        rep stosq
+        mov edi, 0x38
+        lea rdx, [rel ninux_hd_buf]
+        mov r8d, 0x60
+        mov rax, [rel ninux_api]
+        call [rax + 0x118]
+        lea rax, [rel ninux_hd_buf]
+        ret
+
 ninux_letters:                          ; -> rax = the DATA of `letters`, or 0: the classic letters
         mov rax, [rel ninux_api]
         call [rax + 0xF0]               ; looked for again only when the cabinet changed
@@ -2366,8 +2534,7 @@ ninux_letters:                          ; -> rax = the DATA of `letters`, or 0: 
         mov [rel ninux_lt_seen], rax
         mov qword [rel ninux_lt_data], 0
         lea rdi, [rel ninux_lt_way]
-        mov rax, [rel ninux_api]
-        call [rax + 0x68]
+        call ninux_find_copy                ; v3.4.57 (T70): a copy in my own memory
         test rax, rax
         jz .find
         cmp qword [rax + 0x58], 0
@@ -2378,8 +2545,7 @@ ninux_letters:                          ; -> rax = the DATA of `letters`, or 0: 
         je .have
 .find:
         lea rdi, [rel ninux_lt_name]
-        mov rax, [rel ninux_api]
-        call [rax + 0x68]
+        call ninux_letters_copy             ; v3.4.57 (T70): a copy of my own
         test rax, rax
         jz .have
         cmp qword [rax + 0x58], 64
@@ -2733,8 +2899,7 @@ sys_text_ui_w:                          ; (text, face) -> how wide text_ui draws
 
 ninux_frame_light:                      ; -> eax = 1 when the object `frame_look` says "light" (Settings, the look iOS day)
         lea rdi, [rel ninux_fr_name]
-        mov rax, [rel ninux_api]
-        call [rax + 0x68]
+        call ninux_find_copy                ; v3.4.57 (T70): a copy in my own memory
         test rax, rax
         jz .no
         cmp qword [rax + 0x58], 0
@@ -2751,8 +2916,7 @@ ninux_frame_light:                      ; -> eax = 1 when the object `frame_look
 
 ninux_frame_side:                       ; -> eax = 0 left, 1 right, 2 mirror: the object `frame_side` (Settings)
         lea rdi, [rel ninux_fs_name]
-        mov rax, [rel ninux_api]
-        call [rax + 0x68]
+        call ninux_find_copy                ; v3.4.57 (T70): a copy in my own memory
         test rax, rax
         jz .no
         cmp qword [rax + 0x58], 0
@@ -3018,6 +3182,13 @@ ninux_gpu_room: dq 0
 ninux_gpu_size: dq 0
 ninux_gpu_name: dq 0
 ninux_auth_buf: dq 0
+ninux_fc_seen:  dq -1                   ; v3.4.57 (T70): the copies of objects read (ninux_find_copy)
+ninux_fc_next:  dq 0
+ninux_fc_ptrs:  times 32 dq 0
+ninux_fc_names: times 32 * 32 db 0
+ninux_hd_buf:   times 12 dq 0
+ninux_lt_copy:  dq 0
+ninux_mv_buf:   times 4096 db 0
 ninux_lt_seen:  dq -1                   ; v3.3.00, the smooth letters: the cabinet's counter when last looked
 ninux_lt_data:  dq 0
 ninux_lt_used:  dq 0

@@ -50,8 +50,9 @@ FIRST = ["off"]     # the first line of autorun
 # them, which then stays
 # v3.4.55: ownpages NOT at the start again - with it every program stopped at its first text: the smooth letters
 # (pyton/ninux_system.inc, ninux_letters) read the object `letters` in place, in the cabinet a program cannot reach
-# then (seen in QEMU). Back when the runtime takes what it reads of the cabinet through doors that copy (T70)
-AUTORUN_FIRST = "off" + chr(10) + "sys floors on"
+# then (seen in QEMU). v3.4.57: back - the runtime reads the cabinet through doors that copy (T70; Npad, Engine,
+# Aparathus, Libtry, Switches, Base, Printer seen running with it in QEMU)
+AUTORUN_FIRST = "off" + chr(10) + "sys floors on" + chr(10) + "sys ownpages on"
 OTHER = []          # its other lines that are not this page's (run NAME, start NAME ...) - kept as they are
 
 

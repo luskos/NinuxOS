@@ -189,8 +189,7 @@ plat_alloc_code:                        ; NinuxOS (v3.3.35, T69): memory whose p
         jmp plat_alloc
 
 plat_lib_find:                          ; rdi = a name -> rax = the DATA of that object of the cabinet, or 0
-        mov rax, [rel ninux_api]
-        call [rax + 0x68]
+        call ninux_find_copy            ; v3.4.57 (T70): a copy in the program's own memory
         test rax, rax
         jz .no
         add rax, [rax + 0x10]

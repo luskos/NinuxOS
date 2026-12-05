@@ -1244,13 +1244,25 @@ door_object:                            ; rdi = the object: its head (16 bytes),
         push rsi
         mov esi,16
         call memory_pages_ok
-        jz near door_object_no
+        jz near door_object_cab         ; v3.4.57 (T70): not in its pages - one the cabinet has loaded?
         mov rsi,[rdi+0x8]
         cmp rsi,16
         jb near door_object_yes         ; (no length said: the head was enough - as the kernel reads it)
         cmp rsi,0x10000000
         ja near door_object_no          ; over 256 MB: no object of the cabinet is
         call memory_pages_ok
+        jz near door_object_no
+        jmp near door_object_yes
+door_object_cab:                        ; (with `ownpages on` the cabinet is closed to the program: its objects are
+        mov esi,16                      ; handed over as handles - the kernel reads them, never the program)
+        call cabinet_holds
+        jz near door_object_no
+        mov rsi,[rdi+0x8]
+        cmp rsi,16
+        jb near door_object_yes
+        cmp rsi,0x10000000
+        ja near door_object_no
+        call cabinet_holds
         jz near door_object_no
 door_object_yes:
         pop rsi
@@ -2138,6 +2150,12 @@ split_service:                          ; stands for the end of the programs fun
         je near bar_edge_service
         cmp rdi,0x35                    ; v3.4.41 (T03): the windows side by side in 4 or 9 tiles (0: back)
         je near tile_service
+        cmp rdi,0x36                    ; v3.4.57 (T70): an object of the cabinet copied into the program's memory
+        je near ob_read_service
+        cmp rdi,0x37                    ; v3.4.57 (T70): a value of an object's META, copied
+        je near meta_copy_service
+        cmp rdi,0x38                    ; v3.4.57 (T70): the head of an object (by a handle), copied
+        je near ob_head_service
 split_not_store:
         cmp rdi,0x15                    ; v3.1.02: how big the program's window is now
         je near window_service
@@ -3307,7 +3325,7 @@ nx_object:                              ; stands for: mov qword [rbx+0x40],0x0 /
         jb near nx_object_out
         mov rax,0x45444f43              ; 'CODE', 0, 0, 0, 0
         cmp [rbx+rcx-0x18],rax
-        jne near nx_object_out
+        jne near nx_object_old          ; v3.4.57 (T70): not made by py2asm - an old program
         mov rdx,[rbx+rcx-0x20]          ; where its values start
         cmp rdx,rcx
         jae near nx_object_out
@@ -3335,6 +3353,10 @@ nx_object:                              ; stands for: mov qword [rbx+0x40],0x0 /
         shr rsi,12
         mov edx,0x1
         call nx_mark                    ; the values: never run
+        jmp near nx_object_out
+nx_object_old:
+        mov rdi,rbx
+        call own_reopen
 nx_object_out:
         pop rdi
         pop rsi
@@ -8488,6 +8510,370 @@ own_tables_out:
 ; it was opened in every other program's tables as well, so a program running with `ownpages on` saw that part of the
 ; heap from then on. Now tables made by own_tables (the mark: bit 9 of their first line) keep it closed; the kernel's
 ; tables and those of programs started before `ownpages on` are opened as before.
+; ---- v3.4.57 (T70): the cabinet read through doors that copy - so that `ownpages on` stops nothing ----------------
+; With `ownpages on` a program reaches only its own 8 MB: the cabinet's objects are closed to it. The runtime read
+; them in place (the smooth letters, load_text, pictures, META ...) - every program stopped at its first word
+; (v3.4.54). Now: (1) an object of the cabinet handed to a door as a handle (META, its lines, a call, a start) is
+; let through when it is one the cabinet has loaded (cabinet_holds), not only when it lies in the program's pages;
+; (2) what the program reads itself it gets as a copy in its own memory: 0x36 an object by name (key_filter, as the
+; search by name), 0x37 a value of an object's META, 0x38 the first bytes of an object (its head).
+; v3.4.57 (T70): a program not made by py2asm (no 'CODE' at its end: the ones v2.9.59 came with - NET, Studio ...)
+; has a runtime of its own that reads the cabinet in place; with `ownpages on` it stopped at once (NET, seen in
+; QEMU). Until it is written anew (T123) its tables are opened again where the kernel's are open - the heap as before
+; ownpages - and the mark of own tables taken off. A program of py2asm stays closed.
+own_says_old:
+        db '[ownpages] an old program (not made by py2asm) sees the heap as before - until it is written anew (T123)', 10, 0
+own_reopen:                             ; rdi = where a program's object lies in its 8 MB
+        push rax
+        push rbx
+        push rcx
+        push rdx
+        push r8
+        xor ebx,ebx
+own_reopen_task:
+        cmp rbx,0x8
+        jae near own_reopen_out
+        mov rax,rbx
+        shl rax,9
+        lea rax,[rax+0x43f60]           ; (mux_task)
+        mov rcx,[rax+0x160]
+        test rcx,rcx
+        jz near own_reopen_next
+        cmp rdi,rcx
+        jb near own_reopen_next
+        lea rdx,[rcx+0x800000]
+        cmp rdi,rdx
+        jae near own_reopen_next
+        mov r8,[rax+0x170]
+        test r8,r8
+        jz near own_reopen_out
+        add r8,0x2000                   ; its PD
+        bt qword [r8],9
+        jnc near own_reopen_out         ; (not tables of ownpages: nothing to open)
+        mov ecx,0x1
+own_reopen_line:
+        mov edx,0x1a000                 ; open there where the kernel's PD is open
+        mov rax,[rdx+rcx*8]
+        and eax,0x4
+        or [r8+rcx*8],rax
+        inc ecx
+        cmp ecx,0x800
+        jb near own_reopen_line
+        btr qword [r8],9
+        mov rax,cr3
+        mov cr3,rax
+        push rdi
+        push rsi
+        lea rdi,[rel own_says_old]
+        call api_log
+        pop rsi
+        pop rdi
+        jmp near own_reopen_out
+own_reopen_next:
+        inc rbx
+        jmp near own_reopen_task
+own_reopen_out:
+        pop r8
+        pop rdx
+        pop rcx
+        pop rbx
+        pop rax
+        retq
+
+handle_ok:                              ; stands for: call memory_user_ok at the door (rax = an address it was given,
+        call memory_user_ok             ; r11 = the door) -> ZF 0: let through. The program's own memory, as before; and an
+        jnz near handle_ok_ret          ; object the cabinet has loaded where the address is only a handle the kernel
+        cmp rax,rdi                     ; reads: the first value of META (14), a call (15, 16), META's lines (25); the
+        jne near handle_ok_rsi          ; second of the programs function (35) to open a program (0) or to copy (0x37,
+        cmp r11,14                      ; 0x38). Never where the kernel writes.
+        je near handle_ok_cab
+        cmp r11,15
+        je near handle_ok_cab
+        cmp r11,16
+        je near handle_ok_cab
+        cmp r11,25
+        je near handle_ok_cab
+        jmp near handle_ok_not
+handle_ok_rsi:
+        cmp rax,rsi
+        jne near handle_ok_not
+        cmp r11,35
+        jne near handle_ok_not
+        test rdi,rdi
+        jz near handle_ok_cab
+        cmp rdi,0x37
+        je near handle_ok_cab
+        cmp rdi,0x38
+        je near handle_ok_cab
+handle_ok_not:
+        xor eax,eax                     ; (ZF 1)
+handle_ok_ret:
+        retq
+handle_ok_cab:
+        push rdi
+        push rsi
+        mov rdi,rax
+        mov esi,0x10
+        call cabinet_holds
+        pop rsi
+        pop rdi
+        retq
+
+cab_p:  dq 0
+cab_n:  dq 0
+cabinet_holds:                          ; rdi = where, rsi = bytes -> eax 1 (ZF 0): inside an object the cabinet has
+        push rbx                        ; loaded now; 0 (ZF 1): not
+        push r12
+        push rcx
+        push rdx
+        push rdi
+        push rsi
+        push r8
+        mov [rel cab_p],rdi
+        mov [rel cab_n],rsi
+        call api_ob_count
+        mov r12,rax
+        xor ebx,ebx
+cab_next:
+        cmp rbx,r12
+        jae near cab_no
+        mov rdi,rbx
+        inc rbx
+        call cabinet_entry
+        test rax,rax
+        jz near cab_next
+        mov ecx,[rax+0x1c]              ; where it lies (0: not loaded)
+        test ecx,ecx
+        jz near cab_next
+        mov r8d,[rax+0x14]              ; how many sectors
+        shl r8,9
+        add r8,rcx                      ; its end
+        mov rdx,[rel cab_p]
+        cmp rdx,rcx
+        jb near cab_next
+        add rdx,[rel cab_n]
+        jc near cab_next
+        cmp rdx,r8
+        ja near cab_next
+        mov eax,0x1
+        test eax,eax
+        jmp near cab_out
+cab_no:
+        xor eax,eax
+cab_out:
+        pop r8
+        pop rsi
+        pop rdi
+        pop rdx
+        pop rcx
+        pop r12
+        pop rbx
+        retq
+
+user_text_copy:                         ; rdi = a text of the program's, rsi = room here, edx = its size -> eax 1: copied
+        push rbx                        ; (to its 0), 0: not the program's, or longer
+        push r8
+        push r9
+        push r10
+        push rcx
+        mov r8,rdi
+        mov r9,rsi
+        mov r10d,edx
+        xor ebx,ebx
+utc_next:
+        cmp ebx,r10d
+        jae near utc_no
+        lea rdi,[r8+rbx]
+        test ebx,ebx
+        jz near utc_check
+        test edi,0xfff
+        jnz near utc_copy
+utc_check:
+        mov esi,0x1
+        call memory_pages_ok
+        jz near utc_no
+utc_copy:
+        mov al,[r8+rbx]
+        mov [r9+rbx],al
+        test al,al
+        jz near utc_yes
+        inc ebx
+        jmp near utc_next
+utc_yes:
+        mov eax,0x1
+        jmp near utc_out
+utc_no:
+        xor eax,eax
+utc_out:
+        pop rcx
+        pop r10
+        pop r9
+        pop r8
+        pop rbx
+        retq
+
+obr_name: times 64 db 0
+obr_key: times 32 db 0
+
+ob_read_service:                        ; 0x36: rsi = a name, rdx = where (0: only its size), r8 = bytes -> rax = the
+        push rbx                        ; object's size / bytes copied from its start; -1: no such object (or no key)
+        push r12
+        push r14
+        mov r12,rdx
+        mov r14,r8
+        mov rdi,rsi
+        lea rsi,[rel obr_name]
+        mov edx,64
+        call user_text_copy
+        test eax,eax
+        jz near obr_none
+        lea rdi,[rel obr_name]
+        call api_ob_by_name
+        call key_filter
+        test rax,rax
+        jz near obr_none
+        mov rbx,rax
+        jmp near obr_copy
+
+ob_head_service:                        ; 0x38: rsi = an object (a handle), rdx = where, r8 = bytes -> bytes copied
+        push rbx                        ; from its start; -1: not an object of the cabinet
+        push r12
+        push r14
+        mov rbx,rsi
+        mov r12,rdx
+        mov r14,r8
+        test rbx,rbx
+        jz near obr_none
+        mov rdi,rbx
+        mov esi,0x60
+        call cabinet_holds
+        jz near obr_none
+        mov rax,rbx
+        call key_filter
+        test rax,rax
+        jz near obr_none
+obr_copy:                               ; rbx = the object
+        mov rcx,[rbx+0x8]               ; its size
+        mov rdi,rbx
+        mov rsi,rcx
+        call cabinet_holds              ; (all of it the cabinet's: the copy reads nothing else)
+        jz near obr_none
+        mov rcx,[rbx+0x8]
+        test r12,r12
+        jnz near obr_some
+        mov rax,rcx
+        jmp near obr_out
+obr_some:
+        cmp r14,rcx
+        jbe near obr_fits
+        mov r14,rcx
+obr_fits:
+        xor eax,eax
+        test r14,r14
+        jz near obr_out
+        mov rdi,r12
+        mov rsi,r14
+        call memory_pages_ok            ; into the program's own memory only
+        jz near obr_zero
+        mov rdi,r12
+        mov rsi,rbx
+        mov rcx,r14
+        cld
+        rep movsb
+        mov rax,r14
+        jmp near obr_out
+obr_zero:
+        xor eax,eax
+        jmp near obr_out
+obr_none:
+        mov rax,0xffffffffffffffff
+obr_out:
+        pop r14
+        pop r12
+        pop rbx
+        retq
+
+meta_copy_service:                      ; 0x37: rsi = an object (a handle), rdx = a key, rcx = where, r8 = room ->
+        push rbx                        ; rax = where (its value, ended by 0), 0: none
+        push r12
+        push r13
+        push r14
+        mov rbx,rsi
+        mov r12,rdx
+        mov r13,rcx
+        mov r14,r8
+        test rbx,rbx
+        jz near mc_none
+        mov rdi,rbx
+        mov esi,0x60
+        call cabinet_holds              ; one of the cabinet's (asked first: the other asking says a refusal in the log)
+        jz near mc_whole
+        mov rdi,rbx
+        mov rsi,[rbx+0x8]
+        call cabinet_holds
+        jz near mc_none
+        jmp near mc_keys
+mc_whole:                               ; or one in the program's own memory (its own object)
+        mov rdi,rbx
+        mov esi,0x60
+        call memory_pages_ok
+        jz near mc_none
+        mov rdi,rbx
+        mov rsi,[rbx+0x8]
+        cmp rsi,0x10000000
+        ja near mc_none
+        call memory_pages_ok
+        jz near mc_none
+mc_keys:
+        mov rax,rbx
+        call key_filter
+        test rax,rax
+        jz near mc_none
+        mov rdi,r12
+        lea rsi,[rel obr_key]
+        mov edx,32
+        call user_text_copy
+        test eax,eax
+        jz near mc_none
+        cmp r14,0x2
+        jb near mc_none
+        cmp r14,0x10000
+        jbe near mc_room
+        mov r14d,0x10000
+mc_room:
+        mov rdi,r13
+        mov rsi,r14
+        call memory_pages_ok
+        jz near mc_none
+        mov rdi,rbx
+        lea rsi,[rel obr_key]
+        call api_ob_meta
+        test rax,rax
+        jz near mc_none
+        lea r9,[r14-0x1]
+        xor ecx,ecx
+mc_byte:
+        cmp rcx,r9
+        jae near mc_end
+        mov dl,[rax+rcx]
+        test dl,dl
+        jz near mc_end
+        mov [r13+rcx],dl
+        inc rcx
+        jmp near mc_byte
+mc_end:
+        mov byte [r13+rcx],0x0
+        mov rax,r13
+        jmp near mc_out
+mc_none:
+        xor eax,eax
+mc_out:
+        pop r14
+        pop r13
+        pop r12
+        pop rbx
+        retq
+
 ; v3.4.55: the red line said "Object 'test object' crashed" for every program: the fault is looked for among the
 ; cabinet's objects, and a program runs from a copy in its own 8 MB. Now, when the fault lies in the 8 MB of the
 ; task that ran, the line says that task's name (Npad, Engine ...).
