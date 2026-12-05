@@ -564,14 +564,14 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
   **Result:**
 
 ### v3.4.19 - the bar at the top - to try
-- [ ] **Deskset, The bar's edge: top**: the bar at the top, icons and widgets under it, the start menu and the bags
+- [x] **Deskset, The bar's edge: top**: the bar at the top, icons and widgets under it, the start menu and the bags
   open downwards; back to bottom - as before. Built in a copy, not run.
-  **Result:**
+  **Result:** the owner, 5 December 2026: the bar at the top works - T114 closed (v3.4.41).
 
 ### v3.4.20 - the mouse's wheel - to try
-- [ ] **the wheel in Files / Explorer** scrolls three rows a notch, stops at the ends; the mouse moves and clicks as
+- [x] **the wheel in Files / Explorer** scrolls three rows a notch, stops at the ends; the mouse moves and clicks as
   before (also one without a wheel); the Y520's touchpad. Kernel changed - built in a copy, not run.
-  **Result:**
+  **Result:** the owner, 5 December 2026: NOT tried - his mouse's wheel is broken; T08 closed with that warning (v3.4.41).
 
 ### v3.4.28 - a part of the split screen that works - to try
 - [ ] **split in 4**, Deskset "double": a double click on a part, then keys and the mouse work in it; one click -
@@ -580,9 +580,9 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
   **Result:**
 
 ### v3.4.30 - windows made whole under a top bar - to try
-- [ ] **Deskset, the bar at the top**: a double click on Files' bar - whole, under the bar; again - back; pulled by
+- [x] **Deskset, the bar at the top**: a double click on Files' bar - whole, under the bar; again - back; pulled by
   its corner - it reaches the bottom edge. Kernel changed - built in a copy, not run.
-  **Result:**
+  **Result:** the owner, 5 December 2026: the bar at the top works - T114 closed (v3.4.41).
 
 ### v3.4.31 - a program's language pack out and in - to try
 - [ ] **Langley**: a program chosen, E - the object pack_es_NAME made; a text changed in it with Npad, I - taken in,
@@ -590,10 +590,10 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
   **Result:**
 
 ### v3.4.34 - the keys kept awake - to try
-- [ ] **leave the machine idle** a long while (the time it used to hang), then type and move the mouse: they answer.
+- [x] **leave the machine idle** a long while (the time it used to hang), then type and move the mouse: they answer.
   The log (`log` in the shell) may say `[ps2] a byte waited in the port with no interrupt - taken` - then that was
   the hang. Kernel changed - built in a copy, not run.
-  **Result:**
+  **Result:** the owner, 5 December 2026: the machine stands long while we write - no hang any more; T180 closed (v3.4.41).
 ### v3.4.36 - Figlet, the first port - to try
 - [ ] **Figlet**: in Deskoff `put figlet_in Hi`, `call figlet render` (v3.4.39), `show figlet_out`;
   figlet_out holds `Hi` in big letters (6 lines). With figlet_set `justify center` they stand in the middle.
@@ -607,4 +607,12 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [ ] **pup** in Deskoff (the console, its icon on the desk): `pup` lists `pup_strings`; `pup show strings`
   lists its functions (words, rtrim ...) with a line each on what it does; `pup needs figlet` says
   pup_strings is built in and its source is here; `pup needs calc` says it stands alone. Built in a copy, not run.
+  **Result:**
+### v3.4.41 - side by side; the widgets in the start menu - to try
+- [ ] **Side by side**: open 3-4 programs (Files, Npad, Calc ...), the start menu (the N) - "Side by side: 4":
+  each window in a quarter at its own size, the letters sharp; typing and clicks go to the window clicked;
+  open one more - it is laid in too; "Side by side: off" - each back where it was. "Side by side: 9" the same.
+  Kernel changed - built in a copy, not run.
+- [ ] **Widgets from the start menu**: the N - "Widget: the clock" puts the analog clock on the desk ("Widget: no
+  clock" takes it away); "Widgets ..." opens Deskset with the widget rows (Clock, Calendar, Battery, Note).
   **Result:**

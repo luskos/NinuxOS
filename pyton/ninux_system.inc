@@ -2227,6 +2227,10 @@ sys_bar_edge:                           ; v3.4.30 (T114): (1 the taskbar at the 
         mov rsi, rdi
         mov edi, 0x34
         NINUX_API 0x118
+sys_tile_windows:                       ; v3.4.41 (T03): (4 or 9: the windows side by side in tiles, 0: back) -> how many
+        mov rsi, rdi
+        mov edi, 0x35
+        NINUX_API 0x118
 sys_tasks_changes:                      ; -> a number that grows whenever a program starts, ends or comes to the top
         mov edi, 4
         NINUX_API 0x118

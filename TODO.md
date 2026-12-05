@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.40 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.41 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -137,10 +137,11 @@ the list is made from the entries: an open task with a [vX] step and a "Left"). 
 - **T98** One sign for a path: the bar `|` - last step v3.1.09
 - **T100** Npad and its reader - last step v3.1.15
 - **T103** Printer: a program, and the functions to join a printer - last step v3.3.85
-- **T114** The desk put together from objects (the bar's edge done in the kernel too; left: more parts of the owner's own) - last step v3.4.30
 - **T125** The telephone: NinuxOS Mobile on the Xperia PLAY (M0.9.55 to be tried) - last step v3.4.07
-- **T03** More desks when the screen is split (left: a desk of its own in every part) - last step v3.4.28
-- **T08** The interface can slide (lists and the wheel done; left: pages and panels, a USB mouse's wheel) - last step v3.4.20
+- **T03** More desks when the screen is split (side by side v3.4.41 to try; left: a desk of its own in every part) - last step v3.4.41
+- **T181** From OOP to OP (the first port, Figlet, done; left: bigger ports - T160, T165) - last step v3.4.37
+- **T182** pup, the packages of PyTon (left: imports in the META card, packages from another machine) - last step v3.4.38
+- **T183** The overhaul (the QC run sheet done; left: a page of every program, the programs gone through) - last step v3.4.39
 - **T12** XML - last step v3.4.04
 - **T69** Data is never carried out, code is never written - last step v3.3.36
 - **T70** The kernel's own switches of the processor turned on - last step v3.3.54
@@ -159,8 +160,7 @@ the list is made from the entries: an open task with a [vX] step and a "Left"). 
 - **T86** What is written over can be had back - last step v3.3.75
 - **T87** Everything refused is written down - last step v3.3.83
 - **T90** Numbers that cannot be guessed, comparisons that tell nothing - last step v3.3.82
-- **T176** Widgets (dragged, kept on the grid, as their own programs; left: more widgets) - last step v3.4.17
-- **T180** The keyboard / mouse stops after an idle while (PS/2 woken twice a second; left: USB, if seen there) - last step v3.4.34
+- **T176** Widgets (dragged, kept on the grid, as their own programs, in the start menu; left: more widgets) - last step v3.4.41
 
 ## The open tasks by kind (the owner, 14 October 2026: "split the tasks: kernel / functions of the OS / interface / programs")
 
@@ -775,7 +775,7 @@ the formats and the rest we shall think of later." So these three stand before t
   and you can order food; how it will be, we shall think out." [Stands on NET: offers, messages, Authenticator.]
 - [x] **T113. A QR program (the owner; for later)** - [to make and to read the squares; the object `qr_donate` of the
   system is a picture of one, made outside.]
-- [ ] **T114. The desk put together by its user, from objects (the owner, 12 October 2026)** - on the news that
+- [x] **T114. The desk put together by its user, from objects (the owner, 12 October 2026)** [Closed v3.4.41 - the owner, 5 December 2026: the bar at the top works. More parts of his own come as new tasks.] - on the news that
   Microsoft finds it hard to please a milliard users of Windows 11 with one desk ("some want one thing, others
   another; search can do everything, so what is the start menu for"): "This goes into the list at once! A desk that
   is configured: the desk has a program where, the way Bags works, elements are added - the first desktop had one
@@ -1070,12 +1070,12 @@ the formats and the rest we shall think of later." So these three stand before t
 
 - [x] **T01. Stripes and tears when the desk is split in 4 or in 9** - as if lines of a refresh. [Mended in v3.0.93; the owner: "works, no stripes any more".]
 - [x] **T02. Studio and Interfacer lose parts of their window while they are moved** - horizontal bands of the window missing; they come back when the window is let go; only while moving. [Mended in v3.0.94; the owner: "the problem is mended, it no longer tears".]
-- [ ] **T03. More desks when the screen is split (multibox)** - split in 4 or 9 the owner sees one desk only and does not know how to start more. Wanted: a function of the system that starts a multibox - several desks, each in its part. [Today a part shows a running program's window; there is one desk, task 0.] [v3.4.00: a click on an empty part asks the desk for a program; it starts and the screen is split again. Left: a desk of its own in every part; keys and the mouse to a part while split.] [v3.4.28: keys and the mouse to a part while split - an active part (Deskset, "Split screen: a part made active by": a click - ESC makes the screen whole with it in front; or a double click - one click makes it whole as before); the kernel turns the mouse from the small picture to the program's own window (kernel/New.kasm, split_forward; split_mode 0x33). Left: a desk of its own in every part.]
+- [ ] **T03. More desks when the screen is split (multibox)** - split in 4 or 9 the owner sees one desk only and does not know how to start more. Wanted: a function of the system that starts a multibox - several desks, each in its part. [Today a part shows a running program's window; there is one desk, task 0.] [v3.4.00: a click on an empty part asks the desk for a program; it starts and the screen is split again. Left: a desk of its own in every part; keys and the mouse to a part while split.] [v3.4.28: keys and the mouse to a part while split - an active part (Deskset, "Split screen: a part made active by": a click - ESC makes the screen whole with it in front; or a double click - one click makes it whole as before); the kernel turns the mouse from the small picture to the program's own window (kernel/New.kasm, split_forward; split_mode 0x33). Left: a desk of its own in every part.] [v3.4.41 - the owner, 5 December 2026: split in 4, "everything is barely visible, the text cramped and pixelated"; a double click did not take. So: **Side by side: 4 / 9** in the start menu - the windows laid in tiles at their own size (the kernel's tile_service, 0x35, tile_windows in py2asm: moved, given the part's size, laid out anew by their programs, as when made whole), nothing made small, keys and the mouse as always; a program started or ended - laid again; "Side by side: off" (or a double click on a bar) puts each back. "All at once" (the small pictures) stays as an overview.]
 - [x] **T04. Drag and drop** - not sure it works as wanted: an icon taken hold of sticks to the mouse and goes with it. [v3.1.02: written in Desk2; to be seen by the owner.]
 - [x] **T05. Resizing of windows** [v3.1.02: the kernel can, for a program that asks for its size; Files does - seen by the owner on v3.1.03. Left: then the other programs, one by one. v3.3.06: the outline while the corner is held.] [v3.4.01: Console, Search, Mail, Ask, Device, Projector compiled by the new py2asm in the place of their old objects, following their size. Left on purpose: the fixed panels (Calc, Copycat, Phone, Keys, Widgets, PyNamp, Paint, Nest, Chronos); Notepad has Npad.] [v3.4.26: closed - every program that should follow its size does; the fixed panels stay fixed on purpose.]
 - [x] **T06. Snapping of windows** - to an edge, to one another. [v3.1.02: written; to be seen by the owner.]
 - [x] **T07. Alt + Tab** - from window to window. [v3.1.02: written; to be seen by the owner.]
-- [ ] **T08. The interface can slide** - the system cannot slide anything yet (lists, pages, panels). [v3.4.02: pyton/slide.ptn - a list held and pulled goes with the hand and glides on when let go; Files first. Left: the other lists, pages and panels, the mouse's wheel.] [v3.4.11: every list. v3.4.20: the mouse's wheel - PS/2 in the kernel (mouse_wheel), three rows a notch in every sliding list. Left: pages and panels, a USB mouse's wheel.]
+- [x] **T08. The interface can slide** [Closed v3.4.41 - the owner, 5 December 2026: lists slide; the wheel is NOT tried on a machine (his mouse's wheel is broken) - closed with that warning, expected to work. Pages and panels, a USB wheel: new tasks if wanted.] - the system cannot slide anything yet (lists, pages, panels). [v3.4.02: pyton/slide.ptn - a list held and pulled goes with the hand and glides on when let go; Files first. Left: the other lists, pages and panels, the mouse's wheel.] [v3.4.11: every list. v3.4.20: the mouse's wheel - PS/2 in the kernel (mouse_wheel), three rows a notch in every sliding list. Left: pages and panels, a USB mouse's wheel.]
 - [ ] **T09. The desk slides** - Shift held, an empty place of the desk pressed, and the desk is slid as on a phone, in any direction. [v3.4.03: done - Shift held, the desk pulled; to be seen by the owner.]
 - [ ] **T10. The desk slides freely or by a grid** - a choice. [v3.4.03: done - the desk's menu, "Slide: by pages / freely".]
 - [ ] **T11. The desk without an end, with parallax** - as in games; an option that is on only if one wants it so. [v3.4.03: done - "Parallax: on" in the desk's menu, freely only.]
@@ -1141,8 +1141,8 @@ the formats and the rest we shall think of later." So these three stand before t
   order (kernel32, user32, gdi32, ddraw, dsound, dinput ...), the 3D's three depths (nxgpu's commands; wined3d or
   Gallium Nine in the guest over Mesa - the first real step; NVIDIA's 580 with DXVK - nouveau cannot raise a Pascal
   card's clocks), the ring, the eight steps, what will not run, and the big questions (C in NinuxOS, threads, memory).
-- [ ] **T180. The keyboard (sometimes the mouse) stops after the machine stands idle a while - kept awake (the owner,
-  5 December 2026)** - *his words*: "after some time idle the keyboard hangs, to check what it is and keep it awake;
+- [x] **T180. The keyboard (sometimes the mouse) stops after the machine stands idle a while - kept awake (the owner,
+  5 December 2026)** [Closed v3.4.41 - the owner, 5 December 2026: "the machine sits long because we write, it does not happen" - with the PS/2 watchdog of v3.4.34 the hang is not seen any more.] - *his words*: "after some time idle the keyboard hangs, to check what it is and keep it awake;
   sometimes it is the mouse." Not looked into yet. Where to look first: (1) the PS/2 controller - a byte left unread
   in the port (0x60) blocks the next IRQ 1 / 12, or a packet out of step after a pause (mouse_byte's resync; with the
   wheel since v3.4.20 the packets are four bytes); a watchdog that reads the port when it says full while no IRQ came
@@ -1934,6 +1934,15 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.41** **Side by side (T03); the widgets in the start menu (T176); T180, T08, T114 closed (the owner, 5 December 2026).**
+The owner split the screen in 4: "everything is barely visible, the text cramped and pixelated" - the parts are pictures
+made small. Now the start menu has **Side by side: 4 / 9**: the kernel (tile_service, programs function 0x35;
+tile_windows in py2asm) moves the first 4 (9) windows into the parts and gives each the part's size - its program lays
+itself out anew, as when a window is made whole; nothing is made small, keys and the mouse go to the window as always.
+A program started or ended is laid in again; "Side by side: off" (or a double click on a bar) puts each back. "All at
+once: 4" stays as the overview. The owner did not know where the widgets are: the start menu has "Widget: the clock"
+and "Widgets ..." (Deskset). Closed by the owner: T180 (no hang while the machine stands), T08 (the wheel NOT tried -
+his mouse's wheel is broken; closed with that warning), T114 (the bar at the top works).
 - [ ] **v3.4.40** **T163 closed: no shadows left behind (the owner, 5 December 2026: "no traces are left any more, close this point").**
 A window closed (v3.3.33), put away (v3.4.05) or a program run inside Deskoff (v3.4.05) leaves nothing of itself or of
 its shadow. Marked in TODO, docs/QC.md and docs/QC_RUN.md (3.3, 6.1); out of the list of partial tasks.
@@ -5732,7 +5741,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.40):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.41):
+      187. (v3.4.41) The N - "Side by side: 4" with 3-4 programs open: each in a quarter, sharp, worked in directly; "off" - back.
+The N - "Widget: the clock". Kernel changed - built in a copy, not run.
       186. (v3.4.40) nothing new to try - a point closed.
       185. (v3.4.39) docs/QC_RUN.md from the top, the result after each arrow. In Deskoff: `put figlet_in Hi`, `call figlet
 render` (answered 6), `show figlet_out`. Built in a copy, not run.

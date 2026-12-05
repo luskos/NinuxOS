@@ -2003,7 +2003,7 @@ split_service:                          ; stands for the end of the programs fun
         cmp rdi,0x25                    ; v3.3.11 (T145): the last folder of a stick lolz listed
         je near stick_service
         cmp rdi,0x26                    ; v3.3.15 (T154, step 3): the store - its size, read, write, a seal
-        jb short split_not_store
+        jb near split_not_store
         cmp rdi,0x29
         jbe near store_service
         cmp rdi,0x2a                    ; v3.3.17 (T154 step 5, T73): a program asks the keeper of the store
@@ -2028,6 +2028,8 @@ split_service:                          ; stands for the end of the programs fun
         je near split_mode_service
         cmp rdi,0x34                    ; v3.4.30 (T114): the taskbar at the top (1) or at the bottom (0)
         je near bar_edge_service
+        cmp rdi,0x35                    ; v3.4.41 (T03): the windows side by side in 4 or 9 tiles (0: back)
+        je near tile_service
 split_not_store:
         cmp rdi,0x15                    ; v3.1.02: how big the program's window is now
         je near window_service
@@ -2504,6 +2506,126 @@ bar_edge_said:
         retq
 bar_top_dots: dq 0x0
 bar_bottom_dots: dq 0x22
+
+; v3.4.41 (T03): the owner split the screen in 4 and saw everything "barely visible, cramped and pixelated" - the
+; parts are pictures made small. So, beside that overview: the windows laid side by side in tiles. rsi = 4 or 9: the
+; first 4 (9) windows shown (places 1..7) each moved into a part of the screen (under / over the taskbar) and, if it
+; draws itself by its size, given the part's size - its program lays itself out anew (event 3), as when a window is
+; made whole or joined. Nothing is made small: every letter is drawn at its own size, keys and the mouse go to the
+; window as always. Where each was is kept as a window made whole keeps it (+0x1d0 ...), so a double click on its bar
+; - or rsi = 0 - puts it back. -> rax the windows laid (0 none)
+tile_service:
+        push rbx
+        push r12
+        push r13
+        push r14
+        push r15
+        mov r15,rsi                     ; the parts
+        xor r12d,r12d                   ; the place looked at
+        xor r13d,r13d                   ; the tiles given
+        mov r14d,0x2
+        cmp r15,0x9
+        jne tile_next
+        mov r14d,0x3                    ; the parts along one side
+tile_next:
+        inc r12
+        cmp r12,0x8
+        jae near tile_done
+        mov rdi,r12
+        call join_live
+        test rax,rax
+        jz tile_next
+        mov rbx,rax
+        test r15,r15
+        jz near tile_back
+        cmp r13,r15
+        jae tile_next
+        cmp qword [rbx+0x1e0],0x0
+        jne tile_kept
+        mov rax,[rbx+0x80]              ; kept: where it is and how big
+        mov [rbx+0x1d0],rax
+        mov rax,[rbx+0x88]
+        mov [rbx+0x1d8],rax
+        mov rax,[rbx+0x70]
+        mov [rbx+0x1e0],rax
+        mov rax,[rbx+0x78]
+        mov [rbx+0x1e8],rax
+tile_kept:
+        mov rax,r13
+        xor edx,edx
+        div r14
+        mov r8,rax                      ; its row
+        mov r9,rdx                      ; its column
+        mov rax,[rel mux_screen_width]
+        xor edx,edx
+        div r14
+        mov r10,rax                     ; a part's width
+        mov rax,[rel mux_screen_height]
+        sub rax,[rel bar_top_dots]
+        sub rax,[rel bar_bottom_dots]
+        xor edx,edx
+        div r14
+        mov r11,rax                     ; a part's height
+        mov rax,r9
+        imul rax,r10
+        mov [rbx+0x80],rax
+        mov rax,r8
+        imul rax,r11
+        add rax,[rel bar_top_dots]
+        mov [rbx+0x88],rax
+        sub r10,JOIN_GAP
+        sub r11,JOIN_GAP
+        inc r13
+        cmp qword [rbx+0x1c0],0x0
+        je near tile_next               ; a program of one size: only moved
+        mov rsi,r10
+        mov rdx,r11
+        jmp tile_size
+tile_back:
+        cmp qword [rbx+0x1e0],0x0
+        je near tile_next
+        inc r13
+        mov rax,[rbx+0x1d0]
+        mov [rbx+0x80],rax
+        mov rax,[rbx+0x1d8]
+        mov [rbx+0x88],rax
+        mov rsi,[rbx+0x1e0]
+        mov rdx,[rbx+0x1e8]
+        mov qword [rbx+0x1e0],0x0
+        cmp qword [rbx+0x1c0],0x0
+        je near tile_next
+tile_size:
+        mov rdi,rbx
+        call mux_task_surface           ; a picture of the new size
+        mov rdi,[rbx+0x68]
+        test rdi,rdi
+        jz tile_said
+        mov rcx,[rbx+0x70]
+        imul rcx,[rbx+0x78]
+        mov eax,0x00181824
+        rep stosd
+tile_said:
+        mov rdi,r12
+        mov esi,0x3
+        mov rdx,[rbx+0x70]
+        mov rcx,[rbx+0x78]
+        xor r8d,r8d
+        call mux_event                  ; its program draws itself anew
+        jmp tile_next
+tile_done:
+        inc qword [rel mux_changes]
+        xor edi,edi
+        xor esi,esi
+        mov rdx,[rel mux_screen_width]
+        mov rcx,[rel mux_screen_height]
+        call mux_repaint
+        mov rax,r13
+        pop r15
+        pop r14
+        pop r13
+        pop r12
+        pop rbx
+        retq
 
 split_mode_service:
         movzx eax,byte [rel split_mode]

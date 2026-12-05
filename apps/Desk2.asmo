@@ -102,6 +102,7 @@ PLX = []
 PLY = []
 PLW = []
 PLH = []
+TILED = [0, 0]  # v3.4.41 (T03): the windows side by side - in how many parts (0: not), and how many programs ran then
 PARA = 0        # T11: 1 - freely, the wallpaper goes a quarter as far as the hand (the object desk_slide keeps both)
 LAY = [1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 2]    # v3.4.12 (T114): the desk's parts from the object desk_layout - start, shell,
 LAYN = ["start", "shell", "tasks", "tray", "bags", "pages", "icons", "peek", "widgets", "grid", "bar", "split"]    # tasks: 1 the middle
@@ -1493,6 +1494,17 @@ def _small_icon(nm, x, y, s):
     return 1
 
 
+def _running():
+    # v3.4.41: how many programs run beside the desk
+    n = 0
+    i = 1
+    while i < 8:
+        if len(task_name(i)) > 0:
+            n = n + 1
+        i = i + 1
+    return n
+
+
 def _start(name):
     # start a thing by its name (out of a bag)
     t = meta_of(name, "type")
@@ -1660,6 +1672,19 @@ def _do(act):
     elif act == "files":
         if spawn("files") < 0:
             _say("Files is not in the cabinet.")
+    elif act == "tile4" or act == "tile9" or act == "tileoff":
+        parts = 0
+        if act == "tile4":
+            parts = 4
+        if act == "tile9":
+            parts = 9
+        cursor_hide()
+        got = tile_windows(parts)
+        TILED[0] = parts
+        TILED[1] = _running()
+        if parts > 0 and got <= 0:
+            TILED[0] = 0
+            _say("No windows to lay side by side - open a few programs first.")
     elif act == "split4" or act == "split9":
         parts = 4
         if act == "split9":
@@ -1844,8 +1869,15 @@ def _click(mx, my):
                 _turn(page + 1)
             return 0
         if mx >= SX0 and mx < SX0 + 32:        # v3.4.12 (T114): the parts stand where desk_layout put them
-            _menu(SX0, _bar_pop(238), ["System programs", "Settings", "Files", "All at once: 4", "All at once: 9", "The shell", "English", "Restart", "Shut down"],
-                  ["programs", "settings", "files", "split4", "split9", "shell", "english", "restart", "off"], -1)
+            wd = "Widget: the clock"            # v3.4.41 (T176, the owner: "I don't know where the widgets are - in the start menu")
+            if "clockw" in WID:
+                wd = "Widget: no clock"
+            if TILED[0] == 0:                   # v3.4.41 (T03): side by side, each at its own size - not made small
+                _menu(SX0, _bar_pop(310), ["System programs", "Settings", "Files", "Widgets ...", wd, "Side by side: 4", "Side by side: 9", "All at once: 4", "The shell", "English", "Restart", "Shut down"],
+                      ["programs", "settings", "files", "deskset", "widget", "tile4", "tile9", "split4", "shell", "english", "restart", "off"], -1)
+            else:
+                _menu(SX0, _bar_pop(286), ["System programs", "Settings", "Files", "Widgets ...", wd, "Side by side: off", "All at once: 4", "The shell", "English", "Restart", "Shut down"],
+                      ["programs", "settings", "files", "deskset", "widget", "tileoff", "split4", "shell", "english", "restart", "off"], -1)
             return 0
         if mx >= HX0 and mx < HX0 + 32:
             return 1
@@ -2120,6 +2152,9 @@ def run(a, b):
                 cursor_show(mx, my)
             elif tasks_changes() != seen_tasks:
                 cursor_hide()
+                if TILED[0] > 0 and _running() != TILED[1]:     # v3.4.41 (T03): one started or ended - laid again
+                    TILED[1] = _running()
+                    tile_windows(TILED[0])
                 _taskbar()
                 seen_tasks = tasks_changes()
                 cursor_show(mx, my)
