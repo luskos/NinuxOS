@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.84 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.85 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -2480,6 +2480,13 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.85** **The planes respected: a photon is drawn as a disc lying on its surface, not a ball facing the eye.** The owner saw
+blobs: every point a round spot turned to the camera. Now picture_points turns each point (a row of 18: its normal)
+into the ellipse the eye sees of a disc on its surface (squashed along the normal, at least 0.3); the outer part of
+each is soft (half its colour, half what lies there); a model's own point that faces away is not drawn (its back -
+less work). Seen in QEMU: the floor flat, the hero sharper, no holes. Next (written, not begun): our own format of the
+surface - small tiles lying on the model, each with a piece of its texture (4 x 4 or 8 x 8), made by the build from
+the FBX into the store; the photons only light them where they fall (photon mapping), the density by the distance.
 - [ ] **v3.4.84** **The store opens; the owner's hero from the FBX comes in its place of the ship; round, finer points instead of
 squares.** The owner wrote the stick and saw the ship, not the hero, and "not pixelated - squared". (1) Why the ship:
 the store never opened for the keeper - the keeper runs in the kernel's ring and handed the store its question (24
@@ -6572,7 +6579,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.84):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.85):
+      229. (v3.4.85) Engine, File - Demo: hero: the floor and the pillars flat, not bubbles; the hero sharper, her outline soft;
+as the eye goes round her no holes open. FPS as before or better.
       228. (v3.4.84) On the stick (more than 4 GB): Engine, File - Demo: hero. The first time a short wait, then the console
 says "2 things the build carried in" and "girl: from the store": the hero from the FBX stands on the stand, not the
 ship. The points are round, not squares; her face, hands and clothes show. Started again: at once.

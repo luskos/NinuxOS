@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.85** (6 December 2026)
+  - Photons drawn as discs lying on their surface (ellipses by the normal), soft edges, a model's back not drawn.
 - **v3.4.84** (6 December 2026)
   - The store opens for the keeper (its question from its own memory, not its stack); the carry-in written out in hex by the kernel (hw 43); the hero from the FBX in Demo: hero; round, finer points.
 - **v3.4.83** (6 December 2026)

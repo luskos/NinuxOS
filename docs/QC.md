@@ -787,3 +787,6 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [x] **Engine, File - Demo: hero**: the hero from the FBX on the stand (not the ship); round points, the model's three times as fine; 50 FPS (100 before).
 - [ ] **On the stick** (the owner): the same; the second start without "carried in".
   **Result:** OK in QEMU; the stick to be seen.
+### v3.4.85 - photons as discs on their surface, soft edges, the back not drawn
+- [x] **Engine, Demo: hero** (QEMU): the floor flat ellipses, the hero sharper, no holes.
+- [ ] **On the stick** (the owner): the look and the FPS.

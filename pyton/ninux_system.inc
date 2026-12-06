@@ -2891,7 +2891,7 @@ sys_picture_points:
         push r13
         push r14
         push r15
-        sub rsp, 128
+        sub rsp, 176
         mov [rsp], rdi                  ; the picture
         mov [rsp + 8], rsi              ; the depths
         lea rax, [rdx + 16]
@@ -3036,6 +3036,67 @@ sys_picture_points:
         jle .size
         mov eax, 48
 .size:
+        mov [rsp + 48], rax             ; v3.4.85 (the owner: "the planes of the models respected"): the point a disc
+        xor ecx, ecx                    ; lying on its surface - seen as an ellipse, squashed along its normal as the
+        mov [rsp + 128], rcx            ; eye sees it (n.z at least 0.3); a model's own point (its 18th) that faces
+        mov [rsp + 136], rcx            ; away is not drawn - its back is not done
+        mov qword [rsp + 144], 1
+        cmp qword [rsp + 64], 72
+        jb .flat
+        movsxd r8, dword [rbx + 20]
+        movsxd r9, dword [rbx + 24]
+        movsxd r10, dword [rbx + 28]
+        movsxd rax, dword [r15 + 36]
+        imul rax, r8
+        movsxd rcx, dword [r15 + 40]
+        imul rcx, r9
+        add rax, rcx
+        movsxd rcx, dword [r15 + 44]
+        imul rcx, r10
+        add rax, rcx
+        sar rax, 10                     ; the normal away from the eye
+        cmp dword [rbx + 68], 0
+        jle .front
+        cmp rax, 256
+        jg .skip
+.front:
+        test rax, rax
+        jns .nz_pos
+        neg rax
+.nz_pos:
+        cmp rax, 300
+        jge .nz_low
+        mov eax, 300
+.nz_low:
+        cmp rax, 1024
+        jle .nz_ok
+        mov eax, 1024
+.nz_ok:
+        imul rax, rax
+        mov [rsp + 144], rax
+        movsxd rax, dword [r15 + 12]    ; the normal to the right
+        imul rax, r8
+        movsxd rcx, dword [r15 + 16]
+        imul rcx, r9
+        add rax, rcx
+        movsxd rcx, dword [r15 + 20]
+        imul rcx, r10
+        add rax, rcx
+        sar rax, 10
+        mov [rsp + 128], rax
+        movsxd rax, dword [r15 + 24]    ; up (the picture's rows go down)
+        imul rax, r8
+        movsxd rcx, dword [r15 + 28]
+        imul rcx, r9
+        add rax, rcx
+        movsxd rcx, dword [r15 + 32]
+        imul rcx, r10
+        add rax, rcx
+        sar rax, 10
+        neg rax
+        mov [rsp + 136], rax
+.flat:
+        mov rax, [rsp + 48]
         mov rcx, 1 << 40                ; v3.4.84: round from 4 dots up - 1.3 times as wide (with the 2 over the spacing
         cmp rax, 4                      ; four round neighbours leave no hole between them)
         jb .square
@@ -3043,8 +3104,12 @@ sys_picture_points:
         shr rax, 7
         mov rcx, rax
         imul rcx, rcx
+        imul rcx, [rsp + 144]
 .square:
-        mov [rsp + 112], rcx            ; the circle: (2 col + 1 - size)^2 + (2 row + 1 - size)^2 at most this
+        mov [rsp + 112], rcx            ; the ellipse: ((2c+1-s)^2 + (2r+1-s)^2) nz^2 + ((2c+1-s) nx + (2r+1-s) ny)^2
+        lea rdx, [rcx * 4 + rcx]        ; at most s^2 nz^2; v3.4.85: its outer part (past 5/8) soft - half
+        shr rdx, 3                      ; of what lies there
+        mov [rsp + 160], rdx
         mov [rsp + 48], rax
         mov rcx, rax
         shr rcx, 1
@@ -3062,20 +3127,30 @@ sys_picture_points:
         cmp r10, [rsp + 32]
         jge .row_next
         imul r10, [rsp + 24]
-        lea rax, [r9 * 2 + 1]           ; v3.4.84: the row's part of the circle
+        lea rax, [r9 * 2 + 1]           ; v3.4.84: the row's part of the circle (v3.4.85: of the ellipse)
         sub rax, [rsp + 48]
+        mov rcx, rax
+        imul rcx, [rsp + 136]
+        mov [rsp + 152], rcx
         imul rax, rax
         mov [rsp + 120], rax
         xor r8d, r8d
 .col:
         cmp r8, [rsp + 48]
         jae .row_next
-        lea rax, [r8 * 2 + 1]
-        sub rax, [rsp + 48]
+        lea rcx, [r8 * 2 + 1]
+        sub rcx, [rsp + 48]
+        mov rax, rcx
         imul rax, rax
         add rax, [rsp + 120]
+        imul rax, [rsp + 144]
+        imul rcx, [rsp + 128]
+        add rcx, [rsp + 152]
+        imul rcx, rcx
+        add rax, rcx
         cmp rax, [rsp + 112]
         jg .col_next
+        mov [rsp + 168], rax
         lea rax, [r14 + r8]
         test rax, rax
         js .col_next
@@ -3091,6 +3166,15 @@ sys_picture_points:
         mov [rcx + 16 + rax * 4], r13d
         mov rcx, [rsp]
         mov edx, [rsp + 56]
+        mov r11, [rsp + 168]            ; v3.4.85: the soft edge - half its own, half what lies there
+        cmp r11, [rsp + 160]
+        jle .hard
+        mov r11d, [rcx + 16 + rax * 4]
+        and r11d, 0xFEFEFE
+        and edx, 0xFEFEFE
+        add edx, r11d
+        shr edx, 1
+.hard:
         mov [rcx + 16 + rax * 4], edx
 .col_next:
         inc r8
@@ -3134,7 +3218,7 @@ sys_picture_points:
         xor r12d, r12d
         jmp .next
 .out:
-        add rsp, 128
+        add rsp, 176
         pop r15
         pop r14
         pop r13
