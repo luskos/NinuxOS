@@ -755,3 +755,6 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 ### v3.4.74 - T126 Photon: the textures in the Hierarchy, kept with the scene - tried in QEMU
 - [x] **Engine**: Hierarchy, Textures (5) opens - Wet 5625, Autumn 758, Glow 24, Burn 150, Rust 90 photons; Burn in the Inspector: its ops, worn by Crate. Save, Revert: 16 objects, 5 textures (no twice). A scene bringing a texture Engine has not got: added (tried on the functions alone).
   **Result:** OK in QEMU (-cpu max, 2 GB). To try on the Y520: the same.
+### v3.4.75 - T126 Photon: a texture made and changed in the Inspector - tried in QEMU
+- [x] **Engine**: Glow, Wear - PlayerCharacter pulses, Glow 232 photons; + on Textures: Texture6, Wear - a blue pulse, 208 photons; fold - : 255 -> 245; the Hierarchy's counts at once.
+  **Result:** OK in QEMU (-cpu max, 2 GB). To try on the Y520: the same, and Save, a restart - the change kept.

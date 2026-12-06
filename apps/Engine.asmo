@@ -823,6 +823,7 @@ def _show_tree():
             a = ">"
             if topen == 1:
                 a = "v"
+            text(x + LWW - 40, ry, "+", _c("accent"))
             text(x + LWW - 20, ry, a, _c("text_dim"))
         else:
             r = i - len(NAME) - len(FOLDERS)
@@ -861,41 +862,96 @@ def _slider(x, y, w, v):
     fill_round(x + w * v // 100 - 6, y + 3, 12, 12, _c("accent"), 6)
 
 
+def _hrow(y, k, i):
+    HY.append(y)
+    HK.append(k)
+    HI.append(i)
+    return 0
+
+
+def _tex_arg(x, y, o, v, a):
+    # a number of an op: a colour shown as its colour (a click: the next), else the number with - +
+    if a == 1 and (o == 8 or o == 12):
+        fill_round(x, y + 2, 40, 13, v, 3)
+        return 0
+    s = str(v)
+    text(x, y, s[0:5], _c("text"))
+    _btn(x + 46, y - 1, 16, "-", 0)
+    _btn(x + 64, y - 1, 16, "+", 0)
+    return 0
+
+
+def _tex_list(x, y, title, k, L, bottom):
+    # a list of ops (the texture's own, or a socket's): a row an op - its name, its numbers, x
+    if y >= bottom - 30:
+        return y
+    _hrow(y + 6, 5, k)
+    y = _section(x, y, title, "+ op")
+    i = 0
+    while i + 2 < len(L) and y < bottom:
+        o = L[i]
+        text(x + 10, y, OPNAMES[o], _c("accent"))
+        if OPARGS[o] >= 1:
+            _tex_arg(x + 72, y, o, L[i + 1], 1)
+        if OPARGS[o] >= 2:
+            _tex_arg(x + 158, y, o, L[i + 2], 2)
+        text(x + 242, y, "x", _c("text_dim"))
+        _hrow(y, k, i)
+        y = y + 20
+        i = i + 3
+    return y + 4
+
+
 def _show_texture(x, y):
-    # v3.4.74: a texture of Engine's memory - its line (its ops, then its sockets), its photons, who wears it
+    # v3.4.74: a texture of Engine's memory - its ops, its sockets, its photons, who wears it. v3.4.75: changed here -
+    # a click on an op's name gives the next op, - + its numbers (a colour: the next), x takes it out, + op adds one;
+    # Wear puts it on the selected object (Take off: away again)
     r = tsel
+    while len(HY) > 0:
+        HY.pop()
+        HK.pop()
+        HI.pop()
     text(x + 10, y + 28, LEVELS[r], _c("text"))
-    text(x + RWW - 66, y + 28, "Texture", _c("accent"))
     fill_round(x + RWW - 90, y + 30, 14, 12, _tex_col(r), 3)
-    y = _section(x, y + 50, "OPS AND SOCKETS", "")
-    cw = (RWW - 20) // 8
-    bottom = BY + BH - 20
-    first = 1
-    for part in LTEXT[r].split("|"):
-        q = part
-        if first == 1:
-            w = q.split(":")
-            if len(w) >= 2:
-                q = w[1]
-        while len(q) > 0 and q[0:1] == " ":
-            q = q[1:len(q)]
-        col = _c("text")
-        if first == 0:
-            col = _c("accent")
-        while len(q) > 0 and y < bottom:
-            text(x + 10, y, q[0:cw], col)
-            q = q[cw:len(q)]
-            y = y + 18
-        y = y + 4
-        first = 0
-    if y < bottom - 60:
+    text(x + RWW - 66, y + 28, "Texture", _c("accent"))
+    by = y + 50
+    w = "Wear"
+    who = ""
+    if tsel_obj >= 0 and tsel_obj < len(NAME):
+        who = NAME[tsel_obj]
+        if _rule_of(tsel_obj) == r:
+            w = "Take off"
+    _btn(x + 10, by, 72, w, 0)
+    text(x + 90, by + 2, who[0:20], _c("text_dim"))
+    _hrow(by, 6, 0)
+    y = by + 26
+    bottom = BY + BH - 22
+    y = _tex_list(x, y, "OPS", 0, OPS[r], bottom)
+    y = _tex_list(x, y, "TRIGGER - W when it fires", 1, TRIG[r], bottom)
+    y = _tex_list(x, y, "LIVE - W every step", 2, LIVEW[r], bottom)
+    if y < bottom - 30:
+        y = _section(x, y, "VARIANT - W at the start", "")
+        v = VARW[r]
+        f = 0
+        while f < 3 and y < bottom:
+            n = 0
+            if len(v) == 3:
+                n = v[f]
+            elif f == 1:
+                n = 1
+            text(x + 10, y, VNAMES[f], _c("text_dim"))
+            _tex_arg(x + 72, y, 0, n, 1)
+            _hrow(y, 4, f)
+            y = y + 20
+            f = f + 1
+    if y < bottom - 30:
         y = _section(x, y + 4, "PHOTONS", "")
         n = 0
         if r < len(RCNT):
             n = RCNT[r]
         text(x + 10, y, str(n) + " wear it (Photon)", _c("text"))
         y = y + 22
-    if y < bottom - 40:
+    if y < bottom - 30:
         y = _section(x, y + 4, "WORN BY", "")
         i = 0
         while i < len(NAME) and y < bottom:
@@ -1381,6 +1437,13 @@ STEX = ""                               # v3.4.74: the textures a scene brought,
 topen = 0                               # v3.4.74: the folder Textures open in the Hierarchy
 tsel = 0                                # the texture shown in the Inspector (0: the object)
 tsel_obj = -1                           # ... while this object is the one selected
+tree_again = 0
+tver = 0                                # v3.4.75: a texture changed in the Inspector: the photons sown anew
+OPARGS = [0, 1, 1, 2, 1, 1, 2, 2, 2, 1, 0, 0, 2, 1, 1, 0]      # how many numbers each op takes
+VNAMES = ["count", "scale", "patch"]
+HY = []                                 # v3.4.75: the texture panel's rows as drawn - where (y),
+HK = []                                 # what (0 ops, 1 trigger, 2 live: an op; 4 variant; 5 "+ op"; 6 Wear),
+HI = []                                 # which (the op's place, the variant's field, the list)
 OPS = [[]]
 TRIG = [[]]                             # v3.4.67: a texture's socket trigger (its ops on W), [] for none
 LIVEW = [[]]                            # v3.4.73: its socket live - ops on W every step
@@ -1409,7 +1472,7 @@ lseed = 12345
 
 def _skey():
     # the scene alone: every thing, the floor's tiles, the light switch
-    k = tile * 53 + len(NAME) * 59 + lighting * 41 + grid * 43 + tab * 31 + len(LEVELS) * 61
+    k = tile * 53 + len(NAME) * 59 + lighting * 41 + grid * 43 + tab * 31 + len(LEVELS) * 61 + tver * 67
     i = 0
     while i < len(NAME):
         k = (k * 31 + OX[i] * 3 + OY[i] * 5 + OZ[i] * 7 + SX[i] + SY[i] * 13 + SZ[i] * 19 + ROT[i] * 23) & 0xFFFFFFF
@@ -1584,7 +1647,7 @@ def _sow_model(i, col):
 
 def _photon_sow():
     # the cloud made anew: the floor's tiles, then every box (the light and the camera unlit, as drawn)
-    global pn, PP, prule, powner
+    global pn, PP, prule, powner, tree_again
     while len(LV) > 0:
         LV.pop()
     while len(RCNT) > 0:
@@ -1633,6 +1696,7 @@ def _photon_sow():
                 _sow_face(i, 2, 1, -sr * m, 0, cr * m, col)
         i = i + 1
     _photon_near()
+    tree_again = 1
 
 
 def _sky():
@@ -1796,20 +1860,233 @@ def _ops_of(s):
 
 
 def _tex_merge():
-    # v3.4.74: the textures a scene brought - those whose names Engine has not got are added (Engine's own, of
-    # engine_levels or built in, stay as they are)
+    # v3.4.74: the textures a scene brought. v3.4.75: they win - one of a name Engine has (of engine_levels or built
+    # in) takes its place (what was changed in the Inspector and saved comes back); the others are added
     global STEX
     n = 0
+    m = 0
     for line in STEX.split("\n"):
         q = line.split("|")[0].split(":")
         if len(q) == 2:
             name = q[0].replace(" ", "")
-            if name != "" and _level_no(name) == 0:
-                n = n + _levels_add(line)
+            if name != "":
+                r = _level_no(name)
+                if _levels_add(line) > 0:
+                    n = n + 1
+                    if r > 0:
+                        k = len(LEVELS) - 1
+                        OPS[r] = OPS[k]
+                        TRIG[r] = TRIG[k]
+                        LIVEW[r] = LIVEW[k]
+                        VARW[r] = VARW[k]
+                        LTEXT[r] = LTEXT[k]
+                        LEVELS.pop()
+                        OPS.pop()
+                        TRIG.pop()
+                        LIVEW.pop()
+                        VARW.pop()
+                        LTEXT.pop()
+                    else:
+                        m = m + 1
     STEX = ""
     if n > 0:
-        _log("[levels] " + str(n) + " textures came with the scene")
+        _log("[levels] " + str(n) + " textures of the scene (" + str(m) + " new)")
     return n
+
+
+def _hex6(c):
+    s = ""
+    k = 20
+    while k >= 0:
+        s = s + DIGU[(c >> k) & 15:((c >> k) & 15) + 1]
+        k = k - 4
+    return s
+
+
+def _ops_text(ops):
+    # a chain of ops as its text: op a b, op a ...
+    s = ""
+    i = 0
+    while i < len(ops):
+        o = ops[i]
+        if s != "":
+            s = s + ", "
+        s = s + OPNAMES[o]
+        if OPARGS[o] >= 1:
+            if o == 8 or o == 12:
+                s = s + " 0x" + _hex6(ops[i + 1])
+            else:
+                s = s + " " + str(ops[i + 1])
+        if OPARGS[o] >= 2:
+            s = s + " " + str(ops[i + 2])
+        i = i + 3
+    return s
+
+
+def _tex_line(r):
+    # v3.4.75: a texture's line made again from what it is - Name: ops | trigger: | live: | variant:
+    s = LEVELS[r] + ": " + _ops_text(OPS[r])
+    if len(TRIG[r]) > 0:
+        s = s + " | trigger: " + _ops_text(TRIG[r])
+    if len(LIVEW[r]) > 0:
+        s = s + " | live: " + _ops_text(LIVEW[r])
+    v = VARW[r]
+    if len(v) == 3 and v[0] > 0:
+        s = s + " | variant: count " + str(v[0]) + ", scale " + str(v[1]) + ", patch " + str(v[2])
+    return s
+
+
+def _tex_changed(r):
+    global lpack, tver
+    LTEXT[r] = _tex_line(r)
+    lpack = 0
+    tver = tver + 1
+    return 0
+
+
+def _tex_ops(r, k):
+    if k == 1:
+        return TRIG[r]
+    if k == 2:
+        return LIVEW[r]
+    return OPS[r]
+
+
+def _tex_put(r, k, L):
+    if k == 1:
+        TRIG[r] = L
+    elif k == 2:
+        LIVEW[r] = L
+    else:
+        OPS[r] = L
+    return 0
+
+
+def _nstep(v):
+    s = 1
+    if abs(v) >= 20:
+        s = 10
+    if abs(v) >= 500:
+        s = 100
+    return s
+
+
+def _tex_new():
+    # v3.4.75: a new texture of Engine's memory - a blue pulse, to be changed in the Inspector
+    global tsel, tsel_obj, topen, tver
+    n = len(LEVELS)
+    nm = "Texture" + str(n)
+    while _level_no(nm) > 0:
+        n = n + 1
+        nm = "Texture" + str(n)
+    _levels_add(nm + ": cycle 4 511, fold 255, tint 0x5D8CFF 3")
+    tsel = len(LEVELS) - 1
+    tsel_obj = sel
+    topen = 1
+    tver = tver + 1
+    _log("[levels] a new texture: " + nm + " (Wear puts it on " + NAME[sel] + ")")
+    return 0
+
+
+def _tex_wear(r):
+    # the selected object wears texture r (first of its tags; another texture's tag taken off) - or takes it off
+    global tver
+    i = tsel_obj
+    if i < 0 or i >= len(NAME):
+        return 0
+    _undo_keep()
+    off = 0
+    if _rule_of(i) == r:
+        off = 1
+    s = ""
+    if off == 0:
+        s = LEVELS[r]
+    for g in TAGS[i].split(","):
+        if g != "" and _level_no(g) == 0:
+            if s != "":
+                s = s + ","
+            s = s + g
+    TAGS[i] = s
+    tver = tver + 1
+    if off == 1:
+        _log("[levels] " + NAME[i] + " took off " + LEVELS[r])
+    else:
+        _log("[levels] " + NAME[i] + " wears " + LEVELS[r])
+    return 0
+
+
+def _click_texture(mx, my):
+    # v3.4.75: a click on the texture panel - an op's name (the next op), its numbers (- +; a colour: the next), x
+    # (taken out), + op, a variant's field, Wear
+    x = RX
+    r = tsel
+    j = 0
+    while j < len(HY):
+        if my >= HY[j] - 2 and my < HY[j] + 18:
+            k = HK[j]
+            i = HI[j]
+            if k == 6:
+                if mx < x + 84:
+                    _tex_wear(r)
+                return 1
+            if k == 5:
+                if mx >= x + RWW - 60:
+                    L = _tex_ops(r, i)
+                    L.append(1)
+                    L.append(1)
+                    L.append(0)
+                    _tex_put(r, i, L)
+                    _tex_changed(r)
+                return 1
+            if k == 4:
+                v = VARW[r]
+                if len(v) != 3:
+                    v = [0, 1, 0]
+                d = 0
+                if mx >= x + 118 and mx < x + 134:
+                    d = -1
+                elif mx >= x + 136 and mx < x + 152:
+                    d = 1
+                if d != 0:
+                    n = v[i] + d * _nstep(v[i])
+                    if n < 0 and i != 1:
+                        n = 0
+                    v[i] = n
+                    VARW[r] = v
+                    _tex_changed(r)
+                return 1
+            L = _tex_ops(r, k)
+            if i + 2 >= len(L):
+                return 1
+            o = L[i]
+            if mx < x + 68:
+                top = 15
+                if k > 0:
+                    top = 6             # the sockets' ops on W: add, set, cycle, fold, shift, drop
+                L[i] = o % top + 1
+            elif mx >= x + 238:
+                L.pop(i)
+                L.pop(i)
+                L.pop(i)
+            elif mx >= x + 72 and mx < x + 152:
+                if o == 8 or o == 12:
+                    c = 0
+                    while c < 8 and COLOURS[c] != L[i + 1]:
+                        c = c + 1
+                    L[i + 1] = COLOURS[(c + 1) % 8]
+                elif mx >= x + 118 and mx < x + 134:
+                    L[i + 1] = L[i + 1] - _nstep(L[i + 1])
+                elif mx >= x + 136:
+                    L[i + 1] = L[i + 1] + _nstep(L[i + 1])
+            elif mx >= x + 204 and mx < x + 220:
+                L[i + 2] = L[i + 2] - _nstep(L[i + 2])
+            elif mx >= x + 222 and mx < x + 238:
+                L[i + 2] = L[i + 2] + _nstep(L[i + 2])
+            _tex_put(r, k, L)
+            _tex_changed(r)
+            return 1
+        j = j + 1
+    return 0
 
 
 def _tex_col(r):
@@ -2609,6 +2886,9 @@ def _click(mx, my):
             _log("[folder] " + FOLDERS[i - len(NAME)] + ": folders open next (T126)")
             return 1
         if i == len(NAME) + len(FOLDERS):
+            if mx >= LX + LWW - 46 and mx < LX + LWW - 26 and sel < len(NAME):
+                _tex_new()                  # v3.4.75: + a new texture
+                return 1
             topen = 1 - topen               # v3.4.74: the folder Textures opened, closed
             return 1
         r = i - len(NAME) - len(FOLDERS)
@@ -2618,6 +2898,8 @@ def _click(mx, my):
             _log("[levels] the texture " + LEVELS[r] + ": " + LTEXT[r])
             return 1
         return 0
+    if show_right == 1 and mx >= RX and tsel > 0 and tsel < len(LEVELS) and sel == tsel_obj:
+        return _click_texture(mx, my)
     if show_right == 1 and mx >= RX and sel < len(NAME) and (tsel == 0 or sel != tsel_obj):
         return _click_inspector(mx, my)
     return 0
@@ -2777,7 +3059,7 @@ def draw(x, y):
 
 
 def open(sw, sh):
-    global WX, WY, WW, WH, yaw, pitch, says, started, scene_name
+    global WX, WY, WW, WH, yaw, pitch, says, started, scene_name, tree_again
     WW = sw - 40
     if WW > 1400:
         WW = 1400
@@ -2877,5 +3159,8 @@ def open(sw, sh):
             _show_status()
             if tab == 0 and show_right == 1:
                 _show_inspector()
+            if tree_again == 1:         # v3.4.75: the photons sown anew - the textures' counts in the Hierarchy
+                tree_again = 0
+                _show_tree()
     cursor_hide()
     return 0

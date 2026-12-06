@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.74 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.75 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -206,7 +206,7 @@ suits - T92 GPU kernels in PyTon - T93 / T96 / T105 / T128 Vatman (circuits in m
 own instructions) - T186 trust by key, not by code (the owner's key signs what runs, a circle of machines, a measured start; written v3.4.50, not begun) - T94 work and current - T95 floors - T97 / T126 the 3D engine - T98 the bar `|` (texts left) -
 T117 paging - T120 many channels - T142 the GPU path, what is left (textures, frames without a copy, the GPU at boot) - T121 a kernel for every architecture - T125 a telephone - T127 the memory zipper.
 
-**Functions of the OS** (services, formats, protocols, data - for every program): T12 - T14 XML / JSON / CSV
+**Functions of the OS** (services, formats, protocols, data - for every program): **T203** shared spaces between machines: a handshake by a #name handle, machines found through a signed register, copies that follow their original (written v3.4.75, not begun) - **T204** Wookipedia, the first page of the shared space (a mock-up first) and the templates / guide for pages - **T205** the Net Sphere: NET's content as icons on a 3D sphere, search and the index with no domains - T12 - T14 XML / JSON / CSV
 (an interface drawn from them) - T24 - T26, T67, T68 languages - T46 / T47 Zipper - T53 PDF - T54 the formats in use -
 T55 - T60 protocols (messages, comments, pictures, video, sound, links) - T61 the link-icon - T62 updating by itself
 - T63 NET with no search field - T64 the Dock socket - T65 a part kept for the infrastructure - T107 GPS and maps -
@@ -221,9 +221,10 @@ flat icons of the theme on the taskbar: the network, Bluetooth, battery, sound -
 on the taskbar: a small B at the far right, past the clock; a click opens the bags as a widget - no title bar, a
 rounded panel of the theme with slots; programs dragged onto it go in and take a slot as items do in WoW, shown
 small, as icons only; the mouse resting on one shows its name above its META - **T163** no shadows left when a window closes or goes down - **T164** Bags show the programs' own icons, smaller - **T134 [v3.2.20]** `help` lists every
-word of the shell (it shows only the words of v2.9.59 now) in columns; `help WORD` says what it does and what for.
+word of the shell (it shows only the words of v2.9.59 now) in columns; `help WORD` says what it does and what for. -
+**T201** the taskbar sometimes flickers (the owner, 5 December 2026; written v3.4.75, not begun).
 
-**Programs**: T199 GICON - icons that move (GIF or frames of our own; written v3.4.63) - T190 a browser and an office suite with the system (guest first, then ports; written v3.4.60) - T28 Nizon - T29 Nether - T30 / T31 video editor, player - T33 Airxonix - T36 Blender - T37 Codex - T38
+**Programs**: T202 Devices - every device of the machine as Windows' Device Manager shows them, a `!` on one with a problem (written v3.4.75, not begun) - T199 GICON - icons that move (GIF or frames of our own; written v3.4.63) - T190 a browser and an office suite with the system (guest first, then ports; written v3.4.60) - T28 Nizon - T29 Nether - T30 / T31 video editor, player - T33 Airxonix - T36 Blender - T37 Codex - T38
 Bible (parked: branch wip-bible) - T39 cloud - T40 webcam - T41 FTP - T42 VPS - T43 / T123 Studio and NET anew - T44
 Interfacer - T45 PyNamp - T48 Bags (WoW) - T49 Notepad++ - T50 Explorer - T51 Mail - T52 AIR - T99 Doom - T100
 Npad's reader - T102 MarsCraft - T103 printer - T111 NVision - T112 Fast - T115 TV and radio from the air - T165 a game brought in as a sealed vDNA program - T160 the open programs of the world ported (Blender, LibreOffice ...) - T162 the suit of the system (facets worn in slots).
@@ -1151,6 +1152,10 @@ the formats and the rest we shall think of later." So these three stand before t
   name, its photons); one clicked: the Inspector shows its ops, sockets, photons and who wears it. Saved with the
   scene (`texture Name: ops | sockets` lines of engine_scene); a scene read adds the ones Engine has not got. Next:
   a texture made or changed in the Inspector, more levels (X, H) and alpha.
+  v3.4.75 (tried in QEMU): a texture made and changed in the Inspector - a row an op (its name: the next op; - +
+  its numbers; a colour: the next; x out), + op for the ops, trigger and live, variant's fields; Wear / Take off on
+  the selected object; + on the Hierarchy's Textures row: a new one. The scene's saved textures win over those of
+  the same name. Next: more levels (X, H) and alpha, a texture renamed, deleted.
 
 - [ ] **T127. A memory "zipper" (the owner, 14 October 2026).** "Can a zipper go through the data of a bank and zip it,
   with a database of bit patterns written beforehand ... shortening the information would raise the MT/s." [Claude:
@@ -1399,6 +1404,11 @@ the formats and the rest we shall think of later." So these three stand before t
   find which way leaves them (close by ESC, by the red button, by kill, minimised, a program that ends by itself), then
   one repaint of the whole place with its shadow's margin; a full repaint of the desk as the last resort. [v3.3.33: a window that closes has the whole screen composed again (mux_free_task) - Langs left a pale ghost of itself, now nothing (seen in QEMU). Left: minimising (a program whose META names its buttons), a program `run` inside Deskoff.] [v3.4.05: a window put away composes the whole screen again (park_whole); Deskoff takes its window back after `run`. To be seen by the owner.] [Closed v3.4.40 - the owner, 5 December 2026: "no traces are left any more, close this point".]
 
+- [ ] **T201. The taskbar sometimes flickers (the owner, 5 December 2026: "the taskbar sometimes flickers").** Not
+  begun. To find first when: on a window's move, on the clock's minute, on a program's start, on the bubble (T178)? -
+  likely the taskbar drawn in two steps (wiped, then drawn) on a frame the screen shows between them; then the fix:
+  drawn whole off the screen and put at once, or drawn only when something on it changed. To be seen by the owner.
+
 ### B. Languages
 
 - [ ] **T24. Support for more languages laid in** - a list is made and every language is kept, as far as can be.
@@ -1561,6 +1571,16 @@ the formats and the rest we shall think of later." So these three stand before t
   self-standing libraries that read the formats (T161) - they prove the C path and are needed by everything after -
   then SQLite, Lua, QuickJS, mupdf (AGPL), FreeType; then a whole program of middle size (7-Zip, mpv); the giants
   (LibreOffice, Blender, GIMP, Firefox) last, perhaps one part at a time. Not begun.]
+
+- [ ] **T202. Devices - the machine's devices as Windows' Device Manager shows them (the owner, 5 December 2026).**
+  Not begun. A program of the desk: a tree by kind - processors, memory, display (the GPU, the screen), disks and
+  sticks, network (Ethernet, Wi-Fi), sound, input (keyboard, mouse, touchpad), USB (its ports, what is in them), PCI
+  (every device found: vendor, device, class), battery, ACPI. Each with its state: working (its driver: a suit of
+  the kernel or a Gearbox driver, T66), found but with no driver, or with a problem - a yellow `!` on it and the
+  words of the problem (a driver refused, an error its driver gave, the device not answering). A click: its
+  properties (the numbers of the bus, what it uses, its driver, the kernel's log about it). What the kernel already
+  knows is read through hw() (the PCI list, the disks, the battery - acpi, `hw`); what it does not say yet is added
+  to it. Later: a driver turned off / on again from here.
 
 ### E. Programs to update or make anew
 
@@ -1733,6 +1753,51 @@ the formats and the rest we shall think of later." So these three stand before t
 - [ ] **T63. The architecture of NET with no search field** - no domains and hosts - the others are machines with NinuxOS; pages made with ease, NET objects put together.
 - [ ] **T64. The Dock socket** - NET objects go into it; it alone is exposed; nothing deeper in the machine can be entered; only what is there can be shared in NET.
 - [ ] **T65. A part of the system kept for the upkeep of the infrastructure** - spoken of before; to talk over how best.
+
+- [ ] **T203. Shared spaces between machines - a handshake by a handle (the owner, 5 December 2026).** Not begun.
+  *His words, short*: two machines of the net find each other by a `#usernameXXXX` handle, shake hands and open a
+  passage - a shared space; very easy sharing; the machines registered "on a blockchain" by their identity so that
+  they find one another, by static addresses or through a dynamic relay. **The simplest way to build it (Claude):**
+  1. *Who a machine is*: its own key pair (ed25519; the kernel signs already, hw 27). The handle is a name the
+     owner picks plus four digits from the hash of the public key: `#ivan4821` - two people may both be Ivan.
+  2. *The register* ("the blockchain"): a chain of signed lines - handle, public key, how to reach it (a static
+     address, or "through the relay R"), the time; each line holds the hash of the one before, so a line cannot be
+     changed unseen. Every machine keeps a copy and passes new lines on to the machines it knows (gossip). No
+     mining, no coins: a handle is its key's - the first signed line for a handle holds it; a line of a newer time,
+     signed by the same key, moves it (a new address).
+  3. *Finding*: a static address - straight; behind a router - through a relay, a machine everyone can reach that
+     holds an open line to it (later: the two connected straight, "hole punching", the relay only introducing).
+  4. *The handshake*: A sends hello + its handle + a number signed by its key; B checks it against the register,
+     its owner sees "#ivan4821 wants to open a shared space - accept?"; both make a key of the session (X25519),
+     everything after it ciphered.
+  5. *The shared space*: a drawer `space_<handle>` on both machines - an object put in it is copied to the other.
+  6. *Copies that follow their original* (the owner: "the clones look for their original to update"): every object
+     carries its origin (handle), a version and the origin's signature. A machine that loaded a page keeps the copy;
+     when the origin changes it, the new version - signed by the origin only - goes from machine to machine (p2p,
+     whoever has it seeds it); a copy takes a version only with the origin's signature. So the origin needs only to
+     be online sometimes - the users seed one another.
+  Built on T118 (NET / META with no IP), T186 (trust by key), T64 (the Dock socket), T61 (the link-icon).
+- [ ] **T204. Wookipedia - the first page of the shared space, and the templates for pages (the owner, 5 December
+  2026).** Not begun. A mock-up first (made-up content, on one machine), then on T203. *His words, short*: an
+  encyclopedia of what people saw themselves - a template, and anyone puts in a historical fact they know because
+  they were there: in first person (the towers on 11 September, a concert of Madonna or Michael Jackson - something
+  concrete of the event). The name: an inside joke with Star Wars. **The simplest way (Claude):** an article is a
+  page object (type:page) of a template - the event, when, where, "I was there" (the account in first person), what
+  I saw, pictures; others who were there confirm it or add theirs, each signed by its handle (witnesses, not edits
+  over one another). With it: **templates of internet applications** and a guide (docs/WEB_APPS.md) how to vibe-code
+  one - a page object with its sockets, put on the Dock (T64): it is published - shared into the META space,
+  indexed (T205), and from another machine it is loaded as a copy that follows its original (T203). No registrars,
+  no domains: a page's address is its handle and its name - `#ivan4821/wookipedia`.
+- [ ] **T205. The Net Sphere - NET's content as icons on a 3D sphere, and search (the owner, 5 December 2026).** Not
+  begun. *His words, short*: no domains - a Net Sphere, a 3D object where NET's content is: icons stuck on it, no
+  geographic map (not where the servers are) but clusters of where the information is; zoomed, turned, pinned,
+  scanned; levels - businesses keep their brand (a handle of theirs with their icon, indexed and shown); a search
+  bar too. **The simplest way (Claude):** every published page gives the index a line - handle, name, title, its
+  words, its icon, its hash; the index is shared as the register is (each machine keeps the lines of what it saw
+  and asks the others: words -> the machines that have them, a distributed hash table). A page's place on the sphere
+  comes from its words (pages of near words near one another: clusters - history, music, games ...); a layer of
+  people, a layer of businesses (verified handles, brand icons), the pinned. The search bar asks the same index; the
+  sphere is drawn by the engine (T126: Photon - icons as points). The way to it: T203, then T204's pages, then this.
 
 ### I. Protection - what breaks into systems, and a fence for the bulk of it (the owner, 11 October 2026)
 
@@ -2305,6 +2370,16 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.75** **T126 Photon: a texture made and changed in the Inspector (tried in QEMU).** The texture's panel is an editor
+now: a row an op - a click on its name gives the next op, - + its numbers (by 1, 10 or 100), a colour clicked gives
+the next, x takes it out; + op adds one to the ops, the trigger or live; variant's count, scale, patch with - +.
+Wear puts the texture on the selected object (first of its tags, another texture's tag taken off), Take off takes
+it away. In the Hierarchy, + on the row Textures makes a new texture (a blue pulse). Every change writes the
+texture's line again and sows the photons anew; the Hierarchy's counts follow at once. The textures saved with a
+scene now win over those of the same name (what was changed and saved comes back).
+Written as tasks (the owner): T201 the taskbar sometimes flickers; T202 Devices (as Windows' Device Manager, a ! on
+a device with a problem); T203 shared spaces between machines (a handshake by a #name handle, a signed register,
+copies that follow their original); T204 Wookipedia and the templates for pages; T205 the Net Sphere and search.
 - [ ] **v3.4.74** **T126 Photon: the textures in the Hierarchy, kept with the scene (tried in QEMU).** The Hierarchy has a folder
 Textures (how many) that opens with a click: a row a texture of Engine's memory - its colour, its name, how many
 photons wear it (counted at the sowing). A texture clicked shows in the Inspector: its ops, its sockets (each part
@@ -6322,7 +6397,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.74):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.75):
+      219. (v3.4.75) Engine: Hierarchy, Textures - click Glow; Inspector: Wear - PlayerCharacter pulses in patches, Glow's
+photons go up; + on the Textures row: Texture6, Wear - a blue pulse; fold's - : 255 -> 245.
       218. (v3.4.74) Engine: Hierarchy, Textures (5) - a click opens it: Wet, Autumn, Glow, Burn, Rust with their photons;
 click Burn - the Inspector: its ops, 150 photons, worn by Crate. File: Save, then Revert - the same 16 objects, the
 same 5 textures.

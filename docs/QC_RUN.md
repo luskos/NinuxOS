@@ -173,6 +173,10 @@ docs/QC.md, събрани по **програма** (не по версия) и
    Wet, Autumn, Glow, Burn, Rust, всяка с цвят и брой фотони. Клик на Burn: в Inspector-а са операциите ѝ,
    фотоните и Crate (кой я носи). File: Save, после Revert - същите 16 обекта и същите 5 текстури.  →
 
+2.11ц **Текстура в Inspector** [v3.4.75] - Engine, избран PlayerCharacter: Textures - Glow, бутон Wear -
+   PlayerCharacter пулсира на петна. + на реда Textures - нова Texture6, Wear - син пулс. Числата се сменят с
+   - и +, името на операцията с клик, x я маха. File: Save и рестарт - промяната остава.  →
+
 2.12 **`switches`** [v3.4.43, T82] - три нови реда: IBPB, STIBP, SSBD (има ли ги процесорът, ON / off). `switches
    leaks` - STIBP и SSBD стават ON (където ги има), `switches leaks off` - off. Нищо не спира.  →
 
