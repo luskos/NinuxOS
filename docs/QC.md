@@ -740,3 +740,6 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 ### v3.4.69 - T200: a started program calls another program's socket (ownpages on) - tried in QEMU
 - [x] **Engine -> a test object, figlet**: 2 and 1 with ownpages on and off (before: -1 on); Engine, Aparathus, Npad, Solitaire, Base - no refusal, no fault.
   **Result:** OK in QEMU (-cpu max, 2 GB). To try on the Y520: programs as usual; the serial log with no refusals.
+### v3.4.70 - T126 Photon: the levels in asm (picture_live) - tried in QEMU
+- [x] **Engine, Photon, Lighting on**: fire spreads over the crate, rust on the barrel, Wall_04's autumn, the pickup's glow - as before; Profiler: 6647 living photons, 5 ms a frame (was about 20 ms).
+  **Result:** OK in QEMU (-cpu max, 2 GB). To try on the Y520: the same scene, the FPS with lighting on.

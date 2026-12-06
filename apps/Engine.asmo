@@ -1298,6 +1298,10 @@ OPNAMES = ["", "add", "set", "cycle", "fold", "shift", "drop", "when", "tint", "
            "spread", "heat", "ask"]
 LEVELS_TEXT = "Wet: add -10, drop 100 255, tint 0x18203A 3, glint" + chr(10) + "Autumn: cycle 2 1023, shift 2, season" + chr(10) + "Glow: cycle 12 511, fold 255, glow 3" + chr(10) + "Burn: drop 4000 250, heat 3, when 250 255, spread 200, tint 0xFF6020 2, variant 0x181410 255" + chr(10) + "Rust: add 1, when 120 1, ask, tint 0x8A4A2A 3, variant 0x4A2416 2 | trigger: set 1, drop 4 2" + chr(10)
 LV = []
+LVP = 0                                 # v3.4.70: what picture_live reads - the living photons' rows,
+OPSP = 0                                # the rules (a row a rule: how many ops, the ops, how many trigger ops, theirs),
+LST = 0                                 # the time, the seed, the triggers, how many, the company, colour only
+lpack = 0                               # 1: LVP and OPSP are as LV and the rules are
 prule = 0
 ltime = 0
 lseed = 12345
@@ -1576,6 +1580,8 @@ def _levels_add(s):
     # v3.4.67: a rule is a texture - an object of Engine's own memory (no object of the cabinet, nothing written):
     # its name (the tag that chooses it), its ops, and its sockets after a | each - "Name: ops | trigger: ops". The
     # socket trigger runs when the op ask meets a trigger that fired: its ops on W (set v, drop n v)
+    global lpack
+    lpack = 0
     n = 0
     for line in s.replace("\r", "").split("\n"):
         parts = line.split("|")
@@ -1597,53 +1603,6 @@ def _levels_add(s):
     return n
 
 
-def _season(c, p):
-    # the colour of a leaf at p of a year (0 .. 1023): its own colour, then orange, then brown, then back
-    if p < 256:
-        return c
-    if p < 512:
-        return _mix(c, 0xD8812A, (p - 256) * 4)
-    if p < 768:
-        return _mix(0xD8812A, 0x6A4A2A, (p - 512) * 4)
-    return _mix(0x6A4A2A, c, (p - 768) * 4)
-
-
-def _level(j, base, b):
-    # what photon j shows: its colour in its light, read through its levels by its rule's colour ops
-    r = picture_at(PP, 11, j)
-    c = _shade(base, b)
-    if r <= 0 or r >= len(OPS):
-        return c
-    T = picture_at(PP, 9, j)
-    w = picture_at(PP, 10, j)
-    ops = OPS[r]
-    i = 0
-    while i < len(ops):
-        o = ops[i]
-        a = ops[i + 1]
-        k = ops[i + 2]
-        if o == 8:                      # tint C k: towards a colour by T
-            c = _mix(c, a, T * k)
-        elif o == 9:                    # glow k: the light inside, by T - no sun, no shadow
-            c = _mix(c, _shade(base, 1500), T * a)
-        elif o == 10:                   # season: T is the year
-            c = _shade(_season(base, T * 4), b)
-        elif o == 11:                   # glint: wet in the sun
-            if T > 200 and b > 600:
-                c = _mix(c, 0xC0D0FF, (T - 200) * 6)
-        elif o == 12:                   # variant C v: a photon whose W is v shows C
-            if w == k:
-                c = _mix(c, a, 900)
-        i = i + 3
-    return c
-
-
-def _rand():
-    global lseed
-    lseed = (lseed * 1103515245 + 12345) & 0x7FFFFFFF
-    return lseed >> 8
-
-
 def _cell(a, b, c):
     return a * 73856093 + b * 19349663 + c * 83492791
 
@@ -1651,7 +1610,8 @@ def _cell(a, b, c):
 def _photon_near():
     # v3.4.65: the true neighbours of the living photons whose rule spreads - every photon within 1.5 spacings,
     # found through a grid of cells (2 spacings a side: the 27 cells round one), up to 8 a photon, kept in NB
-    global NB, nbn
+    global NB, nbn, lpack
+    lpack = 0
     nbn = 0
     n = len(LV)
     NB = 0
@@ -1728,102 +1688,69 @@ def _photon_near():
     return 0
 
 
-def _spread(k, r, a):
-    # the true neighbours of the k-th living photon (NB): their T up by a (to 249 at most - each crosses the mark
-    # itself, and spreads on in its turn)
-    if NB == 0:
-        return 0
-    m = 0
-    while m < 8:
-        q = picture_at(NB, m, k)
-        if q < 0:
-            return 0
-        j = LV[q]
-        T = picture_at(PP, 9, j)
-        if T < 249:
-            T = T + a
-            if T > 249:
-                T = 249
-            picture_dot(PP, 9, j, T)
-        m = m + 1
+def _live_pack():
+    # v3.4.70: what picture_live reads, made again when the photons are sown or the rules read
+    global LVP, OPSP, LST, lpack
+    n = len(LV)
+    LVP = picture(1, n + 1)
+    k = 0
+    while k < n:
+        picture_dot(LVP, 0, k, LV[k])
+        k = k + 1
+    w = 2
+    r = 0
+    while r < len(OPS):
+        m = 2 + len(OPS[r]) + len(TRIG[r])
+        if m > w:
+            w = m
+        r = r + 1
+    OPSP = picture(w, len(OPS))
+    picture_fill(OPSP, 0)
+    r = 0
+    while r < len(OPS):
+        ops = OPS[r]
+        picture_dot(OPSP, 0, r, len(ops) // 3)
+        i = 0
+        while i < len(ops):
+            picture_dot(OPSP, 1 + i, r, ops[i])
+            i = i + 1
+        tr = TRIG[r]
+        picture_dot(OPSP, 1 + len(ops), r, len(tr) // 3)
+        i = 0
+        while i < len(tr):
+            picture_dot(OPSP, 2 + len(ops) + i, r, tr[i])
+            i = i + 1
+        r = r + 1
+    if LST == 0:
+        LST = picture(6, 1)
+    lpack = 1
     return 0
 
 
-def _trigger(tr, w):
-    # a texture's socket trigger: its ops on W - set v, drop n v (once in n: W becomes v)
-    i = 0
-    while i < len(tr):
-        o = tr[i]
-        if o == 2:
-            w = tr[i + 1]
-        elif o == 6:
-            if _rand() % tr[i + 1] == 0:
-                w = tr[i + 2]
-        i = i + 3
-    return w
+def _live_run(c, only):
+    # company c of the living photons through picture_live: their levels moved on and shown (only 1: shown only)
+    global ltrig, lseed
+    if lpack == 0:
+        _live_pack()
+    picture_dot(LST, 0, 0, ltime)
+    picture_dot(LST, 1, 0, lseed)
+    picture_dot(LST, 2, 0, ltrig)
+    picture_dot(LST, 3, 0, len(LV))
+    picture_dot(LST, 4, 0, c)
+    picture_dot(LST, 5, 0, only)
+    picture_live(PP, LVP, OPSP, LST, NB)
+    lseed = picture_at(LST, 1, 0)
+    ltrig = picture_at(LST, 2, 0)
+    return 0
 
 
 def _photon_live():
     # a company of the living photons: their T moved on by their rule's ops, a trigger where T crosses its mark,
-    # what they show made again (no ray)
-    global ltime, ltrig
+    # what they show made again (no ray). v3.4.70: in asm (picture_live), one call for the company - the ops as
+    # the program's loop had them (add, set, cycle, fold, shift, drop, when, spread, heat, ask), the colour as _level
+    global ltime
     ltime = ltime + 1
-    n = len(LV)
-    k = ltime & 3
-    while k < n:
-        j = LV[k]
-        r = picture_at(PP, 11, j)
-        T = picture_at(PP, 9, j)
-        w = picture_at(PP, 10, j)
-        was = T
-        fired = 0
-        ops = OPS[r]
-        i = 0
-        while i < len(ops):
-            o = ops[i]
-            a = ops[i + 1]
-            b = ops[i + 2]
-            if o == 1:                  # add a
-                T = T + a
-            elif o == 2:                # set a
-                T = a
-            elif o == 3:                # cycle a m: T goes round with the time, W makes it sooner or later
-                T = (ltime * a - w) & b
-            elif o == 4:                # fold m: up to m and down again
-                if T > a:
-                    T = 2 * a + 1 - T
-            elif o == 5:                # shift s
-                T = T >> a
-            elif o == 6:                # drop n v: once in n steps T becomes v
-                if _rand() % a == 0:
-                    T = b
-            elif o == 7:                # when v W: T crossing v upwards - the action: W becomes W
-                fired = 0
-                if was < a and T >= a:
-                    w = b
-                    picture_dot(PP, 10, j, w)
-                    ltrig = ltrig + 1
-                    fired = 1
-            elif o == 13:               # spread a: when it fired, the photons sown beside it (same rule) get T + a
-                if fired == 1:
-                    _spread(k, r, a)
-            elif o == 14:               # heat a: T grows by a once it is above 0 (a fire that has caught)
-                if T > 0 and T < 255:
-                    T = T + a
-            elif o == 15:               # ask: when it fired, the texture's socket trigger says the new W
-                if fired == 1 and len(TRIG[r]) > 0:
-                    w = _trigger(TRIG[r], w)
-                    picture_dot(PP, 10, j, w)
-            i = i + 3
-        if T < 0:
-            T = 0
-        if T > 255:
-            T = 255
-        picture_dot(PP, 9, j, T)
-        b = picture_at(PP, 8, j)
-        if b >= 0:
-            picture_dot(PP, 3, j, _level(j, picture_at(PP, 4, j), b))
-        k = k + 4
+    _live_run(ltime & 3, 0)
     return 0
 
 
@@ -1860,9 +1787,7 @@ def _photon_shade(c):
     if lighting == 1:
         lit = 1
     picture_light(PP, LB, c, pn, lit)
-    for j in LV:
-        if (j & 3) == c:
-            picture_dot(PP, 3, j, _level(j, picture_at(PP, 4, j), picture_at(PP, 8, j)))
+    _live_run(c, 1)                     # v3.4.70: the photons with a rule shown through their levels, in asm
     return 0
 
 

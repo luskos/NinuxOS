@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.69 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.70 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1124,6 +1124,13 @@ the formats and the rest we shall think of later." So these three stand before t
   program object of the cabinet (META type: texture, a socket called by ob_call): ob_call from Engine answers -1 for
   every program, figlet too - a thing to look into (the 32 MB arena of v3.4.63?). Next: the sockets live and
   variant; the textures shown in Hierarchy (a folder of Engine's memory) and saved with the scene; more levels.
+  v3.4.70 (tried in QEMU): the levels in asm - picture_live(points, lv, ops, st, nb) runs a company of the living
+  photons in one call: T moved on by the rule's ops (add, set, cycle, fold, shift, drop, when, spread, heat, ask -
+  the socket trigger too) and the colour made again (tint, glow, season, glint, variant), word for word as the
+  program's loop had them; the rules handed over as a picture (a row a rule: the ops, then the trigger's). The
+  lit companies are shown through their levels by the same call (colour only). With 6647 living photons the frame
+  is 5 ms (200 FPS; with lighting it was about 50): fire over the crate, rust on the barrel, the autumn wall as
+  before. Next: the sockets live and variant, more levels (X, H) and alpha, points from real models.
 
 - [ ] **T127. A memory "zipper" (the owner, 14 October 2026).** "Can a zipper go through the data of a bank and zip it,
   with a database of bit patterns written beforehand ... shortening the information would raise the MT/s." [Claude:
@@ -2278,6 +2285,11 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.70** **T126 Photon: the levels in asm - picture_live (tried in QEMU).** The rules' ops of the living photons ran in the
+program, a photon at a time (about 6500 a frame); now one asm call does a company: T moved on by the ops (add, set,
+cycle, fold, shift, drop, when, spread, heat, ask with the socket trigger), then the colour through the levels
+(tint, glow, season, glint, variant) - as the program's loop had them. The lit companies are shown by it too. With
+lighting on the frame went from about 20 ms to 5 ms in QEMU; fire, rust and the autumn wall look as before.
 - [ ] **v3.4.69** **T200 done: a started program calls another program's socket, with ownpages on (tried in QEMU).**
 Two things stood in the way. (1) At the door a call's object is a handle (with ownpages the cabinet is closed to
 the program): handle_ok asked memory_user_ok first, which gives 0 back when it says no - and then compared the handle
@@ -6265,7 +6277,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.69):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.70):
+      214. (v3.4.70) Engine, Photon, Lighting on: the crate burns and the fire spreads, the barrel rusts, Wall_04 browns, the
+pickup glows - as before; Profiler: the FPS with lighting much higher than before.
       213. (v3.4.69) deskoff: start engine, then (from any program started as a task) a call of another program's socket
 answers - before it was -1. Nothing else should look different; the serial log has no "[shield] ... refused" for it.
       212. (v3.4.68) The shell (the >_ button, help): the letters smooth, as in deskoff - the same columns, nothing moved. The

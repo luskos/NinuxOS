@@ -1284,6 +1284,515 @@ sys_picture_light:
         mov [rbp + 104], rax
 .slab_hi:
         ret
+; v3.4.70 (T126, Photon): the living photons' levels in one call - (points, lv, ops, st, nb). points: the photons
+; (as picture_light's). lv: a picture 1 wide, the living photons' rows. ops: a row a rule - how many ops, the ops (op,
+; a, b), how many trigger ops, the trigger's (its socket). st: time, seed, triggers so far, how many in lv, the
+; company, colour only (the seed and the triggers written back). nb: the true neighbours (8 a living photon), or 0.
+; Every fourth from the company: T moved on by the rule's ops (add, set, cycle, fold, shift, drop, when, spread, heat,
+; ask), then what it shows: its base in its light through the colour ops (tint, glow, season, glint, variant) - word
+; for word the program's _photon_live and _level. Colour only: every photon of lv whose row is of the company (j & 3),
+; only its colour made again.
+sys_picture_live:
+        push rbx
+        push rbp
+        push r12
+        push r13
+        push r14
+        push r15
+        sub rsp, 232
+        mov rbp, rsp
+        mov rax, [rdi]
+        shl rax, 2
+        mov [rbp + 8], rax              ; a row of the photons
+        cmp rax, 48
+        jb .done
+        lea rax, [rdi + 16]
+        mov [rbp], rax
+        mov rax, [rdi + 8]
+        mov [rbp + 176], rax            ; how many photons
+        cmp qword [rcx], 6
+        jb .done
+        lea rax, [rcx + 16]
+        mov [rbp + 64], rax
+        movsxd rax, dword [rcx + 16]
+        mov [rbp + 72], rax             ; the time
+        movsxd rax, dword [rcx + 20]
+        mov [rbp + 80], rax             ; the seed
+        movsxd rax, dword [rcx + 24]
+        mov [rbp + 104], rax            ; the triggers so far
+        movsxd rax, dword [rcx + 28]
+        mov [rbp + 16], rax             ; how many living
+        movsxd rax, dword [rcx + 32]
+        mov [rbp + 144], rax            ; the company
+        movsxd rax, dword [rcx + 36]
+        mov [rbp + 152], rax            ; colour only
+        mov rax, [rsi]
+        shl rax, 2
+        mov [rbp + 32], rax             ; a row of lv
+        test rax, rax
+        jz .done
+        lea rax, [rsi + 16]
+        mov [rbp + 24], rax
+        mov rax, [rsi + 8]
+        cmp [rbp + 16], rax
+        jle .lv_ok
+        mov [rbp + 16], rax
+.lv_ok:
+        mov rax, [rdx]
+        shl rax, 2
+        mov [rbp + 48], rax             ; a row of the rules
+        cmp rax, 8
+        jb .done
+        lea rax, [rdx + 16]
+        mov [rbp + 40], rax
+        mov rax, [rdx + 8]
+        mov [rbp + 56], rax             ; how many rules
+        mov qword [rbp + 88], 0
+        test r8, r8
+        jz .nb_none
+        cmp qword [r8], 8
+        jb .nb_none
+        mov rax, [r8 + 8]
+        cmp rax, [rbp + 16]
+        jl .nb_none
+        mov rax, [r8]
+        shl rax, 2
+        mov [rbp + 96], rax             ; a row of the neighbours
+        lea rax, [r8 + 16]
+        mov [rbp + 88], rax
+.nb_none:
+        mov r12, [rbp + 144]
+        mov qword [rbp + 136], 4        ; every fourth
+        cmp qword [rbp + 152], 0
+        je .photon
+        xor r12d, r12d
+        mov qword [rbp + 136], 1        ; colour only: every one, its row tells its company
+.photon:
+        cmp r12, [rbp + 16]
+        jge .store
+        mov rax, r12
+        imul rax, [rbp + 32]
+        add rax, [rbp + 24]
+        movsxd rax, dword [rax]         ; j
+        test rax, rax
+        js .next
+        cmp rax, [rbp + 176]
+        jge .next
+        mov rbx, rax
+        imul rbx, [rbp + 8]
+        add rbx, [rbp]                  ; its row
+        cmp qword [rbp + 152], 0
+        je .live
+        and rax, 3
+        cmp rax, [rbp + 144]
+        jne .next
+        jmp .colour
+.live:
+        movsxd rax, dword [rbx + 44]    ; the rule
+        test rax, rax
+        jle .next
+        cmp rax, [rbp + 56]
+        jge .next
+        imul rax, [rbp + 48]
+        add rax, [rbp + 40]
+        mov [rbp + 168], rax            ; its row of ops
+        movsxd r13, dword [rbx + 36]    ; T
+        mov [rbp + 112], r13            ; as it was
+        movsxd rax, dword [rbx + 40]
+        mov [rbp + 128], rax            ; W
+        mov qword [rbp + 120], 0        ; fired
+        mov r14, [rbp + 168]
+        movsxd r15, dword [r14]
+        test r15, r15
+        jle .ops_done
+        mov rax, r15
+        imul rax, 12
+        add rax, 4
+        cmp rax, [rbp + 48]
+        ja .ops_done
+        add r14, 4
+.op:
+        mov eax, [r14]
+        movsxd rcx, dword [r14 + 4]     ; a
+        movsxd rdx, dword [r14 + 8]     ; b
+        cmp eax, 1
+        jne .op_set
+        add r13, rcx                    ; add a
+        jmp .op_next
+.op_set:
+        cmp eax, 2
+        jne .op_cycle
+        mov r13, rcx                    ; set a
+        jmp .op_next
+.op_cycle:
+        cmp eax, 3
+        jne .op_fold
+        mov rax, [rbp + 72]             ; cycle a m: (time a - W) & m
+        imul rax, rcx
+        sub rax, [rbp + 128]
+        and rax, rdx
+        mov r13, rax
+        jmp .op_next
+.op_fold:
+        cmp eax, 4
+        jne .op_shift
+        cmp r13, rcx                    ; fold m: up to m and down again
+        jle .op_next
+        lea rax, [rcx + rcx + 1]
+        sub rax, r13
+        mov r13, rax
+        jmp .op_next
+.op_shift:
+        cmp eax, 5
+        jne .op_drop
+        sar r13, cl                     ; shift s
+        jmp .op_next
+.op_drop:
+        cmp eax, 6
+        jne .op_when
+        test rcx, rcx                   ; drop n v: once in n, T becomes v
+        jle .op_next
+        call .rand
+        push rdx
+        xor edx, edx
+        div rcx
+        mov rax, rdx
+        pop rdx
+        test rax, rax
+        jnz .op_next
+        mov r13, rdx
+        jmp .op_next
+.op_when:
+        cmp eax, 7
+        jne .op_spread
+        mov qword [rbp + 120], 0        ; when v W: T crossing v upwards, W becomes W
+        cmp [rbp + 112], rcx
+        jge .op_next
+        cmp r13, rcx
+        jl .op_next
+        mov [rbp + 128], rdx
+        mov [rbx + 40], edx
+        inc qword [rbp + 104]
+        mov qword [rbp + 120], 1
+        jmp .op_next
+.op_spread:
+        cmp eax, 13
+        jne .op_heat
+        cmp qword [rbp + 120], 1        ; spread a: when it fired, its true neighbours T + a
+        jne .op_next
+        call .spread
+        jmp .op_next
+.op_heat:
+        cmp eax, 14
+        jne .op_ask
+        test r13, r13                   ; heat a: T grows once above 0
+        jle .op_next
+        cmp r13, 255
+        jge .op_next
+        add r13, rcx
+        jmp .op_next
+.op_ask:
+        cmp eax, 15
+        jne .op_next
+        cmp qword [rbp + 120], 1        ; ask: when it fired, the texture's socket trigger says the new W
+        jne .op_next
+        call .ask
+.op_next:
+        add r14, 12
+        dec r15
+        jnz .op
+.ops_done:
+        test r13, r13
+        jns .t_low
+        xor r13d, r13d
+.t_low:
+        cmp r13, 255
+        jle .t_high
+        mov r13d, 255
+.t_high:
+        mov [rbx + 36], r13d
+.colour:
+        cmp dword [rbx + 32], 0
+        jl .next                        ; no light yet
+        call .level
+.next:
+        add r12, [rbp + 136]
+        jmp .photon
+.store:
+        mov rax, [rbp + 64]
+        mov rcx, [rbp + 80]
+        mov [rax + 4], ecx              ; the seed back
+        mov rcx, [rbp + 104]
+        mov [rax + 8], ecx              ; the triggers back
+.done:
+        xor eax, eax
+        add rsp, 232
+        pop r15
+        pop r14
+        pop r13
+        pop r12
+        pop rbp
+        pop rbx
+        ret
+.rand:                                  ; the program's _rand: seed (seed 1103515245 + 12345) & 0x7FFFFFFF, its >> 8
+        mov rax, [rbp + 80]
+        imul rax, 1103515245
+        add rax, 12345
+        and eax, 0x7FFFFFFF
+        mov [rbp + 80], rax
+        shr eax, 8
+        ret
+.spread:                                ; (rcx a, r12 k): the true neighbours of the k-th, T up by a, to 249 at most
+        mov rsi, [rbp + 88]
+        test rsi, rsi
+        jz .spread_out
+        mov rax, r12
+        imul rax, [rbp + 96]
+        add rsi, rax
+        xor r8d, r8d
+.spread_one:
+        movsxd rax, dword [rsi + r8 * 4]
+        test rax, rax
+        js .spread_out
+        cmp rax, [rbp + 16]
+        jge .spread_next
+        imul rax, [rbp + 32]
+        add rax, [rbp + 24]
+        movsxd rax, dword [rax]
+        test rax, rax
+        js .spread_next
+        cmp rax, [rbp + 176]
+        jge .spread_next
+        imul rax, [rbp + 8]
+        add rax, [rbp]
+        movsxd rdx, dword [rax + 36]
+        cmp rdx, 249
+        jge .spread_next
+        add rdx, rcx
+        cmp rdx, 249
+        jle .spread_set
+        mov edx, 249
+.spread_set:
+        mov [rax + 36], edx
+.spread_next:
+        inc r8
+        cmp r8, 8
+        jb .spread_one
+.spread_out:
+        ret
+.ask:                                   ; the rule's socket trigger on W: set v, drop n v
+        mov rsi, [rbp + 168]
+        movsxd rax, dword [rsi]
+        imul rax, 12
+        add rax, 4                      ; past the ops: how many trigger ops
+        lea rdx, [rax + 4]
+        cmp rdx, [rbp + 48]
+        ja .ask_out
+        add rsi, rax
+        movsxd r9, dword [rsi]
+        test r9, r9
+        jle .ask_out
+        mov rdx, r9
+        imul rdx, 12
+        add rdx, rax
+        add rdx, 4
+        cmp rdx, [rbp + 48]
+        ja .ask_out
+        add rsi, 4
+        mov rdi, [rbp + 128]
+.ask_op:
+        mov eax, [rsi]
+        movsxd rcx, dword [rsi + 4]
+        cmp eax, 2
+        jne .ask_drop
+        mov rdi, rcx
+        jmp .ask_next
+.ask_drop:
+        cmp eax, 6
+        jne .ask_next
+        test rcx, rcx
+        jle .ask_next
+        call .rand
+        xor edx, edx
+        div rcx
+        test rdx, rdx
+        jnz .ask_next
+        movsxd rdi, dword [rsi + 8]
+.ask_next:
+        add rsi, 12
+        dec r9
+        jnz .ask_op
+        mov [rbp + 128], rdi
+        mov [rbx + 40], edi
+.ask_out:
+        ret
+.shade:                                 ; (edx colour, r8 light) -> eax: each channel times the light / 1024, 255 at most
+        mov dword [rbp + 184], 0
+        mov ecx, 16
+.shade_ch:
+        mov eax, edx
+        shr eax, cl
+        and eax, 255
+        imul rax, r8
+        sar rax, 10
+        cmp rax, 255
+        jle .shade_ok
+        mov eax, 255
+.shade_ok:
+        shl eax, cl
+        or [rbp + 184], eax
+        sub ecx, 8
+        jns .shade_ch
+        mov eax, [rbp + 184]
+        ret
+.mix:                                   ; (eax colour a, edx colour b, r8 m) -> eax: a with m / 1024 of b
+        cmp r8, 1024
+        jle .mix_m
+        mov r8d, 1024
+.mix_m:
+        test r8, r8
+        jns .mix_go
+        xor r8d, r8d
+.mix_go:
+        mov [rbp + 192], eax
+        mov dword [rbp + 200], 0
+        mov ecx, 16
+.mix_ch:
+        mov eax, [rbp + 192]
+        shr eax, cl
+        and eax, 255
+        mov r9d, edx
+        shr r9d, cl
+        and r9d, 255
+        sub r9, rax
+        imul r9, r8
+        shl rax, 10
+        add rax, r9
+        sar rax, 10
+        shl eax, cl
+        or [rbp + 200], eax
+        sub ecx, 8
+        jns .mix_ch
+        mov eax, [rbp + 200]
+        ret
+.level:                                 ; the program's _level: its base in its light, through the rule's colour ops
+        movsxd rax, dword [rbx + 32]
+        mov [rbp + 208], rax            ; b
+        mov edx, [rbx + 16]
+        mov r8, rax
+        call .shade
+        mov r10d, eax                   ; c
+        movsxd rax, dword [rbx + 44]
+        test rax, rax
+        jle .level_out
+        cmp rax, [rbp + 56]
+        jge .level_out
+        imul rax, [rbp + 48]
+        add rax, [rbp + 40]
+        mov rsi, rax
+        movsxd r11, dword [rsi]
+        test r11, r11
+        jle .level_out
+        mov rax, r11
+        imul rax, 12
+        add rax, 4
+        cmp rax, [rbp + 48]
+        ja .level_out
+        add rsi, 4
+        movsxd rdi, dword [rbx + 36]    ; T
+.level_op:
+        mov eax, [rsi]
+        cmp eax, 8
+        jne .level_glow
+        movsxd r8, dword [rsi + 8]      ; tint C k: towards C by T k
+        imul r8, rdi
+        mov edx, [rsi + 4]
+        mov eax, r10d
+        call .mix
+        mov r10d, eax
+        jmp .level_next
+.level_glow:
+        cmp eax, 9
+        jne .level_season
+        mov edx, [rbx + 16]             ; glow k: the light inside, by T k
+        mov r8d, 1500
+        call .shade
+        mov edx, eax
+        movsxd r8, dword [rsi + 4]
+        imul r8, rdi
+        mov eax, r10d
+        call .mix
+        mov r10d, eax
+        jmp .level_next
+.level_season:
+        cmp eax, 10
+        jne .level_glint
+        mov r8, rdi                     ; season: T is the year (p = 4 T)
+        shl r8, 2
+        mov eax, [rbx + 16]
+        cmp r8, 256
+        jl .season_done
+        cmp r8, 512
+        jge .season_2
+        sub r8, 256
+        shl r8, 2
+        mov edx, 0xD8812A
+        call .mix
+        jmp .season_done
+.season_2:
+        cmp r8, 768
+        jge .season_3
+        sub r8, 512
+        shl r8, 2
+        mov eax, 0xD8812A
+        mov edx, 0x6A4A2A
+        call .mix
+        jmp .season_done
+.season_3:
+        sub r8, 768
+        shl r8, 2
+        mov edx, eax
+        mov eax, 0x6A4A2A
+        call .mix
+.season_done:
+        mov edx, eax
+        mov r8, [rbp + 208]
+        call .shade
+        mov r10d, eax
+        jmp .level_next
+.level_glint:
+        cmp eax, 11
+        jne .level_variant
+        cmp rdi, 200                    ; glint: wet in the sun
+        jle .level_next
+        cmp qword [rbp + 208], 600
+        jle .level_next
+        lea r8, [rdi - 200]
+        imul r8, 6
+        mov edx, 0xC0D0FF
+        mov eax, r10d
+        call .mix
+        mov r10d, eax
+        jmp .level_next
+.level_variant:
+        cmp eax, 12
+        jne .level_next
+        movsxd rax, dword [rbx + 40]    ; variant C v: a photon whose W is v shows C
+        movsxd rcx, dword [rsi + 8]
+        cmp rax, rcx
+        jne .level_next
+        mov edx, [rsi + 4]
+        mov r8d, 900
+        mov eax, r10d
+        call .mix
+        mov r10d, eax
+.level_next:
+        add rsi, 12
+        dec r11
+        jnz .level_op
+.level_out:
+        mov [rbx + 12], r10d
+        ret
 ; v3.4.60 (T126, Photon in the Engine): (picture, depths, points, camera) - every point drawn as a square of its
 ; colour where the camera sees it, the nearest kept (depths: the eye's distance, filled with a big number before).
 ; points: a picture, a row a point: x, y, z, colour (the rest of the row is the program's). camera: a picture of 18:

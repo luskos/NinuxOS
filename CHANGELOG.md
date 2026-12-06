@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.70** (5 December 2026)
+  - T126 Photon: the levels in asm - picture_live runs a company of the living photons (their ops and colour) in one call.
 - **v3.4.69** (5 December 2026)
   - T200 done: a started program calls another's socket with ownpages on (the handle kept at the door, the copy road).
 - **v3.4.68** (5 December 2026)
