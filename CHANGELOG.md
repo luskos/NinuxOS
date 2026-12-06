@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.77** (5 December 2026)
+  - T126: X (out along the normal) and H (free) kept as the owner decided - written in the papers.
 - **v3.4.76** (5 December 2026)
   - T126 Photon: more levels - X (out along the normal), H (free), A (alpha, drawn mixed); the op level L.
 - **v3.4.75** (5 December 2026)

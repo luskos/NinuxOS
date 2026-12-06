@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.76 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.77 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1158,8 +1158,8 @@ the formats and the rest we shall think of later." So these three stand before t
   the same name. Next: more levels (X, H) and alpha, a texture renamed, deleted.
   v3.4.76 (tried in QEMU): X, H and alpha - a photon's row of 16: X (out along the normal by X / 2), H (free), A
   (0 not seen, 255 solid, between: mixed over what is behind; drawn in a second pass); the op `level L` makes the
-  next ops move L and the colour ops read it. Built in: the pickup half see-through, Pulse (the weapon). What X and H
-  are was not said by the owner - X out along the normal and H free were chosen; to be told otherwise. Next: a
+  next ops move L and the colour ops read it. Built in: the pickup half see-through, Pulse (the weapon). X out
+  along the normal and H free were Claude's choice; the owner kept them (v3.4.77: "yes, they stay"). Next: a
   texture renamed, deleted; the levels on the walls' textures (picture_tex), "every level its own row".
 
 - [ ] **T127. A memory "zipper" (the owner, 14 October 2026).** "Can a zipper go through the data of a bank and zip it,
@@ -2375,6 +2375,9 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.77** **T126 Photon: X and H kept (the owner, 5 December 2026: "yes, they stay").** X pushes a photon out along its
+normal (by X / 2), H is a level free to the rules, A is the alpha - written as decided in TODO and
+docs/ENGINE_IDEAS.md (point 6). Nothing in the system changed.
 - [ ] **v3.4.76** **T126 Photon: more levels - X, H and alpha (tried in QEMU).** A photon's row is 16 now: besides T and W it has
 X (pushed out along its normal, by X / 2 - a swelling, a bubbling, armour), H (a level free to the rules) and A
 (how solid: 0 not seen, 255 solid, between: mixed over what is behind - the owner's ARGBTWXH, "the levels after the
@@ -6410,7 +6413,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.76):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.77):
+      221. (v3.4.77) Nothing new to try: only the papers.
       220. (v3.4.76) Engine, Photon: the green pickup half see-through; select PlayerCharacter, Textures: Glow, Wear - the
 floor seen through it; Pulse, Wear - it bubbles out, yellow patches crawl on it, it comes and goes.
       219. (v3.4.75) Engine: Hierarchy, Textures - click Glow; Inspector: Wear - PlayerCharacter pulses in patches, Glow's

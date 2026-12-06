@@ -761,3 +761,5 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 ### v3.4.76 - T126 Photon: more levels - X, H and alpha - tried in QEMU
 - [x] **Engine, Photon**: PlayerCharacter with Glow (A 150) - the floor's glints seen through it; with Pulse - bubbling out (X), yellow patches (H), see-through coming and going (A); no fault.
   **Result:** OK in QEMU (-cpu max, 2 GB). To try on the Y520: the same, the FPS with see-through things.
+### v3.4.77 - T126: X and H kept as they are (the owner's yes) - written only
+- [x] Nothing changed in the system: the meaning of X (out along the normal) and H (free) written as decided (TODO, docs/ENGINE_IDEAS.md). Nothing to try.
