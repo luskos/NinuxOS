@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.64 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.65 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1109,6 +1109,10 @@ the formats and the rest we shall think of later." So these three stand before t
   now `drop 4000 250, heat 3, when 250 255, spread 200, tint ..., variant ...` - it catches at one place by chance
   and creeps over the crate, charring. "Beside" is the order of sowing (the next along a face's row): a real
   neighbourhood (the photons within a distance, a grid of cells) is next, then the companies' work in asm.
+  v3.4.65 (tried in QEMU): true neighbours - after the sowing a grid of cells 2 spacings a side holds the living
+  photons whose rule has spread; each keeps up to 8 of the same rule within 1.5 spacings (NB, a picture 8 wide).
+  spread walks them: the fire crosses the rows and goes round the crate's edges, the whole crate burns. Next: the
+  companies' work in asm; the rules as sockets of a type:texture object; more levels by a list.
 
 - [ ] **T127. A memory "zipper" (the owner, 14 October 2026).** "Can a zipper go through the data of a bank and zip it,
   with a database of bit patterns written beforehand ... shortening the information would raise the MT/s." [Claude:
@@ -2247,6 +2251,10 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.65** **T126 Photon: true neighbours - a trigger reaches the photons within 1.5 spacings (tried in QEMU).**
+After the sowing a grid of cells (2 spacings a side) is built for the living photons whose rule has spread; every
+such photon keeps up to 8 neighbours of the same rule within 1.5 spacings (the 27 cells round it). spread now walks
+them, not the next one sown - so the fire crosses a face's rows and goes round the crate's edges to the other faces.
 - [ ] **v3.4.64** **T126 Photon: no gaps near the eye, metal on the photons, a trigger that reaches its neighbours (tried in QEMU).**
 A photon is drawn a little over its spacing, up to 48 dots (12 left a wall close by in teeth); the metal of a thing
 takes the sky into its photons as the faces did; two ops more for the rules - spread a (the action of a trigger
@@ -6201,7 +6209,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.64):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.65):
+      209. (v3.4.65) Engine, Photon light: the crate catches at one place and the fire spreads in every direction - across the
+face and round its edges - until the whole crate is char. Profiler: "living levels" shows the neighbours found.
       208. (v3.4.64) Engine, Photon light: walk the eye close to a wall - no gaps; the barrel and the weapon show the sky; the
 crate catches fire at one place and the fire creeps over it, leaving char.
       207. (v3.4.63) Several programs at once (Npad, a game, Engine, Aparathus) - each runs; Engine, Photon light: the crate

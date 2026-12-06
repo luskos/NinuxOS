@@ -994,7 +994,7 @@ def _show_profiler():
              "still frames   " + str(tsaved) + " shown with nothing drawn (Temporal 2x)",
              "carried frames " + str(carried) + " made from the last one (the eye moved)",
              "photons        " + str(pn) + " (" + str(PS) + " apart), lit " + str(pdone) + " of 4 companies - Settings, Photon light",
-             "living levels  " + str(len(LV)) + " photons with T and W, " + str(len(LEVELS) - 1) + " rules, " + str(ltrig) + " triggers, step " + str(ltime),
+             "living levels  " + str(len(LV)) + " photons with T and W, " + str(len(LEVELS) - 1) + " rules, " + str(ltrig) + " triggers, " + str(nbn) + " neighbours",
              "the meter      " + str(meter_db) + " dB, worst " + str(meter_worst) + " - True Frames " + str(trues) + " (below " + str(METER_DB) + " dB)",
              "upscale        " + UPS[up - 1],
              "frames         " + str(frames),
@@ -1284,12 +1284,14 @@ shi = 0
 # in LEVELS. The levels live a company a frame, as the light does - on the photons, not on the screen's dots.
 LEVELS = [""]
 OPS = [[]]
+NB = 0
+nbn = 0
 ltrig = 0
 DIG = "0123456789abcdef"
 DIGU = "0123456789ABCDEF"
 # v3.4.63: the rules are small programs - a line each, in the text object `engine_levels` (written in Npad; these
 # when there is none). The ops that move T: add a, set a, cycle a m, fold m, shift s, drop n v, when v W (T
-# crossing v: W becomes W - an action), spread a (v3.4.64: the action reaches the photons beside it), heat a
+# crossing v: W becomes W - an action), spread a (the action reaches the photons within 1.5 spacings), heat a
 # (T grows once above 0); the ops that colour: tint C k, glow k, season, glint, variant C W.
 OPNAMES = ["", "add", "set", "cycle", "fold", "shift", "drop", "when", "tint", "glow", "season", "glint", "variant",
            "spread", "heat"]
@@ -1409,6 +1411,7 @@ def _photon_sow():
             _sow_face(i, 2, -1, sr * m, 0, -cr * m, col)
             _sow_face(i, 2, 1, -sr * m, 0, cr * m, col)
         i = i + 1
+    _photon_near()
 
 
 def _sky():
@@ -1616,19 +1619,108 @@ def _rand():
     return lseed >> 8
 
 
+def _cell(a, b, c):
+    return a * 73856093 + b * 19349663 + c * 83492791
+
+
+def _photon_near():
+    # v3.4.65: the true neighbours of the living photons whose rule spreads - every photon within 1.5 spacings,
+    # found through a grid of cells (2 spacings a side: the 27 cells round one), up to 8 a photon, kept in NB
+    global NB, nbn
+    nbn = 0
+    n = len(LV)
+    NB = 0
+    if n == 0:
+        return 0
+    need = []
+    r = 0
+    while r < len(OPS):
+        s = 0
+        ops = OPS[r]
+        i = 0
+        while i < len(ops):
+            if ops[i] == 13:
+                s = 1
+            i = i + 3
+        need.append(s)
+        r = r + 1
+    cs = PS * 2
+    rr = (PS * 3 // 2) * (PS * 3 // 2)
+    G = {}
+    XS = []
+    YS = []
+    ZS = []
+    RS2 = []
+    k = 0
+    while k < n:
+        j = LV[k]
+        r = picture_at(PP, 11, j)
+        x = picture_at(PP, 0, j)
+        y = picture_at(PP, 1, j)
+        z = picture_at(PP, 2, j)
+        XS.append(x)
+        YS.append(y)
+        ZS.append(z)
+        RS2.append(r)
+        if r < len(need) and need[r] == 1:
+            key = _cell(x // cs, y // cs, z // cs)
+            if key in G:
+                G[key].append(k)
+            else:
+                G[key] = [k]
+        k = k + 1
+    NB = picture(8, n)
+    picture_fill(NB, -1)
+    k = 0
+    while k < n:
+        r = RS2[k]
+        if r < len(need) and need[r] == 1:
+            cx = XS[k] // cs
+            cy = YS[k] // cs
+            cz = ZS[k] // cs
+            m = 0
+            dx = -1
+            while dx <= 1:
+                dy = -1
+                while dy <= 1:
+                    dz = -1
+                    while dz <= 1:
+                        key = _cell(cx + dx, cy + dy, cz + dz)
+                        if key in G:
+                            for q in G[key]:
+                                if q != k and m < 8 and RS2[q] == r:
+                                    ex = XS[q] - XS[k]
+                                    ey = YS[q] - YS[k]
+                                    ez = ZS[q] - ZS[k]
+                                    if ex * ex + ey * ey + ez * ez <= rr:
+                                        picture_dot(NB, m, k, q)
+                                        m = m + 1
+                        dz = dz + 1
+                    dy = dy + 1
+                dx = dx + 1
+            nbn = nbn + m
+        k = k + 1
+    return 0
+
+
 def _spread(k, r, a):
-    # the k-th living photon, if it has rule r: its T up by a (to 249 at most - it crosses the mark itself)
-    if k < 0 or k >= len(LV):
+    # the true neighbours of the k-th living photon (NB): their T up by a (to 249 at most - each crosses the mark
+    # itself, and spreads on in its turn)
+    if NB == 0:
         return 0
-    j = LV[k]
-    if picture_at(PP, 11, j) != r:
-        return 0
-    T = picture_at(PP, 9, j)
-    if T < 249:
-        T = T + a
-        if T > 249:
-            T = 249
-        picture_dot(PP, 9, j, T)
+    m = 0
+    while m < 8:
+        q = picture_at(NB, m, k)
+        if q < 0:
+            return 0
+        j = LV[q]
+        T = picture_at(PP, 9, j)
+        if T < 249:
+            T = T + a
+            if T > 249:
+                T = 249
+            picture_dot(PP, 9, j, T)
+        m = m + 1
     return 0
 
 
@@ -1675,8 +1767,7 @@ def _photon_live():
                     fired = 1
             elif o == 13:               # spread a: when it fired, the photons sown beside it (same rule) get T + a
                 if fired == 1:
-                    _spread(k - 1, r, a)
-                    _spread(k + 1, r, a)
+                    _spread(k, r, a)
             elif o == 14:               # heat a: T grows by a once it is above 0 (a fire that has caught)
                 if T > 0 and T < 255:
                     T = T + a

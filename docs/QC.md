@@ -725,3 +725,6 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 ### v3.4.64 - T126 Photon: no gaps near the eye, metal, spread and heat - tried in QEMU
 - [x] **Photon light**: the near wall whole (no teeth), the barrel with the sky in it, the crate burning at a place and creeping, char left.
   **Result:** OK in QEMU (-cpu max, 2 GB). To try on the Y520: the same.
+### v3.4.65 - T126 Photon: true neighbours for spread - tried in QEMU
+- [x] **Photon light**: the crate catches at a place, the fire goes every way and round the edges, the whole crate char; no fault, no "no memory".
+  **Result:** OK in QEMU (-cpu max, 2 GB). To try on the Y520: the same.
