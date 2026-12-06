@@ -75,7 +75,8 @@ MENUS = ["File", "Edit", "GameObject", "Component", "Window", "Help", "Play", "P
 ITEMS = [["New scene", "Open", "Save", "Revert", "-", "Export FBX*", "Import FBX*"],
          ["Undo", "Redo*", "-", "Duplicate", "Delete", "-", "Preferences*"],
          ["Box", "Light", "Camera", "Trigger volume", "-", "Sphere*", "Character*", "Group into folder*"],
-         ["Add collider*", "Add rigid body*", "Add script*", "Add audio source*", "Add particle system*"],
+         ["Add collider*", "Add rigid body*", "Add script*", "Add audio source*", "Add particle system*", "-",
+          "Live: Wet", "Live: Autumn", "Live: Glow", "Live: none"],
          ["Show hierarchy", "Show inspector", "Show console", "-", "Camera view", "Blueprint", "Profiler"],
          ["Keys", "About", "Documentation*"],
          [], [], [], [], [],
@@ -239,15 +240,15 @@ def _scene_new():
     _clear()
     _add("DirectionalLight", 1, -300, 520, -260, 14, 14, 14, 45, 0xFFD040, 0, 0, "Static", "Light")
     _add("PlayerCharacter", 0, 0, 90, 0, 30, 90, 30, 0, 0x5D8CFF, 20, 60, "BP", "Player,Dynamic")
-    _add("Floor", 3, 0, 0, 0, 600, 0, 600, 0, 0x30304A, 0, 80, "Static", "Ground")
+    _add("Floor", 3, 0, 0, 0, 600, 0, 600, 0, 0x30304A, 0, 80, "Static", "Ground,Wet")
     _add("Wall_01", 0, 0, 60, -600, 600, 60, 12, 0, 0x8088A0, 0, 90, "Static", "Wall")
     _add("Wall_02", 0, -600, 60, 0, 12, 60, 600, 0, 0x8088A0, 0, 90, "Static", "Wall")
     _add("Wall_03", 0, 600, 60, 0, 12, 60, 600, 0, 0x8088A0, 0, 90, "Static", "Wall")
-    _add("Wall_04", 0, 0, 30, 600, 600, 30, 12, 0, 0x707890, 0, 90, "Static", "Wall")
+    _add("Wall_04", 0, 0, 30, 600, 600, 30, 12, 0, 0x4E8A3A, 0, 90, "Static", "Wall,Autumn")
     _add("Crate", 0, 220, 40, 140, 40, 40, 40, 20, 0x8A6A44, 0, 80, "", "Interactable,Dynamic")
     _add("Barrel", 0, -200, 50, 200, 28, 50, 28, 0, 0xD0503A, 60, 30, "", "Dynamic")
     _add("Weapon_Actor", 0, 120, 30, 260, 50, 8, 10, 30, 0x9AA0B6, 90, 15, "C++", "Loot")
-    _add("HealthPickup", 0, 160, 50, -220, 18, 18, 18, 45, 0x3FB27F, 0, 40, "", "Loot,Interactable")
+    _add("HealthPickup", 0, 160, 50, -220, 18, 18, 18, 45, 0x3FB27F, 0, 40, "", "Loot,Interactable,Glow")
     _add("TriggerZone", 4, -260, 60, -260, 90, 60, 90, 0, 0x3FB27F, 0, 0, "", "Trigger")
     _add("PostProcessVolume", 4, 0, 150, 0, 590, 150, 590, 0, 0x5D8CFF, 0, 0, "", "Volume")
     _add("SkySphere", 5, 0, 0, 0, 10, 10, 10, 0, 0x3A4A80, 0, 0, "Static", "Sky")
@@ -993,6 +994,7 @@ def _show_profiler():
              "still frames   " + str(tsaved) + " shown with nothing drawn (Temporal 2x)",
              "carried frames " + str(carried) + " made from the last one (the eye moved)",
              "photons        " + str(pn) + " (" + str(PS) + " apart), lit " + str(pdone) + " of 4 companies - Settings, Photon light",
+             "living levels  " + str(len(LV)) + " photons with T and W (Wet, Autumn, Glow), step " + str(ltime),
              "the meter      " + str(meter_db) + " dB, worst " + str(meter_worst) + " - True Frames " + str(trues) + " (below " + str(METER_DB) + " dB)",
              "upscale        " + UPS[up - 1],
              "frames         " + str(frames),
@@ -1270,11 +1272,21 @@ pkey = -1
 pdone = 4
 pckey = -1
 PS = 16
-PMAX = 40000
+PMAX = 24000                            # v3.4.62: a row of 12 now - 24 000 rows are 1.1 MB of the 8 (40 000 ran out)
 PZW = 0
 PZH = 0
 slo = 0
 shi = 0
+# v3.4.62 (T126 idea 2, ARGBTW): a photon's colour has more levels than R, G, B - after them, in its row: the light
+# it gets (kept, so the levels change without a ray), T (time - wetness, a season, a pulse: what an action reads),
+# W (its variant: how this photon differs from its neighbours) and the rule that reads them. The rule is chosen by a
+# tag of the thing (Component - Live: Wet / Autumn / Glow); a new kind of level is a rule more in _level and a name
+# in LEVELS. The levels live a company a frame, as the light does - on the photons, not on the screen's dots.
+LEVELS = ["", "Wet", "Autumn", "Glow"]
+LV = []
+prule = 0
+ltime = 0
+lseed = 12345
 
 
 def _skey():
@@ -1292,14 +1304,22 @@ def _sow(x, y, z, col, nx, ny, nz):
     global pn
     if pn >= PMAX:
         return 0
+    w = (x * 37 + y * 101 + z * 59 + (x * z) // 7) & 255
+    c = _shade(col, 940 + (w & 3) * 40)       # W: no two neighbours quite alike
     picture_dot(PP, 0, pn, x)
     picture_dot(PP, 1, pn, y)
     picture_dot(PP, 2, pn, z)
-    picture_dot(PP, 3, pn, col)
-    picture_dot(PP, 4, pn, col)
+    picture_dot(PP, 3, pn, c)
+    picture_dot(PP, 4, pn, c)
     picture_dot(PP, 5, pn, nx)
     picture_dot(PP, 6, pn, ny)
     picture_dot(PP, 7, pn, nz)
+    picture_dot(PP, 8, pn, -1)
+    picture_dot(PP, 9, pn, 0)
+    picture_dot(PP, 10, pn, w)
+    picture_dot(PP, 11, pn, prule)
+    if prule != 0:
+        LV.append(pn)
     pn = pn + 1
     return 1
 
@@ -1338,13 +1358,16 @@ def _sow_face(i, ax, sg, nx, ny, nz, col):
 
 def _photon_sow():
     # the cloud made anew: the floor's tiles, then every box (the light and the camera unlit, as drawn)
-    global pn, PP
+    global pn, PP, prule
+    while len(LV) > 0:
+        LV.pop()
     if PP == 0:
-        PP = picture(8, PMAX)
+        PP = picture(12, PMAX)
     pn = 0
     i = 0
     while i < len(NAME):
         k = KIND[i]
+        prule = _rule_of(i)
         if k == 3 and grid == 1:
             t = tile
             u = -SX[i] + (PS >> 1)
@@ -1440,6 +1463,92 @@ def _shadowed(x, y, z, L):
     return 0
 
 
+def _rule_of(i):
+    # the level's rule of thing i: the first of its tags that names one
+    for g in TAGS[i].split(","):
+        r = 1
+        while r < len(LEVELS):
+            if g == LEVELS[r]:
+                return r
+            r = r + 1
+    return 0
+
+
+def _season(c, p):
+    # the colour of a leaf at p of a year (0 .. 1023): its own colour, then orange, then brown, then back
+    if p < 256:
+        return c
+    if p < 512:
+        return _mix(c, 0xD8812A, (p - 256) * 4)
+    if p < 768:
+        return _mix(0xD8812A, 0x6A4A2A, (p - 512) * 4)
+    return _mix(0x6A4A2A, c, (p - 768) * 4)
+
+
+def _level(j, base, b):
+    # what photon j shows: its colour in its light, read through its levels
+    r = picture_at(PP, 11, j)
+    if r == 0:
+        return _shade(base, b)
+    T = picture_at(PP, 9, j)
+    if r == 1:                          # Wet: T is the water on it - darker and bluer, a glint where the sun is
+        c = _mix(_shade(base, b), 0x18203A, T * 3)
+        if T > 200 and b > 600:
+            c = _mix(c, 0xC0D0FF, (T - 200) * 6)
+        return c
+    if r == 2:                          # Autumn: T is where in the year it is (W made it turn sooner or later)
+        return _shade(_season(base, T * 4), b)
+    if r == 3:                          # Glow: T opens the light inside it - no sun or shadow needed
+        return _mix(_shade(base, b), _shade(base, 1500), T * 3)
+    return _shade(base, b)
+
+
+def _rand():
+    global lseed
+    lseed = (lseed * 1103515245 + 12345) & 0x7FFFFFFF
+    return lseed >> 8
+
+
+def _photon_live():
+    # a company of the living photons: their T moves on by their rule, what they show made again (no ray)
+    global ltime
+    ltime = ltime + 1
+    n = len(LV)
+    if n == 0:
+        return 0
+    d = n // 300 + 1
+    while d > 0:                        # Wet: drops fall on a few, anywhere
+        j = LV[_rand() % n]
+        if picture_at(PP, 11, j) == 1:
+            picture_dot(PP, 9, j, 255)
+            b = picture_at(PP, 8, j)
+            if b >= 0:
+                picture_dot(PP, 3, j, _level(j, picture_at(PP, 4, j), b))
+        d = d - 1
+    k = ltime & 3
+    while k < n:
+        j = LV[k]
+        r = picture_at(PP, 11, j)
+        T = picture_at(PP, 9, j)
+        w = picture_at(PP, 10, j)
+        if r == 1:
+            T = T - 10
+            if T < 0:
+                T = 0
+        elif r == 2:
+            T = ((ltime * 2 - w) & 1023) >> 2
+        elif r == 3:
+            T = (ltime * 12 + w) & 511
+            if T > 255:
+                T = 511 - T
+        picture_dot(PP, 9, j, T)
+        b = picture_at(PP, 8, j)
+        if b >= 0:
+            picture_dot(PP, 3, j, _level(j, picture_at(PP, 4, j), b))
+        k = k + 4
+    return 0
+
+
 def _photon_shade(c):
     # company c of 4: every fourth photon lit anew - the sun on its face, its shadow
     L = _sun()
@@ -1456,7 +1565,8 @@ def _photon_shade(c):
             if dot > 0:
                 if _shadowed(picture_at(PP, 0, j), picture_at(PP, 1, j), picture_at(PP, 2, j), L) == 0:
                     b = 330 + (dot * 700 >> 10)
-        picture_dot(PP, 3, j, _shade(base, b))
+        picture_dot(PP, 8, j, b)
+        picture_dot(PP, 3, j, _level(j, base, b))
         j = j + 4
 
 
@@ -1472,6 +1582,8 @@ def _photon_view():
     if pdone < 4:
         _photon_shade(pdone)
         pdone = pdone + 1
+    else:
+        _photon_live()
     if PZ == 0 or PZW != PW or PZH != PH:
         _photon_room()
     sky = 0x161A2C
@@ -1707,7 +1819,7 @@ def _act(t):
     if t == "New scene":
         _undo_keep()
         _clear()
-        _add("Floor", 3, 0, 0, 0, 600, 0, 600, 0, 0x30304A, 0, 80, "Static", "Ground")
+        _add("Floor", 3, 0, 0, 0, 600, 0, 600, 0, 0x30304A, 0, 80, "Static", "Ground,Wet")
         _add("Sun", 1, -300, 520, -260, 14, 14, 14, 45, 0xFFD040, 0, 0, "", "Light")
         _add("Camera", 2, 0, 260, 700, 20, 14, 30, 0, 0x606878, 0, 0, "", "Camera")
         sel = 0
@@ -1814,6 +1926,21 @@ def _act(t):
     elif t == "Upscale: temporal 2x":
         up = 4
         _log("[render] temporal: moving at a quarter, still made sharp in two turns, then shown for nothing")
+    elif t[0:6] == "Live: " and sel < len(NAME):
+        out = ""
+        for g in TAGS[sel].split(","):
+            if g != "" and g != "Wet" and g != "Autumn" and g != "Glow":
+                if out != "":
+                    out = out + ","
+                out = out + g
+        g = t[6:len(t)]
+        if g != "none":
+            if out != "":
+                out = out + ","
+            out = out + g
+        TAGS[sel] = out
+        pkey = -1
+        _log("[render] " + NAME[sel] + ": live " + g + " - its photons' T and W (Settings, Photon light)")
     elif t == "Photon light":
         photon = 1 - photon
         pkey = -1
@@ -2162,7 +2289,7 @@ def open(sw, sh):
         if redo == 0 and ticks() - clock >= 100 and open_menu < 0:
             clock = ticks()
             _show_status()
-        if redo == 0 and tab < 2 and open_menu < 0 and ((up == 4 and tdone < 4 and photon == 0) or (photon == 1 and pdone < 4)):
+        if redo == 0 and tab < 2 and open_menu < 0 and ((up == 4 and tdone < 4 and photon == 0) or (photon == 1 and (pdone < 4 or len(LV) > 0))):
             redo = 2                    # v3.4.59: Temporal - the turns go on by themselves until the picture is sharp
         if redo == 1:
             _show()

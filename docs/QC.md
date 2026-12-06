@@ -714,3 +714,7 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [x] **Settings - Photon light**: 10 587 photons, lit in 4 companies; shadows behind the barrel, the player, the crate, the pickup.
 - [x] **The view pulled**: 50 FPS, the light kept on the photons; Profiler shows photons and companies.
   **Result:** OK in QEMU (-cpu max, 2 GB). To try on the Y520: the same, and the DirectionalLight moved.
+### v3.4.62 - T126 ARGBTW levels on the photons; T192 - T198 written - tried in QEMU
+- [x] **Photon light**: 10 587 photons, 6 407 living - the floor wet in drops, the hedge turning, the pickup glowing; 100 FPS.
+- [x] (found on the way) 40 000 photons of 12 numbers ran out of memory ("PyTon: no memory left") - 24 000 now.
+  **Result:** OK in QEMU (-cpu max, 2 GB). To try on the Y520: the same; Component - Live on other things.

@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.61 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.62 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -229,6 +229,10 @@ Interfacer - T45 PyNamp - T48 Bags (WoW) - T49 Notepad++ - T50 Explorer - T51 Ma
 Npad's reader - T102 MarsCraft - T103 printer - T111 NVision - T112 Fast - T115 TV and radio from the air - T165 a game brought in as a sealed vDNA program - T160 the open programs of the world ported (Blender, LibreOffice ...) - T162 the suit of the system (facets worn in slots).
 
 **Across all of them**: T131 refactoring (the order now - see the top).
+
+**Claude's seven, taken (5 December 2026)**: T192 an automatic test at every version - T193 an update with a way
+back - T194 the first start all at once - T195 game pads - T196 accessibility - T197 sleep and waking (S3) - T198 a
+search through everything (section J further down).
 
 **The owner, 14 October 2026 (evening) - the direction and three new tasks:**
 - **T125 is the way ahead**: "what we have to do is a carry onto an Android kernel - it takes us on, and we take over
@@ -1076,6 +1080,19 @@ the formats and the rest we shall think of later." So these three stand before t
   shows teeth - bigger squares or sowing by distance), the companies' work in asm or on the Intel chip, more lights
   than the sun, soft edges of shadows (several rays), the faces' metal not on the photons yet, the meter and the
   carried frame with photons.
+  v3.4.62, idea 2 - ARGBTW, the colour's own levels (the owner's: "after the first four programmable, T for time, W
+  for variability"), made on the photons (tried in QEMU): a photon's row is x, y, z, what it shows, its colour, its
+  normal, the light it gets (kept, so a level changes with no ray), T, W and its rule. W is sown with it (a hash of
+  where it is) and makes no two neighbours quite alike; T is what the rule moves on. The rule is chosen by a tag of
+  the thing - Component: Live: Wet / Autumn / Glow / none - and a new kind of level is a rule more in _level and a
+  name in LEVELS. Wet: drops fall on a few photons a frame (T 255), they dry by 10 a step, the wet ones darker and
+  bluer with a glint in the sun; Autumn: T is the year, W makes each leaf turn sooner or later (its colour, orange,
+  brown, back); Glow: T a pulse that opens the light inside (no sun, no shadow needed - the owner's light through
+  alpha). The levels live a company a frame on the photons, not on the screen's dots: 6 407 living photons in the
+  sample scene (a wet floor, the front wall a hedge, the pickup glowing), 100 FPS in QEMU. A row of 12 numbers: at
+  most 24 000 photons now (40 000 ran out of the program's 8 MB). Next: the rules as small programs of their own
+  (sockets of a `type:texture` object, Vatman circuits - ENGINE_IDEAS 6), T as a trigger (a level crossing a mark
+  starts an action), more levels by a list (X, H ...), the levels on the faces' textures too.
 
 - [ ] **T127. A memory "zipper" (the owner, 14 October 2026).** "Can a zipper go through the data of a bank and zip it,
   with a database of bit patterns written beforehand ... shortening the information would raise the MT/s." [Claude:
@@ -1918,6 +1935,34 @@ other ways round." A task for each fence; each says what it stops. [Claude's lis
   cycle at every key (display_key) and every frame the network brings (net_frame); random_mix XORs it in.]
   [v3.4.43: closed - made in v3.3.82.]
 
+### J. Seven proposals of Claude, taken by the owner (5 December 2026: "put them as tasks")
+
+- [ ] **T192. An automatic test at every version.** The QEMU scripts (tools/qemu/qrun.py) start every program of the
+  cabinet in turn, desk mode and deskoff, `ownpages on`, take a picture of each and keep the log; the pictures and
+  the log are compared with the last version's (what changed is shown side by side, a new "[shield] refused", page
+  fault or red line stops the release). Run by the release script before the papers are written. It is the ground of
+  T188 (d) - the full test of the new kernel - and would have caught v3.4.59's collector at once (Engine's pictures
+  lying over each other). Not begun.
+- [ ] **T193. An update with a way back.** The new version is written beside the old one (two places for the kernel
+  and the cabinet on the stick / disk); the loader starts the new one with a mark "being tried"; a start that does
+  not reach the desk (or the owner's "keep it") within a time falls back to the old one by itself, said on the
+  screen. T189's instances per disk give most of it: an update is an instance written anew. Not begun.
+- [ ] **T194. The first start, all at once.** Language, keyboard, Wi-Fi, the user (T18 the login), the terms of
+  T191, the look (Setup already offers iOS) - one set of screens at the first start, each can be skipped and done
+  later from Switches; T17 the loading screen before it. Not begun.
+- [ ] **T195. Game pads - USB HID and the XInput kind (an Xbox pad).** A pad's buttons and sticks read by the kernel
+  (USB HID report descriptors; the Xbox pad's own protocol), given to programs as keys and a new event of the pad;
+  the desk moved with it (the console mode of T167 cannot be without it); Bluetooth pads later. Not begun.
+- [ ] **T196. Accessibility.** Big letters for the whole system (a scale of the theme), high contrast (a look of
+  its own), everything done with the keyboard alone (Tab through every window's parts, the start menu, the taskbar),
+  later a reader of the screen (the words of a window said - with the voice of T45 / the sound suit). Not begun.
+- [ ] **T197. Sleep and waking (ACPI S3) for the laptop.** The lid or a word puts the machine to sleep: the devices
+  told (USB, the disk, the card, Wi-Fi), the memory kept, the processor off; the power button or the lid wakes it
+  where it was. On the Y520 every day; QEMU can try it (`-global PIIX4_PM.disable_s3=0`). Not begun.
+- [ ] **T198. A search through everything.** One line (a key from anywhere) that finds objects by name, their META,
+  the texts inside them, the programs, the settings, the words of the shell - as one list, the nearest first; the
+  cabinet keeps a small index that changes with it (the 0xF0 counter). Not begun.
+
 ### H. Last of all (the owner, 11 October 2026: "leave Chinese and Hindi for later, at the end of the list - it loses priority now")
 
 - [ ] **T67. Mandarin and Hindi** - letters of more than one byte in the kernel's drawing (a letter is one byte today), a font of thousands of letters as an object (GNU Unifont is fetched: assets/fonts/unifont), Hindi's letters joined as they are written; and before it, room in the kernel (4.9 KB are left of what the boot sector reads). Then the 2431 texts written in both.
@@ -2178,6 +2223,11 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.62** **T126 idea 2 - ARGBTW, the colour's own levels, on the photons (tried in QEMU); T192 - T198 written (Claude's seven,
+taken by the owner).** A photon's row now holds, after its colour, the light it gets, T (time: water, a season, a
+pulse), W (its variant) and the rule that reads them, chosen by a tag (Component - Live: Wet / Autumn / Glow). The
+sample scene: a wet floor where drops fall and dry, a hedge that turns through the year (W makes each leaf turn
+sooner or later), a pickup that glows from inside. The levels live a company a frame, no ray cast again: 100 FPS.
 - [ ] **v3.4.61** **T126: Photon draws the Engine's view (Settings - Photon light) - tried in QEMU.** The scene becomes photons sown
 evenly on every face (16 apart, 10 587 in the sample scene); each keeps its colour, lit by the sun - the
 DirectionalLight where it stands - with its shadow found by a ray through the boxes (shadows the faces never had);
@@ -6116,7 +6166,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.61):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.62):
+      206. (v3.4.62) Engine, Settings - Photon light: drops darken the floor and dry, the far hedge turns orange and brown and
+green again, the pickup pulses; Component - Live: Glow on the crate - it glows. Profiler: living levels.
       205. (v3.4.61) Engine, Settings - Photon light: in a few seconds shadows under the boxes; pull the view - it moves
 smoothly; move the DirectionalLight (Position X / Y) - the shadows turn. Settings - Photon light again: the faces.
       204. (v3.4.59) Engine, Settings - Upscale: temporal 2x, then pull the view slowly: Profiler says carried frames, the

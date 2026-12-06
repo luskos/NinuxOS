@@ -1051,7 +1051,7 @@ sys_picture_at:                         ; (picture, x, y) -> the dot (signed 32 
         ret
 ; v3.4.60 (T126, Photon in the Engine): (picture, depths, points, camera) - every point drawn as a square of its
 ; colour where the camera sees it, the nearest kept (depths: the eye's distance, filled with a big number before).
-; points: a picture 8 wide, a row a point: x, y, z, colour (the rest is the program's). camera: a picture of 18:
+; points: a picture, a row a point: x, y, z, colour (the rest of the row is the program's). camera: a picture of 18:
 ; mid x, mid y, focus, R (9 numbers, 1024 = 1, rows: right, up, away), the point looked at x, y, z, the distance,
 ; how many points, their spacing - so that c = R (p - at) / 1024, c.z + distance; x = mid x + c.x focus / c.z ...
 sys_picture_points:
@@ -1075,6 +1075,9 @@ sys_picture_points:
         cmp rax, [rsi + 8]
         jne .out
         mov [rsp + 32], rax             ; tall
+        mov rax, [rdx]
+        shl rax, 2
+        mov [rsp + 64], rax             ; v3.4.62: a point's row, as wide as the picture (x, y, z, colour, its levels)
         movsxd rax, dword [r15 + 64]    ; how many
         cmp rax, [rdx + 8]
         jbe .count
@@ -1086,7 +1089,7 @@ sys_picture_points:
         cmp r12, [rsp + 40]
         jae .out
         mov rbx, r12
-        shl rbx, 5
+        imul rbx, [rsp + 64]
         add rbx, [rsp + 16]
         movsxd r8, dword [rbx]
         movsxd rax, dword [r15 + 48]

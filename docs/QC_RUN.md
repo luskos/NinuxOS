@@ -123,6 +123,10 @@ docs/QC.md, събрани по **програма** (не по версия) и
    появяват сенки. Влачи изгледа - движи се гладко. Избери DirectionalLight и смени Position X / Y - сенките се
    завъртат. Settings → Photon light пак - връщат се стените. Кажи колко FPS пише долу.  →
 
+2.11й **Живите нива на цвета (T и W)** [v3.4.62, T126] - Engine, Settings → Photon light. Подът: капки го потъмняват
+   и после изсъхват. Предната стена е жив плет: минава през оранжево и кафяво и пак става зелена. Аптечката пулсира.
+   Избери Crate → Component → Live: Glow - и тя светва. Profiler: "living levels".  →
+
 2.12 **`switches`** [v3.4.43, T82] - три нови реда: IBPB, STIBP, SSBD (има ли ги процесорът, ON / off). `switches
    leaks` - STIBP и SSBD стават ON (където ги има), `switches leaks off` - off. Нищо не спира.  →
 
