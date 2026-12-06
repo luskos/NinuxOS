@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.70 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.71 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1131,6 +1131,13 @@ the formats and the rest we shall think of later." So these three stand before t
   lit companies are shown through their levels by the same call (colour only). With 6647 living photons the frame
   is 5 ms (200 FPS; with lighting it was about 50): fire over the crate, rust on the barrel, the autumn wall as
   before. Next: the sockets live and variant, more levels (X, H) and alpha, points from real models.
+  v3.4.71 (tried in QEMU): models as clouds of points - an .obj of assets/models/ (its .mtl colours) becomes at the
+  build the object model_NAME (tools/obj_points.py: every triangle sown 16 apart of the model's 1024, colour and
+  normal; the DATA a picture, read where data_take puts it). An object with a model (a scene line's 15th value) is
+  sown from its points instead of its box's faces - scaled, turned, one photon a cell and a way it faces. The sample
+  scene's Ship (assets/models/ship.obj, 8579 points). Not yet: its shadow (the box is left out of the shadows, not
+  to shade the model in itself), the triangle view (still its box), a model chosen in the Inspector, a model
+  from Doom.
 
 - [ ] **T127. A memory "zipper" (the owner, 14 October 2026).** "Can a zipper go through the data of a bank and zip it,
   with a database of bit patterns written beforehand ... shortening the information would raise the MT/s." [Claude:
@@ -2285,6 +2292,13 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.71** **T126 Photon: models as clouds of points (tried in QEMU).** The road from a real model to Photon: an .obj in
+assets/models/ (with its .mtl colours) becomes at the build the object model_NAME - tools/obj_points.py sows every
+triangle with points 16 apart (of the model's 1024), each with its colour and the face's normal; its DATA is a picture,
+so Engine reads it where data_take put it. An object of the scene with a model (the 15th value of a scene line) is
+sown by Photon from the model's points instead of its box's faces: scaled to its half sizes, turned as it is, one
+photon a cell of the spacing and a way it faces. The sample scene has a Ship (assets/models/ship.obj, an original
+little ship: hull, canopy, wings, fin, two engines with a glow). The frame was the same with it and without it.
 - [ ] **v3.4.70** **T126 Photon: the levels in asm - picture_live (tried in QEMU).** The rules' ops of the living photons ran in the
 program, a photon at a time (about 6500 a frame); now one asm call does a company: T moved on by the ops (add, set,
 cycle, fold, shift, drop, when, spread, heat, ask with the socket trigger), then the colour through the levels
@@ -6277,7 +6291,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.70):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.71):
+      215. (v3.4.71) Engine, Photon: a ship stands in the scene (Hierarchy: Ship; Inspector, Mesh: SM_ship (points)) - grey hull,
+blue canopy, red fin, two engines with an orange glow; lit by the sun like the boxes. Console: "[models] ship: 8579
+points". Rotate, Scale and Move work on it as on a box.
       214. (v3.4.70) Engine, Photon, Lighting on: the crate burns and the fire spreads, the barrel rusts, Wall_04 browns, the
 pickup glows - as before; Profiler: the FPS with lighting much higher than before.
       213. (v3.4.69) deskoff: start engine, then (from any program started as a task) a call of another program's socket

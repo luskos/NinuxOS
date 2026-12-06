@@ -58,6 +58,7 @@ BADGE = []
 TAGS = []
 HOME = []       # where Play found them, to put them back at Stop
 HOMER = []
+MODEL = []      # v3.4.71: the model whose points Photon sows in the box's place ("" none: the box itself)
 UNDO = []       # the scene as it was before each change (Edit, Undo)
 LOG = []        # the console's lines
 EDGES = [0, 1, 2, 3, 4, 5, 6, 7, 0, 2, 1, 3, 4, 6, 5, 7, 0, 4, 1, 5, 2, 6, 3, 7]
@@ -228,6 +229,7 @@ def _add(name, kind, x, y, z, sx, sy, sz, rot, col, met, rgh, badge, tags):
     TAGS.append(tags)
     HOME.append(0)
     HOMER.append(0)
+    MODEL.append("")
 
 
 def _clear():
@@ -253,6 +255,8 @@ def _scene_new():
     _add("PostProcessVolume", 4, 0, 150, 0, 590, 150, 590, 0, 0x5D8CFF, 0, 0, "", "Volume")
     _add("SkySphere", 5, 0, 0, 0, 10, 10, 10, 0, 0x3A4A80, 0, 0, "Static", "Sky")
     _add("CameraManager", 2, 0, 300, 900, 20, 14, 30, 0, 0x606878, 0, 0, "", "Camera")
+    _add("Ship", 0, -80, 80, -320, 160, 160, 160, 30, 0xB0B8C8, 30, 50, "", "Dynamic")
+    MODEL[len(MODEL) - 1] = "ship"      # v3.4.71: a model's points (assets/models/ship.obj), shown by Photon
 
 
 def _scene_text():
@@ -267,24 +271,28 @@ def _scene_text():
         t = TAGS[i]
         if t == "":
             t = "-"
-        s = s + " " + str(MET[i]) + " " + str(RGH[i]) + " " + b + " " + t.replace(" ", "_") + "\n"
+        m = MODEL[i]
+        if m == "":
+            m = "-"
+        s = s + " " + str(MET[i]) + " " + str(RGH[i]) + " " + b + " " + t.replace(" ", "_") + " " + m + "\n"
         i = i + 1
     return s
 
 
 def _scene_read(s):
-    # the scene from its text: one object a line, 14 values (10 in the scenes of v3.3.40); how many were read
+    # the scene from its text: one object a line, 15 values (10 in the scenes of v3.3.40, 14 before v3.4.71: no
+    # model); how many were read
     got = 0
     for one in s.split("\n"):
         p = one.split(" ")
-        if len(p) == 10 or len(p) == 14:
+        if len(p) == 10 or len(p) == 14 or len(p) == 15:
             if got == 0:
                 _clear()
             met = 0
             rgh = 60
             b = ""
             t = ""
-            if len(p) == 14:
+            if len(p) >= 14:
                 met = int(p[10])
                 rgh = int(p[11])
                 if p[12] != "-":
@@ -292,6 +300,8 @@ def _scene_read(s):
                 if p[13] != "-":
                     t = p[13].replace("_", " ")
             _add(p[0].replace("_", " "), int(p[1]), int(p[2]), int(p[3]), int(p[4]), int(p[5]), int(p[6]), int(p[7]), int(p[8]), int(p[9]), met, rgh, b, t)
+            if len(p) == 15 and p[14] != "-":
+                MODEL[len(MODEL) - 1] = p[14]
             got = got + 1
     return got
 
@@ -849,6 +859,8 @@ def _show_inspector():
     IY[1] = y
     text(x + 10, y + 2, "Mesh", _c("text_dim"))
     m = MESHES[KIND[sel]]
+    if MODEL[sel] != "":
+        m = "SM_" + MODEL[sel] + " (points)"
     fill_round(x + 104, y, 146, 19, _c("ground"), 4)
     text(x + 112, y + 2, m, _c("text"))
     text(x + 10, y + 26, "Material", _c("text_dim"))
@@ -1374,6 +1386,78 @@ def _sow_face(i, ax, sg, nx, ny, nz, col):
         u = u + PS
 
 
+MODN = []                               # v3.4.71: the models read, by name
+MODP = []                               # their clouds (0: no such object)
+
+
+def _model(name):
+    # a model's cloud of points: the object model_NAME (tools/obj_points.py made it from an .obj at the build), its
+    # DATA copied into Engine's memory once - a picture 8 wide: row 0 how many points, then a row a point: x, y, z
+    # (512 = the half size), colour (-1: the object's), nx, ny, nz
+    i = 0
+    while i < len(MODN):
+        if MODN[i] == name:
+            return MODP[i]
+        i = i + 1
+    M = 0
+    if data_len("model_" + name) > 48:
+        M = data_take("model_" + name)
+    MODN.append(name)
+    MODP.append(M)
+    if M == 0:
+        _log("[models] no object model_" + name + ": the box is shown")
+    else:
+        _log("[models] " + name + ": " + str(picture_at(M, 0, 0)) + " points (from its .obj)")
+    return M
+
+
+def _sow_model(i, col):
+    # model i's points sown in its box's place: scaled by the half sizes, turned as the box is; one photon a cell of PS
+    # a side and a way it faces (the cloud is denser - the spacing stays Engine's; the two sides of a wing both kept)
+    M = _model(MODEL[i])
+    n = picture_at(M, 0, 0)
+    cr = _cos(ROT[i])
+    sr = _sin(ROT[i])
+    G = {}
+    k = 1
+    while k <= n:
+        lx = picture_at(M, 0, k) * SX[i] // 512
+        ly = picture_at(M, 1, k) * SY[i] // 512
+        lz = picture_at(M, 2, k) * SZ[i] // 512
+        x = OX[i] + ((lx * cr - lz * sr) >> 10)
+        y = OY[i] + ly
+        z = OZ[i] + ((lx * sr + lz * cr) >> 10)
+        mx = picture_at(M, 4, k)
+        ny = picture_at(M, 5, k)
+        mz = picture_at(M, 6, k)
+        nx = (mx * cr - mz * sr) >> 10
+        nz = (mx * sr + mz * cr) >> 10
+        way = 0
+        d = nx
+        if abs(ny) >= abs(nx) and abs(ny) >= abs(nz):
+            way = 2
+            d = ny
+        elif abs(nz) >= abs(nx):
+            way = 4
+            d = nz
+        if d < 0:
+            way = way + 1
+        key = _cell(x // PS, y // PS, z // PS) * 8 + way
+        fresh = 1
+        if key in G:
+            fresh = 0
+        if fresh == 1:
+            G[key] = 1
+            c = picture_at(M, 3, k)
+            if c < 0:
+                c = col
+            elif MET[i] > 0:
+                c = _mix(c, _sky(), MET[i] * (100 - RGH[i]) // 100 * 6)
+            _sow(x, y, z, c, nx, ny, nz)
+        k = k + 1
+    return 0
+
+
 def _photon_sow():
     # the cloud made anew: the floor's tiles, then every box (the light and the camera unlit, as drawn)
     global pn, PP, prule
@@ -1406,15 +1490,18 @@ def _photon_sow():
             col = COL[i]
             if k == 0 and MET[i] > 0:   # v3.4.64: metal - the sky in it, the less rough the more (as the faces)
                 col = _mix(col, _sky(), MET[i] * (100 - RGH[i]) // 100 * 6)
-            m = 1
-            if k != 0:
-                m = 0
-            _sow_face(i, 0, -1, -cr * m, 0, -sr * m, col)
-            _sow_face(i, 0, 1, cr * m, 0, sr * m, col)
-            _sow_face(i, 1, -1, 0, -1024 * m, 0, col)
-            _sow_face(i, 1, 1, 0, 1024 * m, 0, col)
-            _sow_face(i, 2, -1, sr * m, 0, -cr * m, col)
-            _sow_face(i, 2, 1, -sr * m, 0, cr * m, col)
+            if k == 0 and MODEL[i] != "" and _model(MODEL[i]) != 0:
+                _sow_model(i, col)      # v3.4.71: a model's points in the box's place
+            else:
+                m = 1
+                if k != 0:
+                    m = 0
+                _sow_face(i, 0, -1, -cr * m, 0, -sr * m, col)
+                _sow_face(i, 0, 1, cr * m, 0, sr * m, col)
+                _sow_face(i, 1, -1, 0, -1024 * m, 0, col)
+                _sow_face(i, 1, 1, 0, 1024 * m, 0, col)
+                _sow_face(i, 2, -1, sr * m, 0, -cr * m, col)
+                _sow_face(i, 2, 1, -sr * m, 0, cr * m, col)
         i = i + 1
     _photon_near()
 
@@ -1761,7 +1848,7 @@ def _photon_shade(c):
     nb = 0
     i = 0
     while i < len(NAME):
-        if KIND[i] == 0:
+        if KIND[i] == 0 and MODEL[i] == "":
             nb = nb + 1
         i = i + 1
     LB = picture(8, nb + 1)
@@ -1772,7 +1859,7 @@ def _photon_shade(c):
     r = 1
     i = 0
     while i < len(NAME):
-        if KIND[i] == 0:
+        if KIND[i] == 0 and MODEL[i] == "":
             picture_dot(LB, 0, r, OX[i])
             picture_dot(LB, 1, r, OY[i])
             picture_dot(LB, 2, r, OZ[i])
@@ -2030,6 +2117,7 @@ def _remove(i):
     TAGS.pop(i)
     HOME.pop(i)
     HOMER.pop(i)
+    MODEL.pop(i)
 
 
 def _act(t):
@@ -2074,6 +2162,7 @@ def _act(t):
         if sel < len(NAME) and len(NAME) < 32 and KIND[sel] != 3:
             _undo_keep()
             _add(NAME[sel] + " 2", KIND[sel], OX[sel] + 60, OY[sel], OZ[sel] + 60, SX[sel], SY[sel], SZ[sel], ROT[sel], COL[sel], MET[sel], RGH[sel], BADGE[sel], TAGS[sel])
+            MODEL[len(MODEL) - 1] = MODEL[sel]
             sel = len(NAME) - 1
             _log("[edit] copied: " + NAME[sel])
     elif t == "Delete" or t == "Del":

@@ -743,3 +743,6 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 ### v3.4.70 - T126 Photon: the levels in asm (picture_live) - tried in QEMU
 - [x] **Engine, Photon, Lighting on**: fire spreads over the crate, rust on the barrel, Wall_04's autumn, the pickup's glow - as before; Profiler: 6647 living photons, 5 ms a frame (was about 20 ms).
   **Result:** OK in QEMU (-cpu max, 2 GB). To try on the Y520: the same scene, the FPS with lighting on.
+### v3.4.71 - T126 Photon: models as clouds of points (.obj -> model_NAME) - tried in QEMU
+- [x] **Engine, Photon**: the Ship of the sample scene - hull, canopy, red fin, wings, two engines with a glow; console "[models] ship: 8579 points"; the frame the same with it and without it (10 ms in that run).
+  **Result:** OK in QEMU (-cpu max, 2 GB). To try on the Y520: the ship seen, moved and turned.

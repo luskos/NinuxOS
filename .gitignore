@@ -5,6 +5,7 @@ __pycache__/
 test/qemu/out/
 build/work/
 *.obj
+!assets/models/*.obj
 *.exe
 !Puffus.exe
 pyton/examples/*.asm

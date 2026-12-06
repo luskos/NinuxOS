@@ -559,6 +559,21 @@ def main():
             said, line = add_object(img, tables, st, nm, visuals)
             changed.append('the look %s, in the drawer visuals: %s' % (label, said))
             added.append(line)
+    # v3.4.71 (T126): a model (.obj) as a cloud of points for Engine's Photon - the object model_NAME (tools/obj_points.py)
+    models = sorted(glob.glob(os.path.join(ROOT, 'assets', 'models', '*.obj')))
+    if models:
+        sys.path.insert(0, os.path.join(ROOT, 'tools'))
+        import obj_points
+        visuals = drawer_named(img, tables, 'visuals') or project_drawer(img, tables, b'visuals')
+        for path in models:
+            name = 'model_' + os.path.splitext(os.path.basename(path))[0].lower()
+            data, n = obj_points.pack(path)
+            thing = make_object(data, ['type:data', 'name:' + name, 'kind:points', 'label:' + name,
+                                       'data:a cloud of %d points (x, y, z, colour, normal) from assets/models/%s'
+                                       % (n, os.path.basename(path)), 'desktop:no', 'made:tools/obj_points.py'], level=5)
+            said, line = add_object(img, tables, thing, name, visuals)
+            changed.append('a model, in the drawer visuals: ' + said)
+            added.append(line)
     sys.path.insert(0, os.path.join(ROOT, 'tools', 'qemu'))
     import sheet                                # its reader of PNG (8 bits, RGB or RGBA)
     for path in sorted(glob.glob(os.path.join(ROOT, 'pictures', '*.png'))):
