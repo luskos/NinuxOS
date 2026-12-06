@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.66 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.67 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1117,6 +1117,13 @@ the formats and the rest we shall think of later." So these three stand before t
   photon from c: n . L, the ray to the sun against every box (slabs), the light in its row, the colour of one with
   no rule. The boxes and the sun in a picture 8 wide (row 0: L, how many). 20 -> 50 FPS while the light is made.
   Next: _photon_live's ops in asm too; the rules as sockets of a type:texture object; more levels by a list.
+  v3.4.67 (tried in QEMU): the rules as textures - objects of Engine's own memory, not of the cabinet (the owner:
+  why a drawer, why written? - they are Engine's). A line `Name: ops | trigger: ops`: the name is the tag that
+  chooses it, the sockets follow a |; op ask runs the socket trigger (its ops on W: set v, drop n v) when the rule's
+  trigger fired. Built in: Rust on the sample barrel (browns, then dark flakes, one photon in four). Tried first as a
+  program object of the cabinet (META type: texture, a socket called by ob_call): ob_call from Engine answers -1 for
+  every program, figlet too - a thing to look into (the 32 MB arena of v3.4.63?). Next: the sockets live and
+  variant; the textures shown in Hierarchy (a folder of Engine's memory) and saved with the scene; more levels.
 
 - [ ] **T127. A memory "zipper" (the owner, 14 October 2026).** "Can a zipper go through the data of a bank and zip it,
   with a database of bit patterns written beforehand ... shortening the information would raise the MT/s." [Claude:
@@ -2255,6 +2262,13 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.67** **T126 Photon: the rules as textures - objects of Engine's own memory with a socket trigger (tried in QEMU).**
+A rule of the colour's levels is a texture now: its name (the tag that chooses it), its ops, and its sockets after
+a | - "Name: ops | trigger: ops". The new op ask runs the texture's trigger when the rule's trigger fired: its ops on
+W (set v, drop n v). The textures live in Engine's memory (the built-in lines or engine_levels), not as objects of
+the cabinet: nothing is written, no drawer. Built in: Rust (the sample barrel) - it browns slowly, at the mark its
+trigger leaves dark flakes on one photon in four. Found on the way: ob_call from Engine answers -1 for every program
+(figlet too) - to look into (since the 32 MB arena of v3.4.63?).
 - [ ] **v3.4.66** **T126 Photon: the light companies in asm - picture_light (tried in QEMU).**
 A company of the photons (every fourth) is lit in one call: the sun on its face and a ray to the sun tried against
 every box (the slabs of _shadowed), the light kept in its row and, for a photon with no rule, its colour in that light.
@@ -6218,7 +6232,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.66):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.67):
+      211. (v3.4.67) Engine, Photon light: the barrel rusts - browner by the minute, then dark flakes on it (the texture Rust,
+its socket trigger). The console says the textures live in Engine's memory. Component - Live: Rust on another thing.
       210. (v3.4.66) Engine, Photon light: the same picture as before - the sun, the shadows of the crate and the barrel - but
 the light comes faster (50 FPS in QEMU while it is made, 20 before); the fire still creeps over the crate.
       209. (v3.4.65) Engine, Photon light: the crate catches at one place and the fire spreads in every direction - across the

@@ -76,7 +76,7 @@ ITEMS = [["New scene", "Open", "Save", "Revert", "-", "Export FBX*", "Import FBX
          ["Undo", "Redo*", "-", "Duplicate", "Delete", "-", "Preferences*"],
          ["Box", "Light", "Camera", "Trigger volume", "-", "Sphere*", "Character*", "Group into folder*"],
          ["Add collider*", "Add rigid body*", "Add script*", "Add audio source*", "Add particle system*", "-",
-          "Live: Wet", "Live: Autumn", "Live: Glow", "Live: Burn", "Live: none"],
+          "Live: Wet", "Live: Autumn", "Live: Glow", "Live: Burn", "Live: Rust", "Live: none"],
          ["Show hierarchy", "Show inspector", "Show console", "-", "Camera view", "Blueprint", "Profiler"],
          ["Keys", "About", "Documentation*"],
          [], [], [], [], [],
@@ -246,7 +246,7 @@ def _scene_new():
     _add("Wall_03", 0, 600, 60, 0, 12, 60, 600, 0, 0x8088A0, 0, 90, "Static", "Wall")
     _add("Wall_04", 0, 0, 30, 600, 600, 30, 12, 0, 0x4E8A3A, 0, 90, "Static", "Wall,Autumn")
     _add("Crate", 0, 220, 40, 140, 40, 40, 40, 20, 0x8A6A44, 0, 80, "", "Interactable,Dynamic,Burn")
-    _add("Barrel", 0, -200, 50, 200, 28, 50, 28, 0, 0xD0503A, 60, 30, "", "Dynamic")
+    _add("Barrel", 0, -200, 50, 200, 28, 50, 28, 0, 0xD0503A, 60, 30, "", "Dynamic,Rust")
     _add("Weapon_Actor", 0, 120, 30, 260, 50, 8, 10, 30, 0x9AA0B6, 90, 15, "C++", "Loot")
     _add("HealthPickup", 0, 160, 50, -220, 18, 18, 18, 45, 0x3FB27F, 0, 40, "", "Loot,Interactable,Glow")
     _add("TriggerZone", 4, -260, 60, -260, 90, 60, 90, 0, 0x3FB27F, 0, 0, "", "Trigger")
@@ -1284,6 +1284,7 @@ shi = 0
 # in LEVELS. The levels live a company a frame, as the light does - on the photons, not on the screen's dots.
 LEVELS = [""]
 OPS = [[]]
+TRIG = [[]]                             # v3.4.67: a texture's socket trigger (its ops on W), [] for none
 NB = 0
 nbn = 0
 ltrig = 0
@@ -1294,8 +1295,8 @@ DIGU = "0123456789ABCDEF"
 # crossing v: W becomes W - an action), spread a (the action reaches the photons within 1.5 spacings), heat a
 # (T grows once above 0); the ops that colour: tint C k, glow k, season, glint, variant C W.
 OPNAMES = ["", "add", "set", "cycle", "fold", "shift", "drop", "when", "tint", "glow", "season", "glint", "variant",
-           "spread", "heat"]
-LEVELS_TEXT = "Wet: add -10, drop 100 255, tint 0x18203A 3, glint" + chr(10) + "Autumn: cycle 2 1023, shift 2, season" + chr(10) + "Glow: cycle 12 511, fold 255, glow 3" + chr(10) + "Burn: drop 4000 250, heat 3, when 250 255, spread 200, tint 0xFF6020 2, variant 0x181410 255" + chr(10)
+           "spread", "heat", "ask"]
+LEVELS_TEXT = "Wet: add -10, drop 100 255, tint 0x18203A 3, glint" + chr(10) + "Autumn: cycle 2 1023, shift 2, season" + chr(10) + "Glow: cycle 12 511, fold 255, glow 3" + chr(10) + "Burn: drop 4000 250, heat 3, when 250 255, spread 200, tint 0xFF6020 2, variant 0x181410 255" + chr(10) + "Rust: add 1, when 120 1, ask, tint 0x8A4A2A 3, variant 0x4A2416 2 | trigger: set 1, drop 4 2" + chr(10)
 LV = []
 prule = 0
 ltime = 0
@@ -1542,34 +1543,58 @@ def _levels_read(s):
     while len(LEVELS) > 1:
         LEVELS.pop()
         OPS.pop()
+        TRIG.pop()
+    return _levels_add(s)
+
+
+def _ops_of(s):
+    # a chain of ops from its text: op a b, op a b, ... -> [op, a, b, op, a, b ...]
+    ops = []
+    for one in s.split(","):
+        w = []
+        for x in one.split(" "):
+            if x != "":
+                w.append(x)
+        if len(w) > 0:
+            o = 1
+            while o < len(OPNAMES) and OPNAMES[o] != w[0]:
+                o = o + 1
+            if o < len(OPNAMES):
+                ops.append(o)
+                a = 0
+                b = 0
+                if len(w) > 1:
+                    a = _num(w[1])
+                if len(w) > 2:
+                    b = _num(w[2])
+                ops.append(a)
+                ops.append(b)
+    return ops
+
+
+def _levels_add(s):
+    # v3.4.67: a rule is a texture - an object of Engine's own memory (no object of the cabinet, nothing written):
+    # its name (the tag that chooses it), its ops, and its sockets after a | each - "Name: ops | trigger: ops". The
+    # socket trigger runs when the op ask meets a trigger that fired: its ops on W (set v, drop n v)
+    n = 0
     for line in s.replace("\r", "").split("\n"):
-        q = line.split(":")
+        parts = line.split("|")
+        q = parts[0].split(":")
         if len(q) == 2:
             name = q[0].replace(" ", "")
             if len(name) > 0 and name[0:1] != "#":
-                ops = []
-                for one in q[1].split(","):
-                    w = []
-                    for x in one.split(" "):
-                        if x != "":
-                            w.append(x)
-                    if len(w) > 0:
-                        o = 1
-                        while o < len(OPNAMES) and OPNAMES[o] != w[0]:
-                            o = o + 1
-                        if o < len(OPNAMES):
-                            ops.append(o)
-                            a = 0
-                            b = 0
-                            if len(w) > 1:
-                                a = _num(w[1])
-                            if len(w) > 2:
-                                b = _num(w[2])
-                            ops.append(a)
-                            ops.append(b)
                 LEVELS.append(name)
-                OPS.append(ops)
-    return len(LEVELS) - 1
+                OPS.append(_ops_of(q[1]))
+                tr = []
+                k = 1
+                while k < len(parts):
+                    sq = parts[k].split(":")
+                    if len(sq) == 2 and sq[0].replace(" ", "") == "trigger":
+                        tr = _ops_of(sq[1])
+                    k = k + 1
+                TRIG.append(tr)
+                n = n + 1
+    return n
 
 
 def _season(c, p):
@@ -1724,6 +1749,20 @@ def _spread(k, r, a):
     return 0
 
 
+def _trigger(tr, w):
+    # a texture's socket trigger: its ops on W - set v, drop n v (once in n: W becomes v)
+    i = 0
+    while i < len(tr):
+        o = tr[i]
+        if o == 2:
+            w = tr[i + 1]
+        elif o == 6:
+            if _rand() % tr[i + 1] == 0:
+                w = tr[i + 2]
+        i = i + 3
+    return w
+
+
 def _photon_live():
     # a company of the living photons: their T moved on by their rule's ops, a trigger where T crosses its mark,
     # what they show made again (no ray)
@@ -1771,6 +1810,10 @@ def _photon_live():
             elif o == 14:               # heat a: T grows by a once it is above 0 (a fire that has caught)
                 if T > 0 and T < 255:
                     T = T + a
+            elif o == 15:               # ask: when it fired, the texture's socket trigger says the new W
+                if fired == 1 and len(TRIG[r]) > 0:
+                    w = _trigger(TRIG[r], w)
+                    picture_dot(PP, 10, j, w)
             i = i + 3
         if T < 0:
             T = 0
@@ -2495,6 +2538,11 @@ def open(sw, sh):
         s = LEVELS_TEXT
         src = "built in"
     _log("[levels] " + str(_levels_read(s)) + " rules of the colour's levels (" + src + ")")
+    nt = 0
+    for tr in TRIG:
+        if len(tr) > 0:
+            nt = nt + 1
+    _log("[levels] the textures live in Engine's memory: " + str(nt) + " with a socket trigger (Name: ops | trigger: ops)")
     _show()
     asked = window_w()                  # (T05) pulled by its corner; a double click on its title makes it whole
     prev = 0

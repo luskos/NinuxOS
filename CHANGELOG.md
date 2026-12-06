@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.67** (5 December 2026)
+  - T126 Photon: the rules as textures in Engine's memory, with a socket trigger (op ask) - Rust on the barrel.
 - **v3.4.66** (5 December 2026)
   - T126 Photon: the light companies in asm (picture_light) - 20 to 50 FPS while the light is made.
 - **v3.4.65** (5 December 2026)
