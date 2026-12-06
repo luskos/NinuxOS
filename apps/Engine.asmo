@@ -1297,6 +1297,8 @@ shi = 0
 LEVELS = [""]
 OPS = [[]]
 TRIG = [[]]                             # v3.4.67: a texture's socket trigger (its ops on W), [] for none
+LIVEW = [[]]                            # v3.4.73: its socket live - ops on W every step
+VARW = [[]]                             # v3.4.73: its socket variant - [count, scale, patch]: W at the start
 NB = 0
 nbn = 0
 ltrig = 0
@@ -1308,7 +1310,7 @@ DIGU = "0123456789ABCDEF"
 # (T grows once above 0); the ops that colour: tint C k, glow k, season, glint, variant C W.
 OPNAMES = ["", "add", "set", "cycle", "fold", "shift", "drop", "when", "tint", "glow", "season", "glint", "variant",
            "spread", "heat", "ask"]
-LEVELS_TEXT = "Wet: add -10, drop 100 255, tint 0x18203A 3, glint" + chr(10) + "Autumn: cycle 2 1023, shift 2, season" + chr(10) + "Glow: cycle 12 511, fold 255, glow 3" + chr(10) + "Burn: drop 4000 250, heat 3, when 250 255, spread 200, tint 0xFF6020 2, variant 0x181410 255" + chr(10) + "Rust: add 1, when 120 1, ask, tint 0x8A4A2A 3, variant 0x4A2416 2 | trigger: set 1, drop 4 2" + chr(10)
+LEVELS_TEXT = "Wet: add -10, drop 100 255, tint 0x18203A 3, glint, variant 0xE8F4FF 1 | live: drop 30 0, drop 900 1" + chr(10) + "Autumn: cycle 2 1023, shift 2, season" + chr(10) + "Glow: cycle 12 511, fold 255, glow 3 | variant: count 4, scale 128, patch 2" + chr(10) + "Burn: drop 4000 250, heat 3, when 250 255, spread 200, tint 0xFF6020 2, variant 0x181410 255" + chr(10) + "Rust: add 1, when 120 1, ask, tint 0x8A4A2A 3, variant 0x4A2416 2 | trigger: set 1, drop 4 2" + chr(10)
 LV = []
 LVP = 0                                 # v3.4.70: what picture_live reads - the living photons' rows,
 OPSP = 0                                # the rules (a row a rule: how many ops, the ops, how many trigger ops, theirs),
@@ -1348,6 +1350,14 @@ def _sow(x, y, z, col, nx, ny, nz):
     picture_dot(PP, 7, pn, nz)
     picture_dot(PP, 8, pn, -1)
     picture_dot(PP, 9, pn, 0)
+    if prule > 0 and prule < len(VARW):
+        q = VARW[prule]
+        if len(q) == 3 and q[0] > 0:  # v3.4.73: the socket variant - W one of count, times scale, in patches
+            h = w
+            if q[2] > 0:
+                s = PS * q[2]
+                h = (_cell(x // s, y // s, z // s) >> 4) & 0xFFFF
+            w = (h % q[0]) * q[1]
     picture_dot(PP, 10, pn, w)
     picture_dot(PP, 11, pn, prule)
     picture_dot(PP, 12, pn, powner)
@@ -1662,6 +1672,8 @@ def _levels_read(s):
         LEVELS.pop()
         OPS.pop()
         TRIG.pop()
+        LIVEW.pop()
+        VARW.pop()
     return _levels_add(s)
 
 
@@ -1690,6 +1702,25 @@ def _ops_of(s):
     return ops
 
 
+def _var_of(s):
+    # v3.4.73: the socket variant - how a texture's photons differ from the start: count n (W one of n), scale k (W the
+    # one times k), patch s (photons within s spacings alike: in patches) -> [n, k, s]
+    v = [0, 1, 0]
+    for one in s.split(","):
+        w = []
+        for x in one.split(" "):
+            if x != "":
+                w.append(x)
+        if len(w) == 2:
+            if w[0] == "count":
+                v[0] = _num(w[1])
+            elif w[0] == "scale":
+                v[1] = _num(w[1])
+            elif w[0] == "patch":
+                v[2] = _num(w[1])
+    return v
+
+
 def _levels_add(s):
     # v3.4.67: a rule is a texture - an object of Engine's own memory (no object of the cabinet, nothing written):
     # its name (the tag that chooses it), its ops, and its sockets after a | each - "Name: ops | trigger: ops". The
@@ -1706,13 +1737,23 @@ def _levels_add(s):
                 LEVELS.append(name)
                 OPS.append(_ops_of(q[1]))
                 tr = []
+                lv = []
+                va = []
                 k = 1
                 while k < len(parts):
                     sq = parts[k].split(":")
-                    if len(sq) == 2 and sq[0].replace(" ", "") == "trigger":
-                        tr = _ops_of(sq[1])
+                    if len(sq) == 2:
+                        sk = sq[0].replace(" ", "")
+                        if sk == "trigger":
+                            tr = _ops_of(sq[1])
+                        elif sk == "live":
+                            lv = _ops_of(sq[1])
+                        elif sk == "variant":
+                            va = _var_of(sq[1])
                     k = k + 1
                 TRIG.append(tr)
+                LIVEW.append(lv)
+                VARW.append(va)
                 n = n + 1
     return n
 
@@ -1814,7 +1855,7 @@ def _live_pack():
     w = 2
     r = 0
     while r < len(OPS):
-        m = 2 + len(OPS[r]) + len(TRIG[r])
+        m = 3 + len(OPS[r]) + len(TRIG[r]) + len(LIVEW[r])
         if m > w:
             w = m
         r = r + 1
@@ -1833,6 +1874,12 @@ def _live_pack():
         i = 0
         while i < len(tr):
             picture_dot(OPSP, 2 + len(ops) + i, r, tr[i])
+            i = i + 1
+        lw = LIVEW[r]                   # v3.4.73: the socket live
+        picture_dot(OPSP, 2 + len(ops) + len(tr), r, len(lw) // 3)
+        i = 0
+        while i < len(lw):
+            picture_dot(OPSP, 3 + len(ops) + len(tr) + i, r, lw[i])
             i = i + 1
         r = r + 1
     if LST == 0:
@@ -2622,10 +2669,18 @@ def open(sw, sh):
         src = "built in"
     _log("[levels] " + str(_levels_read(s)) + " rules of the colour's levels (" + src + ")")
     nt = 0
-    for tr in TRIG:
-        if len(tr) > 0:
+    nlv = 0
+    nva = 0
+    qi = 0
+    while qi < len(TRIG):
+        if len(TRIG[qi]) > 0:
             nt = nt + 1
-    _log("[levels] the textures live in Engine's memory: " + str(nt) + " with a socket trigger (Name: ops | trigger: ops)")
+        if len(LIVEW[qi]) > 0:
+            nlv = nlv + 1
+        if len(VARW[qi]) > 0:
+            nva = nva + 1
+        qi = qi + 1
+    _log("[levels] the textures live in Engine's memory - sockets: " + str(nt) + " trigger, " + str(nlv) + " live, " + str(nva) + " variant (Name: ops | live: ops)")
     _show()
     asked = window_w()                  # (T05) pulled by its corner; a double click on its title makes it whole
     prev = 0

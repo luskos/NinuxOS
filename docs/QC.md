@@ -749,3 +749,6 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 ### v3.4.72 - T126 Photon: a model's shadow, a model chosen in the Inspector - tried in QEMU
 - [x] **Engine, Photon, Lighting**: the ship's shadow on the floor, the ship not dark on itself; PlayerCharacter, Mesh click: SM_ship (points) - a ship of its sizes; again: SM_Box.
   **Result:** OK in QEMU (-cpu max, 2 GB). To try on the Y520: the same.
+### v3.4.73 - T126 Photon: the texture sockets live and variant - tried in QEMU
+- [x] **Engine, Photon**: glints come and go over the wet floor (20 s apart: 131 of about 2800 bright dots in the same place); the pickup pulses in patches; console: sockets 1 trigger, 1 live, 1 variant.
+  **Result:** OK in QEMU (-cpu max, 2 GB). To try on the Y520: the same.

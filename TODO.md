@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.72 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.73 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1143,6 +1143,10 @@ the formats and the rest we shall think of later." So these three stand before t
   knows whose it is (a 13th of its row), so a model's boxes shade every photon but its own. Inspector, Mesh: a click
   goes from the box through the models of model_list (the build writes it) and back. Not yet: the triangle view
   (still the box), a model from Doom.
+  v3.4.73 (tried in QEMU): the sockets live and variant - `live: ops` on W every step (add, set, cycle, fold,
+  shift, drop; in asm, as the trigger's, which takes them all now), `variant: count n, scale k, patch s` - W at the
+  sowing: one of n, times k, alike within s spacings. Built in: the wet floor twinkles (live), the pickup glows in
+  patches (variant). Next: the textures in Hierarchy and saved with the scene, more levels (X, H) and alpha.
 
 - [ ] **T127. A memory "zipper" (the owner, 14 October 2026).** "Can a zipper go through the data of a bank and zip it,
   with a database of bit patterns written beforehand ... shortening the information would raise the MT/s." [Claude:
@@ -2297,6 +2301,12 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.73** **T126 Photon: the texture sockets live and variant (tried in QEMU).** A texture's line takes two more sockets after
+a |: `live: ops` - ops on W every step (add, set, cycle, fold, shift, drop; the trigger's socket can use them all
+now too), run in asm by picture_live; `variant: count n, scale k, patch s` - how its photons differ from the start
+(W one of n, times k; within s spacings alike, in patches), set when they are sown. Built in: the wet floor
+twinkles (live: drop 30 0, drop 900 1 with the colour op variant - a few photons bright for a moment), the pickup
+glows in patches (variant: count 4, scale 128, patch 2 - four phases of its pulse). The console counts the sockets.
 - [ ] **v3.4.72** **T126 Photon: a model's shadow, a model chosen in the Inspector (tried in QEMU).** obj_points.py also makes the
 model of a few boxes (the cells its points touch, filled from bottom to top and joined; the ship: 12) - Photon tries
 the sun's rays against them, so the model throws its shadow. A photon knows whose it is now (a 13th of its row), and
@@ -6302,7 +6312,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.72):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.73):
+      217. (v3.4.73) Engine, Photon: bright glints come and go over the wet floor; the green pickup pulses in patches, not as
+one. Console: "[levels] ... sockets: 1 trigger, 1 live, 1 variant".
       216. (v3.4.72) Engine, Photon, Lighting on: the ship throws a shadow on the floor, and is not dark on itself. Select a box
 (PlayerCharacter), click its Mesh: SM_ship (points) - the box becomes a ship of its sizes; again: SM_Box.
       215. (v3.4.71) Engine, Photon: a ship stands in the scene (Hierarchy: Ship; Inspector, Mesh: SM_ship (points)) - grey hull,

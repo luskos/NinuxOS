@@ -1300,10 +1300,10 @@ sys_picture_light:
         ret
 ; v3.4.70 (T126, Photon): the living photons' levels in one call - (points, lv, ops, st, nb). points: the photons
 ; (as picture_light's). lv: a picture 1 wide, the living photons' rows. ops: a row a rule - how many ops, the ops (op,
-; a, b), how many trigger ops, the trigger's (its socket). st: time, seed, triggers so far, how many in lv, the
+; a, b), how many trigger ops, the trigger's (its socket), how many live ops, live's (v3.4.73). st: time, seed, triggers so far, how many in lv, the
 ; company, colour only (the seed and the triggers written back). nb: the true neighbours (8 a living photon), or 0.
 ; Every fourth from the company: T moved on by the rule's ops (add, set, cycle, fold, shift, drop, when, spread, heat,
-; ask), then what it shows: its base in its light through the colour ops (tint, glow, season, glint, variant) - word
+; ask; then the socket live on W), then what it shows: its base in its light through the colour ops (tint, glow, season, glint, variant) - word
 ; for word the program's _photon_live and _level. Colour only: every photon of lv whose row is of the company (j & 3),
 ; only its colour made again.
 sys_picture_live:
@@ -1516,6 +1516,7 @@ sys_picture_live:
         dec r15
         jnz .op
 .ops_done:
+        call .alive                     ; v3.4.73: the socket live, every step
         test r13, r13
         jns .t_low
         xor r13d, r13d
@@ -1594,51 +1595,95 @@ sys_picture_live:
         jb .spread_one
 .spread_out:
         ret
-.ask:                                   ; the rule's socket trigger on W: set v, drop n v
+.ask:                                   ; the rule's socket trigger on W (when the rule's trigger fired)
         mov rsi, [rbp + 168]
         movsxd rax, dword [rsi]
         imul rax, 12
-        add rax, 4                      ; past the ops: how many trigger ops
+        add rax, 4                      ; past the ops: the trigger's
+        jmp .wops
+.alive:                                 ; v3.4.73: the socket live on W - every step
+        mov rsi, [rbp + 168]
+        movsxd rax, dword [rsi]
+        imul rax, 12
+        add rax, 4
         lea rdx, [rax + 4]
         cmp rdx, [rbp + 48]
-        ja .ask_out
+        ja .wops_out
+        movsxd rdx, dword [rsi + rax]   ; how many trigger ops
+        test rdx, rdx
+        js .wops_out
+        imul rdx, 12
+        lea rax, [rax + rdx + 4]        ; past the trigger's: live's
+.wops:                                  ; (rax: where a socket's count lies in the rule's row): its ops on W - add a,
+        lea rdx, [rax + 4]              ; set a, cycle a m ((time a) & m), fold m, shift s, drop n v
+        cmp rdx, [rbp + 48]
+        ja .wops_out
+        mov rsi, [rbp + 168]
         add rsi, rax
         movsxd r9, dword [rsi]
         test r9, r9
-        jle .ask_out
+        jle .wops_out
         mov rdx, r9
         imul rdx, 12
         add rdx, rax
         add rdx, 4
         cmp rdx, [rbp + 48]
-        ja .ask_out
+        ja .wops_out
         add rsi, 4
         mov rdi, [rbp + 128]
-.ask_op:
+.wop:
         mov eax, [rsi]
         movsxd rcx, dword [rsi + 4]
+        movsxd rdx, dword [rsi + 8]
+        cmp eax, 1
+        jne .wop_set
+        add rdi, rcx
+        jmp .wop_next
+.wop_set:
         cmp eax, 2
-        jne .ask_drop
+        jne .wop_cycle
         mov rdi, rcx
-        jmp .ask_next
-.ask_drop:
+        jmp .wop_next
+.wop_cycle:
+        cmp eax, 3
+        jne .wop_fold
+        mov rax, [rbp + 72]
+        imul rax, rcx
+        and rax, rdx
+        mov rdi, rax
+        jmp .wop_next
+.wop_fold:
+        cmp eax, 4
+        jne .wop_shift
+        cmp rdi, rcx
+        jle .wop_next
+        lea rax, [rcx + rcx + 1]
+        sub rax, rdi
+        mov rdi, rax
+        jmp .wop_next
+.wop_shift:
+        cmp eax, 5
+        jne .wop_drop
+        sar rdi, cl
+        jmp .wop_next
+.wop_drop:
         cmp eax, 6
-        jne .ask_next
+        jne .wop_next
         test rcx, rcx
-        jle .ask_next
+        jle .wop_next
         call .rand
         xor edx, edx
         div rcx
         test rdx, rdx
-        jnz .ask_next
+        jnz .wop_next
         movsxd rdi, dword [rsi + 8]
-.ask_next:
+.wop_next:
         add rsi, 12
         dec r9
-        jnz .ask_op
+        jnz .wop
         mov [rbp + 128], rdi
         mov [rbx + 40], edi
-.ask_out:
+.wops_out:
         ret
 .shade:                                 ; (edx colour, r8 light) -> eax: each channel times the light / 1024, 255 at most
         mov dword [rbp + 184], 0
