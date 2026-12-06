@@ -13393,7 +13393,11 @@ sentinel_put_gate:
 ; ob_call: on to the multiplexer (L_56d21)
 mux_ob_call_gate:
         cmp byte [rel ext_ok],0x0
+%ifdef PLAIN_KERNEL
         jnz near L_56d21
+%else
+        jnz near own_call_road          ; v3.4.69 (T200): with ownpages too (New.kasm)
+%endif
         mov rax,rdi
         retq
 

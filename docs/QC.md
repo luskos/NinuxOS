@@ -737,3 +737,6 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 ### v3.4.68 - the kernel draws smooth letters (deskoff's) - tried in QEMU
 - [x] **The shell**: `help` - the letters smooth, the columns as before; the desk's letters as before; the log says the kernel draws smooth letters.
   **Result:** OK in QEMU (-cpu max, 2 GB). To try on the Y520: the shell, the boot's words, the classic letters in Settings.
+### v3.4.69 - T200: a started program calls another program's socket (ownpages on) - tried in QEMU
+- [x] **Engine -> a test object, figlet**: 2 and 1 with ownpages on and off (before: -1 on); Engine, Aparathus, Npad, Solitaire, Base - no refusal, no fault.
+  **Result:** OK in QEMU (-cpu max, 2 GB). To try on the Y520: programs as usual; the serial log with no refusals.

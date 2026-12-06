@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.69** (5 December 2026)
+  - T200 done: a started program calls another's socket with ownpages on (the handle kept at the door, the copy road).
 - **v3.4.68** (5 December 2026)
   - The kernel draws smooth letters (face 0 of `letters`, as deskoff); T200 written (ob_call from a started program).
 - **v3.4.67** (5 December 2026)

@@ -1242,6 +1242,9 @@ door_object:                            ; rdi = the object: its head (16 bytes),
         push rcx
         push rdx
         push rsi
+        mov rax,rdi                     ; v3.4.69 (T200): a handle (not in its pages at all) asked of the cabinet
+        call memory_user_ok             ; quietly - memory_pages_ok says "refused" of every page it does not find
+        jz near door_object_cab
         mov esi,16
         call memory_pages_ok
         jz near door_object_cab         ; v3.4.57 (T70): not in its pages - one the cabinet has loaded?
@@ -8581,8 +8584,11 @@ own_reopen_out:
         retq
 
 handle_ok:                              ; stands for: call memory_user_ok at the door (rax = an address it was given,
-        call memory_user_ok             ; r11 = the door) -> ZF 0: let through. The program's own memory, as before; and an
-        jnz near handle_ok_ret          ; object the cabinet has loaded where the address is only a handle the kernel
+        push rax                        ; v3.4.69 (T200): the address kept - memory_user_ok gives 0 back when it says no,
+        call memory_user_ok             ; and the handle below was compared with that 0: never an object of the cabinet
+        pop rax                         ; (pop keeps the flags)
+        jnz near handle_ok_ret          ; r11 = the door) -> ZF 0: let through. The program's own memory, as before; and an
+                                        ; object the cabinet has loaded where the address is only a handle the kernel
         cmp rax,rdi                     ; reads: the first value of META (14), a call (15, 16), META's lines (25); the
         jne near handle_ok_rsi          ; second of the programs function (35) to open a program (0) or to copy (0x37,
         cmp r11,14                      ; 0x38). Never where the kernel writes.
@@ -14140,4 +14146,118 @@ sm_next:
         pop rcx
         pop rbx
 sm_ret:
+        retq
+
+; ---- v3.4.69 (T200): a started program calls another program's socket --------------------------------------------
+; With `ownpages on` (switches turns it on at the start) a program's own tables close the cabinet to it - and the code
+; of a socket it called (figlet, any object's) lay in the cabinet: the call ran into closed pages in ring 3 and came
+; back -1, with nothing said; from the desk (task 0, the kernel's tables) the same call answered. The multiplexer had
+; the road already - a fresh copy of the object in the program's own memory, its code open to be run there
+; (mux_object_fresh, kept in the task's table of 16) - but took it only when programs run on every core. Now it is
+; taken when ownpages is on as well. mux_ob_call_gate comes here instead of L_56d21 (the same jump, the same bytes);
+; the road is L_56d21's, word for word, but for that one test.
+own_call_road:
+        mov rax,rdi
+        cmp byte [rel mux_on],0x0
+        jz near own_road_e7e
+        cmp byte [rel d_564a8],0x0
+        jne near own_road_go             ; every core: the road as it was
+        cmp byte [rel own_on],0x0
+        je near own_road_e7e                 ; one core, ownpages off: the object as it is (as before)
+own_road_go:
+        push rbx
+        push r12
+        push r13
+        mov r12,rdi
+        mov rdi,[rel mux_turn_of]
+        cmp rdi,0x1
+        jl near own_road_e76
+        cmp rdi,0x8
+        jnc near own_road_e76
+        call mux_task
+        mov rbx,rax
+        cmp qword [rbx],0x1
+        jnz near own_road_e76
+        mov rax,[rbx+0x160]
+        test rax,rax
+        jz near own_road_e76
+        cmp r12,rax
+        jc near own_road_d98
+        lea rdx,[rax+ARENA_SIZE]
+        cmp r12,rdx
+        jc near own_road_e76            ; in its own memory: itself, as it is
+
+own_road_d98:
+        cmp r12,0x100000
+        jc near own_road_e76
+        cmp qword [r12+0x28],0x0
+        jz near own_road_e76
+        mov r13,[rbx+0x1b0]
+        test r13,r13
+        jnz near own_road_dee
+        mov rdi,[rbx+0x160]
+        mov esi,0x100
+        call mux_program_memory
+        test rax,rax
+        jz near own_road_e76
+        mov r13,rax
+        mov rdi,rax
+        xor eax,eax
+        mov ecx,0x20
+        rep stosq
+        mov [rbx+0x1b0],r13
+
+own_road_dee:
+        xor ecx,ecx
+
+own_road_df0:
+        cmp ecx,0x10
+        jnc near own_road_e76
+        mov rax,[r13+0x0]
+        test rax,rax
+        jz near own_road_e15
+        cmp rax,r12
+        jz near own_road_e0f
+        add r13,0x10
+        inc ecx
+        jmp near own_road_df0
+
+own_road_e0f:
+        mov rax,[r13+0x8]
+        jmp near own_road_e79
+
+own_road_e15:
+        mov rdi,r12
+        call ob_number_of
+        cmp rax,0xffffffffffffffff
+        jz near own_road_e76
+        push qword [rel d_56490]
+        mov [rel d_56490],rbx
+        mov rdi,rax
+        mov rsi,r12
+        call mux_object_fresh
+        pop qword [rel d_56490]
+        test rax,rax
+        jz near own_road_e76
+        mov [r13+0x0],r12
+        mov [r13+0x8],rax
+        push rax
+        lea rdi,[rel d_56ff4]
+        call api_log
+        lea rdi,[rbx+0x120]
+        call api_log
+        lea rdi,[rel d_153bf]
+        call api_log
+        pop rax
+        jmp near own_road_e79
+
+own_road_e76:
+        mov rax,r12
+
+own_road_e79:
+        pop r13
+        pop r12
+        pop rbx
+
+own_road_e7e:
         retq
