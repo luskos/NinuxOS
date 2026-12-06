@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.83** (6 December 2026)
+  - The carry-in: the user's things from the build into the store (not the cabinet), checked by SHA-256; the stylized hero; Engine's Demo: hero.
 - **v3.4.82** (5 December 2026)
   - T206 (d): the light bounced once, baked into the photons (picture_bake, asm), kept till the scene changes.
 - **v3.4.81** (5 December 2026)

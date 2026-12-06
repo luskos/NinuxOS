@@ -559,6 +559,57 @@ def main():
             said, line = add_object(img, tables, st, nm, visuals)
             changed.append('the look %s, in the drawer visuals: %s' % (label, said))
             added.append(line)
+    # v3.4.83 (T154, the owner: "the user's files do not use the cabinet"): the CARRY-IN. What assets/carry.txt names
+    # for the user (a line: drawer \t path \t how \t source...; how: fbx - a model made of an FBX and its textures by
+    # tools/fbx_points.py, or file - the bytes as they are) lies plain behind the texts (CARRY_AT, kernel/New.kasm), in
+    # parts of 512 KB (PATH.0, .1 ...); the cabinet keeps only its list, carry_list - drawer, path, kind, sector,
+    # length, SHA-256 - signed with the system. The keeper takes each into its program's drawer of the store once.
+    # A source that is not here (the FBX stays outside git) is left out.
+    global carry_blob
+    carry_blob = b''
+    carry_src = os.path.join(ROOT, 'assets', 'carry.txt')
+    if os.path.isfile(carry_src):
+        sys.path.insert(0, os.path.join(ROOT, 'tools'))
+        lines, blob = [], bytearray()
+        for ln in open(carry_src, encoding='utf-8'):
+            f = ln.rstrip('\r\n').split('\t')
+            if not ln.strip() or ln.startswith('#') or len(f) < 4:
+                continue
+            drawer, path, how = f[0], f[1], f[2]
+            src = os.path.join(ROOT, f[3])
+            if not os.path.isfile(src):
+                print('build: the carry-in %s/%s left out - %s is not here' % (drawer, path, f[3]))
+                continue
+            if how == 'fbx':
+                st = os.stat(src)
+                cache = os.path.join(ROOT, 'build', 'cache', 'carry_%s_%d_%d.pts' % (path.replace('/', '_'), st.st_size, int(st.st_mtime)))
+                if os.path.isfile(cache):
+                    data = open(cache, 'rb').read()
+                else:
+                    import fbx_points
+                    skip = tuple(s for s in (f[5] if len(f) > 5 else '').split(',') if s)
+                    data = fbx_points.pack(src, os.path.join(ROOT, f[4]), skip)[0]
+                    os.makedirs(os.path.dirname(cache), exist_ok=True)
+                    open(cache, 'wb').write(data)
+                kind = 'points'
+            else:
+                data = open(src, 'rb').read()
+                kind = 'data'
+            for k in range(0, max(1, (len(data) + 524287) // 524288)):
+                part = data[k * 524288:(k + 1) * 524288]
+                at = len(blob) // SECTOR
+                blob += part + bytes((-len(part)) % SECTOR)
+                lines.append('%s\t%s.%d\t%s\t%d\t%d\t%s' % (drawer, path, k, kind, at, len(part), hashlib.sha256(part).hexdigest()))
+            changed.append('the carry-in: %s/%s, %d bytes in %d parts (behind the texts, not in the cabinet)'
+                           % (drawer, path, len(data), (len(data) + 524287) // 524288))
+        listing = ('NXCARRY1\n' + ''.join(x + '\n' for x in lines)).encode()
+        visuals = drawer_named(img, tables, 'visuals') or project_drawer(img, tables, b'visuals')
+        thing = make_object(listing, ['type:text', 'name:carry_list', 'kind:text', 'label:Carry-in',
+                                      'data:what the build carries in for the user (behind the texts), a line a part',
+                                      'desktop:no', 'made:build_disk.py'], level=5)
+        said, line = add_object(img, tables, thing, 'carry_list', visuals)
+        added.append(line)
+        carry_blob = bytes(blob)
     # v3.4.71 (T126): a model (.obj) as a cloud of points for Engine's Photon - the object model_NAME (tools/obj_points.py)
     models = sorted(glob.glob(os.path.join(ROOT, 'assets', 'models', '*.obj')))
     if models:
@@ -788,6 +839,11 @@ def main():
     if texts:                                   # v3.1.97 (the owner: "backed up in the build itself"): 64 MB in,
         import source_container                 # behind the database's place
         img = source_container.into_image(img, texts)
+    if carry_blob:                              # v3.4.83: the carry-in, behind the texts' 64 MB (kernel: CARRY_AT)
+        carry_at = 262144 * SECTOR
+        if len(img) > carry_at:
+            sys.exit('build: the texts reach past 128 MB, where the carry-in lies (kernel/New.kasm, CARRY_AT)')
+        img = bytearray(img) + bytes(carry_at - len(img)) + carry_blob
     with open(a.out, 'wb') as f:
         f.write(img)
     try:                                    # the whole source goes with every build

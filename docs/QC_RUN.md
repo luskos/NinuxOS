@@ -197,6 +197,10 @@ docs/QC.md, събрани по **програма** (не по версия) и
    застане, подът около белия кораб и сенките стават малко по-светли, до цветните стени - леко в цвета им.
    Settings → Bounce light я спира. Profiler: ред "bounce light" - baked 32 of 32.  →
 
+2.11ю **Героинята от store-а** [v3.4.83] - на флашка над 4 GB: Engine, File → Demo: hero. Първия път малко чака
+   (пазителят прибира героинята в store-а); в конзолата "2 things the build carried in" и "girl: from the store".
+   Героинята стои на пиедестала, камерата обикаля около нея. Втори старт: веднага, без "carried in".  →
+
 2.12 **`switches`** [v3.4.43, T82] - три нови реда: IBPB, STIBP, SSBD (има ли ги процесорът, ON / off). `switches
    leaks` - STIBP и SSBD стават ON (където ги има), `switches leaks off` - off. Нищо не спира.  →
 

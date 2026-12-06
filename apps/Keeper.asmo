@@ -162,6 +162,64 @@ def _keep(d, whole, name):
     return "no\nnot kept (no room)"
 
 
+def _carry(d, who, whole):
+    # v3.4.83 (the carry-in, kernel/New.kasm hw 41 - 42): what the build brought for the program that asks - the
+    # lines of the cabinet's `carry_list` whose drawer is its name - taken into its drawer, each checked against its
+    # SHA-256, kept as "NXCARRY1 length sha256" and its bytes two hex letters each (the store keeps texts), then wiped
+    # from the carry-in. Taken once: PATH.carried keeps the SHA-256; a newer build's thing (another sum) comes again.
+    if whole:
+        return "no\nthe carry-in is taken by each program for its own drawer"
+    n = hw_text(37, "carry_list")
+    if n <= 0:
+        return "ok\n0 0"
+    s = ""
+    i = 0
+    while i < n:
+        c = hw(38, i, 0, 0)
+        if c <= 0:
+            c = 1
+        s = s + chr(c)
+        i = i + 1
+    k = s.find("NXCARRY1\n")
+    if k < 0:
+        return "ok\n0 0"
+    carried = 0
+    present = 0
+    for ln in s[k + 9:].split("\n"):
+        f = ln.split("\t")
+        if len(f) < 6 or f[0] != who:
+            continue
+        full = who + "/" + f[1]
+        sm = f[5][0:64]
+        if st_load(d, full + ".carried") == sm:
+            present = present + 1
+            continue
+        nb = int(f[4])
+        at = int(f[3])
+        if hw(41, at, nb, 0) != nb:
+            return "no\nthe carry-in could not be read: " + f[1]
+        got = ""
+        i = 0
+        while i < 64:
+            got = got + chr(hw(39, i, 0, 0))
+            i = i + 1
+        if got != sm:
+            log("[keeper] the carry-in of " + who + " is not what the build put: refused")
+            return "no\nthe carry-in is not what the build put: refused (" + f[1] + ")"
+        out = []
+        i = 0
+        while i < nb:
+            b = hw(38, i, 0, 0)
+            out.append(HEX[b // 16] + HEX[b % 16])
+            i = i + 1
+        if not st_save(d, full, "NXCARRY1 " + str(nb) + " " + sm + "\n" + "".join(out), f[2]):
+            return "no\nnot kept (no room)"
+        st_save(d, full + ".carried", sm, "text")
+        hw(42, at, (nb + 511) // 512, 0)
+        carried = carried + 1
+    return "ok\n" + str(carried) + " " + str(present)
+
+
 def _start(d, whole, path):
     # v3.3.22: a program kept in the store started from it, with a user's rights (the kernel checks its SHA-256)
     if not whole:
@@ -256,6 +314,8 @@ def _answer(q):
         return "no\nheld: too many things written or dropped in a minute - wait, or the user takes the store a step back"
     if what in HANDING:
         return _handing(d, who, whole, what, [path, kind], text)
+    if what == "carry":
+        return _carry(d, who, whole)
     if what == "keep":
         return _keep(d, whole, path)
     if what == "start":

@@ -1,0 +1,4 @@
+# v3.4.83 (T154): what the build carries in for the user - it goes to the store (the keeper takes it into the
+# drawer named first), never to the cabinet. A line: drawer TAB path TAB how (fbx / file) TAB source [TAB textures TAB skip]
+# - paths from the project's root; a source that is not here is left out (temp_stylized/ stays outside git).
+engine	models/girl	fbx	temp_stylized/source/HPGIRLIDLE.fbx	temp_stylized/textures	Plane

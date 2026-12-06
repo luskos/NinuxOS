@@ -777,3 +777,8 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 ### v3.4.82 - T206 (d): the bounced light baked into the photons - tried in QEMU
 - [x] **Engine, Photon light**: the bake runs over 32 frames after the light, then 100 FPS as before (50 in some runs - the same with it off: QEMU's noise). A test copy with the bounce strong and the exposure off showed the floor around the white ship lit from it; Settings - Bounce light off (the console says so) takes it away.
   **Result:** OK in QEMU (-cpu max, 2 GB). The bounce at its released strength is soft (shadows a little lighter, colour from near walls). To try on the Y520: how long the bake takes.
+### v3.4.83 - the carry-in (the user's things into the store, not the cabinet), the hero, Demo: hero
+- [x] **Build**: assets/carry.txt - the hero made of the FBX and its textures (23 942 points, 766 448 bytes, 2 parts) behind the texts at 128 MB, only `carry_list` in the cabinet; the image 135 MB.
+- [x] **Engine, File - Demo: hero**: the scene (stand, orbs Glow and Pulse, pillars Rust and Autumn, wet floor), Photon on, the eye round her, 100 FPS; with no model in the store the ship stands in her place (seen).
+- [ ] **The store's way** (keeper `carry`, kernel hw 41 - 42, Engine loading from the store): NOT seen - in QEMU the store gives 0 sectors (the size of the disk the kernel takes from the loader is the image's, not the disk's) also without this change. To try on the stick (more than 4 GiB).
+  **Result:** the build and the demo OK in QEMU; the carry into the store to be seen on the stick.

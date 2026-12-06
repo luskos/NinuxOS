@@ -11372,6 +11372,116 @@ hw_keeper_sum_end:
         xor eax,eax
         retq
 
+;; v3.4.83 (T154, the owner: "the user's files do not use the cabinet - they go to the rest of the disk, the database
+;; of objects"): the CARRY-IN. What the build brings for the user (a model, a picture - never the system's) lies plain
+;; in a stretch of its own, from CARRY_AT sectors past the start of the system (behind the texts' 64 MB) up to the
+;; whole container at 1 GiB; the cabinet holds only its list, `carry_list` (drawer, path, kind, sector, length,
+;; SHA-256 - checked by the Sentinel with the system). The keeper (apps/Keeper.asmo, `carry`) takes into the store
+;; the things of the program that asks, each checked against its SHA-256, and wipes them here. Only while it runs.
+CARRY_AT equ 262144
+CARRY_END equ 2097152
+
+hw_carry_read:                          ; hw 41: rsi = a sector of the carry-in, rdx = how many bytes -> them, read into
+        cmp byte [rel keeper_on],0x0    ; the keeper's object room with their SHA-256 (hw 38, 39 read them); -1: not
+        je near hw_keeper_none
+        push rbx
+        push r12
+        push r13
+        mov qword [rel keeper_obj_len],0
+        mov r12,rsi
+        mov r13,rdx
+        test r13,r13
+        jz hw_carry_no
+        cmp r13,KEEPER_OBJECT_MAX
+        ja hw_carry_no
+        lea rbx,[r13+511]
+        shr rbx,9                       ; its sectors
+        mov rax,r12
+        add rax,rbx
+        jc hw_carry_no
+        cmp rax,CARRY_END - CARRY_AT
+        ja hw_carry_no
+        call hw_carry_room
+        test rax,rax
+        jz hw_carry_no
+        mov rdi,r12
+        add rdi,[rel table_sector]
+        add rdi,CARRY_AT - 481
+        mov rsi,rax
+        mov rdx,rbx
+        xor ecx,ecx
+        call disk_io
+        test eax,eax
+        jz hw_carry_no
+        mov [rel keeper_obj_len],r13
+        mov rdi,[rel keeper_obj]
+        mov rsi,r13
+        lea rdx,[rel keeper_obj_sum]
+        call sha256
+        mov rax,r13
+        pop r13
+        pop r12
+        pop rbx
+        retq
+hw_carry_no:
+        mov rax,-1
+        pop r13
+        pop r12
+        pop rbx
+        retq
+
+hw_carry_room:                          ; rax = the keeper's object room (taken once, as hw 37 takes it); 0: none
+        mov rax,[rel keeper_obj]
+        test rax,rax
+        jnz hw_carry_room_out
+        mov edi,KEEPER_OBJECT_MAX + 512
+        call kpool_alloc
+        mov [rel keeper_obj],rax
+hw_carry_room_out:
+        retq
+
+hw_carry_wipe:                          ; hw 42: rsi = a sector of the carry-in, rdx = how many (1 .. 4096) -> them,
+        cmp byte [rel keeper_on],0x0    ; written over with noughts once taken into the store; -1: not
+        je near hw_keeper_none
+        push rbx
+        push r12
+        push r13
+        mov qword [rel keeper_obj_len],0
+        mov r12,rsi
+        mov r13,rdx
+        test r13,r13
+        jz hw_carry_no
+        cmp r13,KEEPER_OBJECT_MAX / 512
+        ja hw_carry_no
+        mov rax,r12
+        add rax,r13
+        jc hw_carry_no
+        cmp rax,CARRY_END - CARRY_AT
+        ja hw_carry_no
+        call hw_carry_room
+        test rax,rax
+        jz hw_carry_no
+        mov rbx,rax
+        mov rdi,rbx
+        mov rcx,r13
+        shl rcx,9
+        xor eax,eax
+        rep stosb
+        mov rdi,r12
+        add rdi,[rel table_sector]
+        add rdi,CARRY_AT - 481
+        mov rsi,rbx
+        mov rdx,r13
+        mov ecx,1
+        call disk_io
+        test eax,eax
+        jz hw_carry_no
+        mov rax,r13
+        pop r13
+        pop r12
+        pop rbx
+        retq
+
 ;; v3.3.22 (T154 step 5b, second half): a program kept in the store STARTED FROM IT, with a user's rights. The keeper
 ;; (apps/Keeper.asmo, `start`) hands the kernel the program as the store keeps it - "NAME\nSHA256\nHEX" - and the
 ;; kernel makes it a task as the programs function makes one for an object of the cabinet (L_561a4), but:
@@ -12864,7 +12974,7 @@ lolz_files_same:
         retq
 
 hw_service:
-        cmp rdi,40
+        cmp rdi,42
         ja hw_nothing
         lea rax,[rel hw_jumps]
         jmp [rax+rdi*8]
@@ -13142,6 +13252,7 @@ hw_jumps:
         dq hw_keeper_note, hw_keeper_notes                                  ; 35 - 36 (v3.3.20, T154 5b: what is handed to whom)
         dq hw_keeper_object, hw_keeper_byte, hw_keeper_sum                  ; 37 - 39 (v3.3.21, T154 5b: a program kept in the store)
         dq hw_store_start                                                   ; 40 (v3.3.22, T154 5b: a program started from the store)
+        dq hw_carry_read, hw_carry_wipe                                     ; 41 - 42 (v3.4.83, T154: the carry-in)
 hw_table:
         times 44 dq 0
 hw_tabs:

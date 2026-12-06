@@ -35,3 +35,5 @@ build/carry/ninux_play.*
 build/carry/ninux_dual.*
 # v3.2.34+: QEMU logs over GitHub's 100 MB limit stay on this PC
 build/seed/xtensa/q.log
+# v3.4.83: the owner's assets for the carry-in (assets/carry.txt) - the user's, outside git
+temp_stylized/

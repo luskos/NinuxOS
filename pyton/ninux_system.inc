@@ -2213,6 +2213,47 @@ sys_picture_bake:
         pop rbp
         pop rbx
         ret
+; v3.4.83 (the carry-in): a text of hex letters, two a byte, written into a picture's own memory from byte `at` (its
+; head of 16 bytes counted: a model's DATA as tools/obj_points.py makes it) - till a letter that is not hex, or the
+; picture's end. -> how many bytes.
+sys_picture_hex:                        ; (picture, text, at)
+        mov r8, [rdi]
+        imul r8, [rdi + 8]
+        lea r8, [r8 * 4 + 16]           ; its size
+        mov rcx, rdx
+        xor eax, eax
+.next:
+        cmp rcx, r8
+        jae .out
+        movzx r9d, byte [rsi]
+        sub r9d, '0'
+        cmp r9d, 9
+        jbe .h1
+        movzx r9d, byte [rsi]
+        sub r9d, 'a'
+        cmp r9d, 5
+        ja .out
+        add r9d, 10
+.h1:
+        movzx r10d, byte [rsi + 1]
+        sub r10d, '0'
+        cmp r10d, 9
+        jbe .h2
+        movzx r10d, byte [rsi + 1]
+        sub r10d, 'a'
+        cmp r10d, 5
+        ja .out
+        add r10d, 10
+.h2:
+        shl r9d, 4
+        or r9d, r10d
+        mov [rdi + rcx], r9b
+        inc rcx
+        inc rax
+        add rsi, 2
+        jmp .next
+.out:
+        ret
 ; v3.4.70 (T126, Photon): the living photons' levels in one call - (points, lv, ops, st, nb). points: the photons
 ; (as picture_light's). lv: a picture 1 wide, the living photons' rows. ops: a row a rule - how many ops, the ops (op,
 ; a, b), how many trigger ops, the trigger's (its socket), how many live ops, live's (v3.4.73). st: time, seed, triggers so far, how many in lv, the

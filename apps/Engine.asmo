@@ -73,7 +73,7 @@ TABS = ["Scene", "Game", "Blueprint", "Profiler"]
 FIELDS = ["Position X", "Position Y", "Position Z", "Rotation", "Scale X", "Scale Y", "Scale Z"]
 UPS = ["Native", "Upscale 2x", "Upscale 3x", "Temporal 2x"]
 MENUS = ["File", "Edit", "GameObject", "Component", "Window", "Help", "Play", "Pause", "Stop", "Build", "Cook", "Settings"]
-ITEMS = [["New scene", "Open", "Save", "Revert", "-", "Export FBX*", "Import FBX*"],
+ITEMS = [["New scene", "Open", "Save", "Revert", "Demo: hero", "-", "Export FBX*", "Import FBX*"],
          ["Undo", "Redo*", "-", "Duplicate", "Delete", "-", "Preferences*"],
          ["Box", "Light", "Camera", "Trigger volume", "-", "Sphere*", "Character*", "Group into folder*"],
          ["Add collider*", "Add rigid body*", "Add script*", "Add audio source*", "Add particle system*", "-",
@@ -1443,6 +1443,12 @@ SL = 0                                  # the soft light's picture: the rays
 # worked out), the photons give one another their shown colour as light (picture_bake, asm) - a slice a frame, BSL
 # slices; then the light is worked out again with it. Kept in the photons (their 17th) till the scene changes; the
 # eye moving keeps it. Settings: Bounce light.
+# v3.4.83: File - Demo: hero - the owner's stylized hero (assets/models/girl.fbxsrc) on a stand, shown by all of
+# Photon: the sky by the sun, exposure, bloom, soft shadows, ambient occlusion, the bounce, living textures; the eye
+# goes round her (moving the eye costs nothing - turning her would sow her photons anew every step)
+demo = 0
+demo_t = 0
+demo_yaw = 0
 bounce_on = 1
 bdone = 0                               # the slices baked
 BSL = 32                                # in how many slices (frames)
@@ -1601,9 +1607,58 @@ def _sow_face(i, ax, sg, nx, ny, nz, col):
 
 
 powner = 0                              # v3.4.72: whose the photons sown now are (the object's number + 1)
+HEXV = "0123456789abcdef"
+carry_asked = 0                         # v3.4.83: the keeper asked once a run for what the build carried in
 MLIST = []                              # v3.4.72: "" (the box), then the models of the object model_list
 MODN = []                               # v3.4.71: the models read, by name
 MODP = []                               # their clouds (0: no such object)
+
+
+def _hexq(s, at):
+    # the number of 4 bytes (little end first) whose hex letters begin at s[at]
+    v = 0
+    j = 3
+    while j >= 0:
+        v = v * 256 + HEXV.find(s[at + 2 * j]) * 16 + HEXV.find(s[at + 2 * j + 1])
+        j = j - 1
+    return v
+
+
+def _store_model(name):
+    # v3.4.83 (the owner: the user's things live in the store, not in the cabinet): the build carries a model in
+    # (assets/carry.txt) - the keeper takes it into Engine's drawer once, checked by its SHA-256 - as models/NAME.0,
+    # .1 ... (512 KB each, hex): row 0's head says how big; the parts are written into a picture as they come
+    global carry_asked
+    if carry_asked == 0:
+        carry_asked = 1
+        a = store_ask("carry\t\t\n")
+        if a[0:3] == "ok\n":
+            f = a[3:].split(" ")
+            if len(f) >= 2 and f[0] != "0":
+                _log("[models] " + f[0] + " things the build carried in, taken into Engine's drawer of the store")
+        else:
+            _log("[models] the store: " + a[3:])
+    M = 0
+    off = 0
+    k = 0
+    while k < 64:
+        a = store_ask("load\tmodels/" + name + "." + str(k) + "\t\n")
+        if a[0:3] != "ok\n":
+            break
+        h = a[3:].split("\n")
+        if len(h) < 2 or len(h[1]) < 32:
+            break
+        if k == 0:
+            w = _hexq(h[1], 0)
+            rows = _hexq(h[1], 16)
+            if w != 8 or rows <= 0 or rows > 300000:
+                break
+            M = picture(w, rows)
+        off = off + picture_hex(M, h[1], off)
+        k = k + 1
+    if M != 0:
+        _log("[models] " + name + ": from the store (" + str(off) + " bytes)")
+    return M
 
 
 def _model(name):
@@ -1618,6 +1673,8 @@ def _model(name):
     M = 0
     if data_len("model_" + name) > 48:
         M = data_take("model_" + name)
+    if M == 0:
+        M = _store_model(name)          # v3.4.83: a model of the user's - in Engine's drawer of the store
     MODN.append(name)
     MODP.append(M)
     if M == 0:
@@ -2466,6 +2523,41 @@ def _photon_shade(c):
     return 0
 
 
+def _demo_scene():
+    global sel, scene_name, photon, pkey, lighting, TX, TY, TZ, yaw, pitch, dist, demo, demo_t, demo_yaw
+    _undo_keep()
+    _clear()
+    _add("Floor", 3, 0, 0, 0, 420, 0, 420, 0, 0x2A2C3C, 0, 70, "Static", "Ground,Wet")
+    _add("Sun", 1, -260, 150, 240, 14, 14, 14, 45, 0xFFC860, 0, 0, "Static", "Light")
+    _add("SkySphere", 5, 0, 0, 0, 10, 10, 10, 0, 0x3A4A80, 0, 0, "Static", "Sky")
+    _add("Stand", 0, 0, 20, 0, 110, 20, 110, 0, 0x3A3F55, 40, 40, "Static", "Stand")
+    _add("Hero", 0, 0, 220, 0, 180, 180, 180, 0, 0xC0C0C0, 0, 60, "Static", "Hero")
+    MODEL[len(MODEL) - 1] = "girl"
+    _add("Orb_Glow", 0, -250, 90, -150, 16, 16, 16, 45, 0x3FB27F, 0, 40, "Static", "Glow")
+    _add("Orb_Pulse", 0, 250, 120, -190, 16, 16, 16, 45, 0xFF8040, 0, 40, "Static", "Pulse")
+    _add("Pillar_Rust", 0, -330, 140, -330, 40, 140, 40, 0, 0xD0503A, 60, 30, "Static", "Wall,Rust")
+    _add("Pillar_Autumn", 0, 330, 140, -330, 40, 140, 40, 0, 0x4E8A3A, 0, 90, "Static", "Wall,Autumn")
+    _add("CameraManager", 2, 0, 300, 900, 20, 14, 30, 0, 0x606878, 0, 0, "", "Camera")
+    sel = 4
+    scene_name = "demo_hero"
+    photon = 1
+    lighting = 1
+    pkey = -1
+    TX = 0
+    TY = 200
+    TZ = 0
+    pitch = 10
+    dist = 820
+    demo = 1
+    demo_t = ticks()
+    demo_yaw = yaw
+    if _model("girl") == 0:
+        MODEL[4] = "ship"
+        _log("[demo] the hero's model is not on this disk (assets/models/girl.fbxsrc: its FBX) - the ship instead")
+    _log("[demo] the hero on her stand - Photon: sky, exposure, bloom, soft shadows, occlusion, the bounce; Stop: the eye stays")
+    return 0
+
+
 def _photon_bake():
     # v3.4.82: slice bdone of BSL - the light the photons give one another, once (picture_bake)
     global BK
@@ -2526,8 +2618,10 @@ def _soft_rays(L):
 
 def _photon_view():
     # the view drawn by Photon: the sky, the photons, what goes over it
-    global pkey, pdone, pckey, PZ, PC, frame_ms, frames, faces, culled, bdone
+    global pkey, pdone, pckey, PZ, PC, frame_ms, frames, faces, culled, bdone, yaw
     t0 = ticks()
+    if demo == 1 and open_menu < 0:
+        yaw = (demo_yaw + (t0 - demo_t) // 3) % 360     # v3.4.83: the demo - the eye round the hero, 12 s a turn
     k = _skey()
     if k != pkey or PP == 0:
         pkey = k
@@ -2868,8 +2962,12 @@ def _act(t):
     # an item of a menu, a tool, or a button: what it does
     global sel, says, scene_name, saved_at, mode, snap, grid, lighting, debug, show_console, show_left, show_right
     global tab, up, tile, yaw, pitch, dist, paused, METER_DB, photon, pkey, post_on, bloom_on, soft_on, ao_on, bounce_on
+    global demo
     says = ""
-    if t == "New scene":
+    if t == "Demo: hero":
+        _demo_scene()
+    elif t == "New scene":
+        demo = 0
         _undo_keep()
         _clear()
         _add("Floor", 3, 0, 0, 0, 600, 0, 600, 0, 0x30304A, 0, 80, "Static", "Ground,Wet")
@@ -2969,6 +3067,7 @@ def _act(t):
             paused = 1 - paused
     elif t == "Stop":
         _play(0)
+        demo = 0
     elif t == "Upscale: native":
         up = 1
         _log("[render] native: every dot drawn")
@@ -3425,7 +3524,7 @@ def open(sw, sh):
         if redo == 0 and ticks() - clock >= 100 and open_menu < 0:
             clock = ticks()
             _show_status()
-        if redo == 0 and tab < 2 and open_menu < 0 and ((up == 4 and tdone < 4 and photon == 0) or (photon == 1 and (pdone < 4 or len(LV) > 0 or (bounce_on == 1 and bdone < BSL)))):
+        if redo == 0 and tab < 2 and open_menu < 0 and ((up == 4 and tdone < 4 and photon == 0) or (photon == 1 and (pdone < 4 or len(LV) > 0 or demo == 1 or (bounce_on == 1 and bdone < BSL)))):
             redo = 2                    # v3.4.59: Temporal - the turns go on by themselves until the picture is sharp
         if redo == 1:
             _show()

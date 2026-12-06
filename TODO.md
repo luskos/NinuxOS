@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.82 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.83 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1169,6 +1169,9 @@ the formats and the rest we shall think of later." So these three stand before t
   **LIGHT - the lights themselves**
   1. *Light types*: directional (the sun), point, spot, rect / area, sky light; IES profiles (a lamp's real spread),
      light functions / cookies (a pattern through the light). UE, U. Photon: **[part]** - the sun only.
+     The owner (6 December 2026), for H or X: a shadow with a pattern that changes with time at random on an object
+     (leaves moving in the wind) - our way: a texture op `dapple` that multiplies the photon's light by a noise of
+     its place and the time (the light function of UE, a cookie of Unity), no rays. Not begun.
   2. *Many lights at once*: deferred and Forward+ shading (U URP Forward+, UE deferred), MegaLights (UE 5.5: hundreds
      of shadowed lights, sampled). Photon: **[no]** - one sun; a photon could take the nearest few lights.
   3. *Physically based materials (PBR)*: base colour, metallic, roughness, the GGX highlight, the Fresnel edge; UE
@@ -2477,6 +2480,16 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.83** **The carry-in: what the build brings for the user goes to the store, never to the cabinet (the owner: "the user's
+files do not use the cabinet"); the owner's stylized hero in Engine (File - Demo: hero).** assets/carry.txt names
+the user's things (a drawer, a path, how: fbx or file, the source); the build lays them plain behind the texts (from
+128 MB, parts of 512 KB) and puts only their list, carry_list (drawer, path, kind, sector, length, SHA-256), into the
+cabinet, signed with the system. The keeper (`carry`, kernel hw 41 - 42: read with the SHA-256, wipe) takes into a
+program's drawer of the store only its own things, each checked by its sum, once, then wipes them. tools/fbx_read.py
+reads a binary FBX, tools/fbx_points.py makes points of it coloured from its textures - the hero: 23 942 points.
+Engine loads a model from its drawer (picture_hex, asm) when the cabinet has none. Demo: hero - the hero on a stand,
+orbs Glow and Pulse, pillars Rust and Autumn, a wet floor, Photon with all its light; the eye goes round her. Not seen
+in QEMU: the store's part (the store gives nothing there, also before this) - to be seen on the stick.
 - [ ] **v3.4.82** **T206 (d): baked photon maps begun - the light bounced once, kept in the photons (Photon light; tried in QEMU).**
 Once the scene stands and its light is worked out, picture_bake (asm) lets every photon give the photons around it
 its shown colour as light (every 4th photon, 160 far, the two faces turned to each other, by cos . cos . area / pi
@@ -6548,7 +6561,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.82):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.83):
+      227. (v3.4.83) On a stick of more than 4 GB: Engine, File - Demo: hero. The first time a short wait (the keeper takes the
+hero into the store); the console: "2 things the build carried in" and "girl: from the store". She stands on the
+stand, the eye goes round her. Started again: at once.
       226. (v3.4.82) Engine, Settings - Photon light: a second after the scene stands, the floor around the white ship and the
 shadows a little lighter. Settings - Bounce light switches it; the Profiler shows "baked 32 of 32".
       225. (v3.4.81) Engine, Settings - Photon light: the ship's shadow with a soft edge, the foot of the walls darker. Settings -
