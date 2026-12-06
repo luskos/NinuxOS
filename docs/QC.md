@@ -782,3 +782,8 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [x] **Engine, File - Demo: hero**: the scene (stand, orbs Glow and Pulse, pillars Rust and Autumn, wet floor), Photon on, the eye round her, 100 FPS; with no model in the store the ship stands in her place (seen).
 - [ ] **The store's way** (keeper `carry`, kernel hw 41 - 42, Engine loading from the store): NOT seen - in QEMU the store gives 0 sectors (the size of the disk the kernel takes from the loader is the image's, not the disk's) also without this change. To try on the stick (more than 4 GiB).
   **Result:** the build and the demo OK in QEMU; the carry into the store to be seen on the stick.
+### v3.4.84 - the store opens for the keeper; the hero from the FBX; round, finer points
+- [x] **The store's way** (QEMU, a disk of 5 GB): the store 1 377 017 sectors; the keeper `carry` took 2 parts (524 288 and 242 160 bytes, checked by SHA-256) into Engine's drawer; Engine: "girl: from the store (766448 bytes)", 23 942 points.
+- [x] **Engine, File - Demo: hero**: the hero from the FBX on the stand (not the ship); round points, the model's three times as fine; 50 FPS (100 before).
+- [ ] **On the stick** (the owner): the same; the second start without "carried in".
+  **Result:** OK in QEMU; the stick to be seen.

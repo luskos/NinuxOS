@@ -1568,6 +1568,7 @@ def _sow(x, y, z, col, nx, ny, nz):
     picture_dot(PP, 13, pn, 0)          # v3.4.76: X - out along the normal (by X / 2)
     picture_dot(PP, 14, pn, 0)          # H - a level free to the rules
     picture_dot(PP, 15, pn, 255)        # A - how solid (0 not seen, 255 solid)
+    picture_dot(PP, 17, pn, psz)        # v3.4.84: its own spacing (0: PS)
     if prule != 0:
         LV.append(pn)
     pn = pn + 1
@@ -1606,6 +1607,8 @@ def _sow_face(i, ax, sg, nx, ny, nz, col):
         u = u + PS
 
 
+psz = 0                                 # v3.4.84: the spacing of what is sown now (0: PS; a model: MPS)
+MPS = PS * 5 // 16                      # v3.4.84: a model's points three times as fine as the boxes' - the owner saw squares
 powner = 0                              # v3.4.72: whose the photons sown now are (the object's number + 1)
 HEXV = "0123456789abcdef"
 carry_asked = 0                         # v3.4.83: the keeper asked once a run for what the build carried in
@@ -1706,8 +1709,10 @@ def _solid(i):
 
 
 def _sow_model(i, col):
-    # model i's points sown in its box's place: scaled by the half sizes, turned as the box is; one photon a cell of PS
-    # a side and a way it faces (the cloud is denser - the spacing stays Engine's; the two sides of a wing both kept)
+    # model i's points sown in its box's place: scaled by the half sizes, turned as the box is; one photon a cell of MPS
+    # a side and a way it faces (the cloud is denser; the two sides of a wing both kept). v3.4.84: MPS, half of PS -
+    # the owner's hero was squares of 16; each such photon says its spacing (the 18th) so it is drawn that big
+    global psz
     M = _model(MODEL[i])
     n = picture_at(M, 0, 0)
     cr = _cos(ROT[i])
@@ -1736,7 +1741,7 @@ def _sow_model(i, col):
             d = nz
         if d < 0:
             way = way + 1
-        key = _cell(x // PS, y // PS, z // PS) * 8 + way
+        key = _cell(x // MPS, y // MPS, z // MPS) * 8 + way
         fresh = 1
         if key in G:
             fresh = 0
@@ -1747,7 +1752,9 @@ def _sow_model(i, col):
                 c = col
             elif MET[i] > 0:
                 c = _mix(c, _sky(), MET[i] * (100 - RGH[i]) // 100 * 6)
+            psz = MPS
             _sow(x, y, z, c, nx, ny, nz)
+            psz = 0
         k = k + 1
     return 0
 
@@ -1762,8 +1769,9 @@ def _photon_sow():
     while len(RCNT) < len(LEVELS):
         RCNT.append(0)
     if PP == 0:
-        PP = picture(17, PMAX)            # v3.4.72: a 13th - whose; v3.4.76: X, H, A (the 14th to 16th); v3.4.82:
-                                          # the 17th - the light bounced to it (baked)
+        PP = picture(18, PMAX)            # v3.4.72: a 13th - whose; v3.4.76: X, H, A (the 14th to 16th); v3.4.82:
+                                          # the 17th - the light bounced to it (baked); v3.4.84: the 18th - its own
+                                          # spacing (a model's finer points; 0: PS)
     pn = 0
     i = 0
     while i < len(NAME):

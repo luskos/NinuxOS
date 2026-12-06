@@ -11430,6 +11430,37 @@ hw_carry_no:
         pop rbx
         retq
 
+hw_keeper_hex:                          ; hw 43 (v3.4.84): rsi = a text of the keeper's -> its letters written over
+        cmp byte [rel keeper_on],0x0    ; with the object of its room, two hex letters a byte, as far as both go (only
+        je near hw_keeper_none          ; over letters, never over the zero that ends the text) -> how many bytes.
+        mov rdi,rsi                     ; Byte by byte in PyTon the keeper ran out of memory with a part of 512 KB.
+        mov rsi,[rel keeper_obj]
+        mov rcx,[rel keeper_obj_len]
+        xor eax,eax
+        test rsi,rsi
+        jz hw_keeper_hex_out
+        lea r8,[rel seal_digits]
+hw_keeper_hex_next:
+        cmp rax,rcx
+        jae hw_keeper_hex_out
+        cmp byte [rdi],0x0
+        je hw_keeper_hex_out
+        cmp byte [rdi+1],0x0
+        je hw_keeper_hex_out
+        movzx edx,byte [rsi+rax]
+        shr edx,4
+        movzx edx,byte [r8+rdx]
+        mov [rdi],dl
+        movzx edx,byte [rsi+rax]
+        and edx,0xf
+        movzx edx,byte [r8+rdx]
+        mov [rdi+1],dl
+        add rdi,2
+        inc rax
+        jmp hw_keeper_hex_next
+hw_keeper_hex_out:
+        retq
+
 hw_carry_room:                          ; rax = the keeper's object room (taken once, as hw 37 takes it); 0: none
         mov rax,[rel keeper_obj]
         test rax,rax
@@ -12974,7 +13005,7 @@ lolz_files_same:
         retq
 
 hw_service:
-        cmp rdi,42
+        cmp rdi,43
         ja hw_nothing
         lea rax,[rel hw_jumps]
         jmp [rax+rdi*8]
@@ -13253,6 +13284,7 @@ hw_jumps:
         dq hw_keeper_object, hw_keeper_byte, hw_keeper_sum                  ; 37 - 39 (v3.3.21, T154 5b: a program kept in the store)
         dq hw_store_start                                                   ; 40 (v3.3.22, T154 5b: a program started from the store)
         dq hw_carry_read, hw_carry_wipe                                     ; 41 - 42 (v3.4.83, T154: the carry-in)
+        dq hw_keeper_hex                                                    ; 43 (v3.4.84: the object in hex at once)
 hw_table:
         times 44 dq 0
 hw_tabs:

@@ -206,13 +206,10 @@ def _carry(d, who, whole):
         if got != sm:
             log("[keeper] the carry-in of " + who + " is not what the build put: refused")
             return "no\nthe carry-in is not what the build put: refused (" + f[1] + ")"
-        out = []
-        i = 0
-        while i < nb:
-            b = hw(38, i, 0, 0)
-            out.append(HEX[b // 16] + HEX[b % 16])
-            i = i + 1
-        if not st_save(d, full, "NXCARRY1 " + str(nb) + " " + sm + "\n" + "".join(out), f[2]):
+        h = "0" * (2 * nb)              # v3.4.84: written over in hex by the kernel at once (hw 43)
+        if hw_text(43, h) != nb:
+            return "no\nthe carry-in could not be written out: " + f[1]
+        if not st_save(d, full, "NXCARRY1 " + str(nb) + " " + sm + "\n" + h, f[2]):
             return "no\nnot kept (no room)"
         st_save(d, full + ".carried", sm, "text")
         hw(42, at, (nb + 511) // 512, 0)

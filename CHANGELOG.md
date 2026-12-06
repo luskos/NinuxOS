@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.84** (6 December 2026)
+  - The store opens for the keeper (its question from its own memory, not its stack); the carry-in written out in hex by the kernel (hw 43); the hero from the FBX in Demo: hero; round, finer points.
 - **v3.4.83** (6 December 2026)
   - The carry-in: the user's things from the build into the store (not the cabinet), checked by SHA-256; the stylized hero; Engine's Demo: hero.
 - **v3.4.82** (5 December 2026)

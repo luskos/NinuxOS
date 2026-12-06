@@ -2876,6 +2876,9 @@ sys_picture_live:
 .level_out:
         mov [rbx + 12], r10d
         ret
+; v3.4.84 (the owner: "not pixelated - squared"): a round point now, a little wider than the spacing so that round
+; neighbours still meet (the square's corners were the squares one saw); a row of 18 or more: its 18th, when more
+; than 0, is the point's own spacing (a model's finer points), else the camera's.
 ; v3.4.60 (T126, Photon in the Engine): (picture, depths, points, camera) - every point drawn as a square of its
 ; colour where the camera sees it, the nearest kept (depths: the eye's distance, filled with a big number before).
 ; points: a picture, a row a point: x, y, z, colour (the rest of the row is the program's). camera: a picture of 18:
@@ -2888,7 +2891,7 @@ sys_picture_points:
         push r13
         push r14
         push r15
-        sub rsp, 112
+        sub rsp, 128
         mov [rsp], rdi                  ; the picture
         mov [rsp + 8], rsi              ; the depths
         lea rax, [rdx + 16]
@@ -3017,6 +3020,13 @@ sys_picture_points:
         movsxd rbp, dword [r15 + 4]
         sub rbp, rax                    ; y on the picture
         movsxd rax, dword [r15 + 68]    ; the spacing, as big as the eye sees it
+        cmp qword [rsp + 64], 72        ; v3.4.84: the point's own (its 18th), if it has one
+        jb .spacing
+        movsxd rcx, dword [rbx + 68]
+        test rcx, rcx
+        jle .spacing
+        mov rax, rcx
+.spacing:
         movsxd rcx, dword [r15 + 8]
         imul rax, rcx
         cqo
@@ -3026,6 +3036,15 @@ sys_picture_points:
         jle .size
         mov eax, 48
 .size:
+        mov rcx, 1 << 40                ; v3.4.84: round from 4 dots up - 1.3 times as wide (with the 2 over the spacing
+        cmp rax, 4                      ; four round neighbours leave no hole between them)
+        jb .square
+        imul rax, 166
+        shr rax, 7
+        mov rcx, rax
+        imul rcx, rcx
+.square:
+        mov [rsp + 112], rcx            ; the circle: (2 col + 1 - size)^2 + (2 row + 1 - size)^2 at most this
         mov [rsp + 48], rax
         mov rcx, rax
         shr rcx, 1
@@ -3043,10 +3062,20 @@ sys_picture_points:
         cmp r10, [rsp + 32]
         jge .row_next
         imul r10, [rsp + 24]
+        lea rax, [r9 * 2 + 1]           ; v3.4.84: the row's part of the circle
+        sub rax, [rsp + 48]
+        imul rax, rax
+        mov [rsp + 120], rax
         xor r8d, r8d
 .col:
         cmp r8, [rsp + 48]
         jae .row_next
+        lea rax, [r8 * 2 + 1]
+        sub rax, [rsp + 48]
+        imul rax, rax
+        add rax, [rsp + 120]
+        cmp rax, [rsp + 112]
+        jg .col_next
         lea rax, [r14 + r8]
         test rax, rax
         js .col_next
@@ -3105,7 +3134,7 @@ sys_picture_points:
         xor r12d, r12d
         jmp .next
 .out:
-        add rsp, 112
+        add rsp, 128
         pop r15
         pop r14
         pop r13
@@ -4048,6 +4077,28 @@ ninux_base_write_done:
         pop r12
         pop rbx
         ret
+; v3.4.84: the store's question (24 bytes: sector, memory, sectors) handed to the system from the program's own
+; memory, not from its stack: the keeper runs in the kernel's ring with a stack the system does not take for a
+; program's memory (memory_ok) - so every store_room, store_read, store_write and store_seal of the keeper came back
+; "none" and the store never opened (the carry-in, Engine's hero from the FBX, the ship in her place).
+ninux_store_call:                       ; edi = 0x26 .. 0x29, rsi -> the question on the stack -> rax
+        push rdi
+        push rsi
+        push rsi                        ; (three: the stack as aligned as at the call)
+        mov edi, 32
+        call rt_alloc
+        pop rsi
+        pop rsi
+        pop rdi
+        mov rcx, [rsi]
+        mov [rax], rcx
+        mov rcx, [rsi + 8]
+        mov [rax + 8], rcx
+        mov rcx, [rsi + 16]
+        mov [rax + 16], rcx
+        mov rsi, rax
+        mov rax, [rel ninux_api]
+        jmp [rax + 0x118]
 ; v3.3.15 (T154, step 3): the store - the same three calls as Base, on the store (pyton/storedisk.ptn), and a seal
 sys_store_room:                         ; -> how many sectors the store has; 0: none on this disk, or locked
         push rbx
@@ -4066,8 +4117,7 @@ sys_store_room:                         ; -> how many sectors the store has; 0: 
         mov qword [rsp + 16], 1
         mov edi, 0x27
         mov rsi, rsp
-        mov rax, [rel ninux_api]
-        call [rax + 0x118]
+        call ninux_store_call
         add rsp, 32
         test rax, rax
         jle ninux_store_none
@@ -4101,8 +4151,7 @@ ninux_store_read_some:
         mov [rsp + 16], r12
         mov edi, 0x27
         mov rsi, rsp
-        mov rax, [rel ninux_api]
-        call [rax + 0x118]
+        call ninux_store_call
         add rsp, 32
         test rax, rax
         jg ninux_store_read_done
@@ -4147,8 +4196,7 @@ ninux_store_write_copied:
         mov [rsp + 16], r13
         mov edi, 0x28
         mov rsi, rsp
-        mov rax, [rel ninux_api]
-        call [rax + 0x118]
+        call ninux_store_call
         add rsp, 32
         test rax, rax
         jg ninux_store_write_done
@@ -4180,8 +4228,7 @@ sys_store_seal:                         ; (text) -> its seal: 32 letters only th
         mov rbx, rax
         mov edi, 0x29
         mov rsi, rsp
-        mov rax, [rel ninux_api]
-        call [rax + 0x118]
+        call ninux_store_call
         add rsp, 32
         mov rax, rbx
         pop r12

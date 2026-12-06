@@ -201,6 +201,10 @@ docs/QC.md, събрани по **програма** (не по версия) и
    (пазителят прибира героинята в store-а); в конзолата "2 things the build carried in" и "girl: from the store".
    Героинята стои на пиедестала, камерата обикаля около нея. Втори старт: веднага, без "carried in".  →
 
+2.11я **Героинята от FBX-а, кръгли точки** [v3.4.84] - на флашка над 4 GB: Engine, File → Demo: hero. На мястото
+   на корабчето стои героинята от FBX-а; в конзолата "2 things the build carried in" и "girl: from the store".
+   Точките са кръгли, не квадрати; личат лицето, ръцете, дрехите. Втори старт: веднага, без "carried in".  →
+
 2.12 **`switches`** [v3.4.43, T82] - три нови реда: IBPB, STIBP, SSBD (има ли ги процесорът, ON / off). `switches
    leaks` - STIBP и SSBD стават ON (където ги има), `switches leaks off` - off. Нищо не спира.  →
 

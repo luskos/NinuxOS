@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.83 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.84 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -2480,6 +2480,17 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.84** **The store opens; the owner's hero from the FBX comes in its place of the ship; round, finer points instead of
+squares.** The owner wrote the stick and saw the ship, not the hero, and "not pixelated - squared". (1) Why the ship:
+the store never opened for the keeper - the keeper runs in the kernel's ring and handed the store its question (24
+bytes) from its stack, which the system does not take for a program's memory, so store_room, store_read, store_write
+and store_seal all came back "none" (also before v3.4.83). Now the question goes from the program's own memory
+(ninux_store_call). (2) The keeper then ran out of memory writing a part of 512 KB in hex byte by byte: the kernel
+writes it at once now (hw 43). Seen in QEMU on a disk of 5 GB: "2 things the build carried in", "girl: from the
+store", she stands on her stand. (3) The squares: every photon was drawn as a square of the spacing (16); now a round
+point (picture_points), and a model's photons are sown three times as fine (MPS 5) and drawn that big (a photon's own
+spacing, its 18th). The hero's detail shows; Engine in QEMU 50 FPS where it was 100 (more points, round ones a little
+wider).
 - [ ] **v3.4.83** **The carry-in: what the build brings for the user goes to the store, never to the cabinet (the owner: "the user's
 files do not use the cabinet"); the owner's stylized hero in Engine (File - Demo: hero).** assets/carry.txt names
 the user's things (a drawer, a path, how: fbx or file, the source); the build lays them plain behind the texts (from
@@ -6561,7 +6572,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.83):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.84):
+      228. (v3.4.84) On the stick (more than 4 GB): Engine, File - Demo: hero. The first time a short wait, then the console
+says "2 things the build carried in" and "girl: from the store": the hero from the FBX stands on the stand, not the
+ship. The points are round, not squares; her face, hands and clothes show. Started again: at once.
       227. (v3.4.83) On a stick of more than 4 GB: Engine, File - Demo: hero. The first time a short wait (the keeper takes the
 hero into the store); the console: "2 things the build carried in" and "girl: from the store". She stands on the
 stand, the eye goes round her. Started again: at once.
