@@ -746,3 +746,6 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 ### v3.4.71 - T126 Photon: models as clouds of points (.obj -> model_NAME) - tried in QEMU
 - [x] **Engine, Photon**: the Ship of the sample scene - hull, canopy, red fin, wings, two engines with a glow; console "[models] ship: 8579 points"; the frame the same with it and without it (10 ms in that run).
   **Result:** OK in QEMU (-cpu max, 2 GB). To try on the Y520: the ship seen, moved and turned.
+### v3.4.72 - T126 Photon: a model's shadow, a model chosen in the Inspector - tried in QEMU
+- [x] **Engine, Photon, Lighting**: the ship's shadow on the floor, the ship not dark on itself; PlayerCharacter, Mesh click: SM_ship (points) - a ship of its sizes; again: SM_Box.
+  **Result:** OK in QEMU (-cpu max, 2 GB). To try on the Y520: the same.

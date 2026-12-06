@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.72** (5 December 2026)
+  - T126 Photon: a model throws its shadow (its shadow boxes, not on itself) and is chosen in the Inspector (Mesh: click).
 - **v3.4.71** (5 December 2026)
   - T126 Photon: models as clouds of points - an .obj becomes model_NAME at the build (tools/obj_points.py); Engine sows its points; a sample ship.
 - **v3.4.70** (5 December 2026)

@@ -4,8 +4,11 @@
 # tools/build_disk.py puts every assets/models/NAME.obj on the disk as the object model_NAME (type:data,
 # kind:points, in the drawer visuals). Its DATA is a picture as Engine's own (8 wide; a wide and a tall of 8 bytes,
 # then the dots of 4 bytes, signed), so that Engine reads it where data_take copied it:
-#   row 0:  how many points, 1 (the form), 0 ...
+#   row 0:  how many points, 2 (the form), how many shadow boxes, 0 ...
 #   a row a point:  x, y, z, colour (0xRRGGBB; -1: the object's own), nx, ny, nz (1024 = 1), 0
+#   then a row a shadow box (v3.4.72):  middle x, y, z, half sizes x, y, z, 0, 0 - the model made of a few boxes
+#   (the cells its points touch, filled from bottom to top, joined into boxes; 24 at most): what Photon tries the
+#   sun's rays against, so that the model throws a shadow (not on itself: Photon knows whose a photon is)
 # The model is set in the middle of its box and made so big that its longest half is 512: Engine scales 512 to the
 # object's half sizes. Every triangle is sown with points STEP apart (a grid over its two edges); two points of one
 # side nearer than half a step are kept once. Its normal is the face's (the faces' turn says outward).
@@ -93,18 +96,58 @@ def points(V, F):
     return out
 
 
+def boxes(pts, most=24):
+    """the model as a few boxes: (middle x, y, z, half x, y, z) of the 1024"""
+    cell = 128
+    while True:
+        n = 1024 // cell
+        full = set()
+        for p in pts:
+            full.add(tuple(min(n - 1, max(0, (p[i] + 512) // cell)) for i in range(3)))
+        cols = {}
+        for x, y, z in full:                        # a column filled from its lowest cell to its highest
+            lo, hi = cols.get((x, z), (y, y))
+            cols[(x, z)] = (min(lo, y), max(hi, y))
+        full = set((x, y, z) for (x, z), (lo, hi) in cols.items() for y in range(lo, hi + 1))
+        out = []
+        while full:                                 # greedy: a cell grown along x, then z, then y
+            x0, y0, z0 = min(full)
+            x1 = x0
+            while (x1 + 1, y0, z0) in full:
+                x1 += 1
+            z1 = z0
+            while all((x, y0, z1 + 1) in full for x in range(x0, x1 + 1)):
+                z1 += 1
+            y1 = y0
+            while all((x, y1 + 1, z) in full for x in range(x0, x1 + 1) for z in range(z0, z1 + 1)):
+                y1 += 1
+            for x in range(x0, x1 + 1):
+                for y in range(y0, y1 + 1):
+                    for z in range(z0, z1 + 1):
+                        full.discard((x, y, z))
+            a = [x0, y0, z0]
+            b = [x1, y1, z1]
+            out.append([(a[i] + b[i] + 1) * cell // 2 - 512 for i in range(3)] + [(b[i] - a[i] + 1) * cell // 2 for i in range(3)])
+        if len(out) <= most or cell >= 512:
+            return out[:most]
+        cell *= 2
+
+
 def pack(path):
     """the .obj at path -> the DATA of its object"""
     V, F = read(path)
     pts = points(V, F)
-    data = bytearray(struct.pack('<QQ', 8, len(pts) + 1))
-    data += struct.pack('<8i', len(pts), 1, 0, 0, 0, 0, 0, 0)
+    bx = boxes(pts)
+    data = bytearray(struct.pack('<QQ', 8, len(pts) + 1 + len(bx)))
+    data += struct.pack('<8i', len(pts), 2, len(bx), 0, 0, 0, 0, 0)
     for p in pts:
         data += struct.pack('<8i', p[0], p[1], p[2], p[3], p[4], p[5], p[6], 0)
+    for b in bx:
+        data += struct.pack('<8i', b[0], b[1], b[2], b[3], b[4], b[5], 0, 0)
     return bytes(data), len(pts)
 
 
 if __name__ == '__main__':
     for a in sys.argv[1:]:
         d, n = pack(a)
-        print('%s: %d points, %d bytes' % (os.path.basename(a), n, len(d)))
+        print('%s: %d points, %d shadow boxes, %d bytes' % (os.path.basename(a), n, struct.unpack_from('<i', d, 24)[0], len(d)))

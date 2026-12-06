@@ -1326,6 +1326,8 @@ def _skey():
     while i < len(NAME):
         k = (k * 31 + OX[i] * 3 + OY[i] * 5 + OZ[i] * 7 + SX[i] + SY[i] * 13 + SZ[i] * 19 + ROT[i] * 23) & 0xFFFFFFF
         k = (k * 31 + COL[i] + KIND[i]) & 0xFFFFFFF
+        if MODEL[i] != "":
+            k = (k * 31 + (_model(MODEL[i]) & 0xFFFFF) + len(MODEL[i]) * 7 + 1) & 0xFFFFFFF
         i = i + 1
     return k
 
@@ -1348,6 +1350,7 @@ def _sow(x, y, z, col, nx, ny, nz):
     picture_dot(PP, 9, pn, 0)
     picture_dot(PP, 10, pn, w)
     picture_dot(PP, 11, pn, prule)
+    picture_dot(PP, 12, pn, powner)
     if prule != 0:
         LV.append(pn)
     pn = pn + 1
@@ -1386,6 +1389,8 @@ def _sow_face(i, ax, sg, nx, ny, nz, col):
         u = u + PS
 
 
+powner = 0                              # v3.4.72: whose the photons sown now are (the object's number + 1)
+MLIST = []                              # v3.4.72: "" (the box), then the models of the object model_list
 MODN = []                               # v3.4.71: the models read, by name
 MODP = []                               # their clouds (0: no such object)
 
@@ -1409,6 +1414,27 @@ def _model(name):
     else:
         _log("[models] " + name + ": " + str(picture_at(M, 0, 0)) + " points (from its .obj)")
     return M
+
+
+def _model_list():
+    # the models there are: the object model_list (the build writes it, a name a line); "" first - the box itself
+    if len(MLIST) == 0:
+        MLIST.append("")
+        s = load_text("model_list")
+        if s != "":
+            for w in s.replace("\r", "").split("\n"):
+                if w != "":
+                    MLIST.append(w)
+    return len(MLIST)
+
+
+def _solid(i):
+    # a box of the scene that throws its shadow as a box: a box with no model (or one whose model is not there)
+    if KIND[i] != 0:
+        return 0
+    if MODEL[i] == "" or _model(MODEL[i]) == 0:
+        return 1
+    return 0
 
 
 def _sow_model(i, col):
@@ -1460,16 +1486,17 @@ def _sow_model(i, col):
 
 def _photon_sow():
     # the cloud made anew: the floor's tiles, then every box (the light and the camera unlit, as drawn)
-    global pn, PP, prule
+    global pn, PP, prule, powner
     while len(LV) > 0:
         LV.pop()
     if PP == 0:
-        PP = picture(12, PMAX)
+        PP = picture(13, PMAX)            # v3.4.72: a 13th - whose (the object's number + 1)
     pn = 0
     i = 0
     while i < len(NAME):
         k = KIND[i]
         prule = _rule_of(i)
+        powner = i + 1
         if k == 3 and grid == 1:
             t = tile
             u = -SX[i] + (PS >> 1)
@@ -1841,6 +1868,31 @@ def _photon_live():
     return 0
 
 
+def _model_boxes(LB, r, i):
+    # model i's shadow boxes into LB from row r (scaled, turned and moved as its points; whose: i + 1) -> the next row
+    M = _model(MODEL[i])
+    n = picture_at(M, 0, 0)
+    m = picture_at(M, 2, 0)
+    cr = _cos(ROT[i])
+    sr = _sin(ROT[i])
+    k = n + 1
+    while k <= n + m:
+        lx = picture_at(M, 0, k) * SX[i] // 512
+        lz = picture_at(M, 2, k) * SZ[i] // 512
+        picture_dot(LB, 0, r, OX[i] + ((lx * cr - lz * sr) >> 10))
+        picture_dot(LB, 1, r, OY[i] + picture_at(M, 1, k) * SY[i] // 512)
+        picture_dot(LB, 2, r, OZ[i] + ((lx * sr + lz * cr) >> 10))
+        picture_dot(LB, 3, r, cr)
+        picture_dot(LB, 4, r, sr)
+        picture_dot(LB, 5, r, picture_at(M, 3, k) * SX[i] // 512)
+        picture_dot(LB, 6, r, picture_at(M, 4, k) * SY[i] // 512)
+        picture_dot(LB, 7, r, picture_at(M, 5, k) * SZ[i] // 512)
+        picture_dot(LB, 8, r, i + 1)
+        r = r + 1
+        k = k + 1
+    return r
+
+
 def _photon_shade(c):
     # company c of 4: every fourth photon lit anew - the sun on its face, its shadow. v3.4.66: in asm (picture_light),
     # the boxes and the sun handed over in a picture; the photons with a rule then shown through their levels here
@@ -1848,10 +1900,12 @@ def _photon_shade(c):
     nb = 0
     i = 0
     while i < len(NAME):
-        if KIND[i] == 0 and MODEL[i] == "":
+        if _solid(i) == 1:
             nb = nb + 1
+        elif KIND[i] == 0:
+            nb = nb + picture_at(_model(MODEL[i]), 2, 0)        # v3.4.72: a model's shadow boxes
         i = i + 1
-    LB = picture(8, nb + 1)
+    LB = picture(9, nb + 1)
     picture_dot(LB, 0, 0, L[0])
     picture_dot(LB, 1, 0, L[1])
     picture_dot(LB, 2, 0, L[2])
@@ -1859,7 +1913,9 @@ def _photon_shade(c):
     r = 1
     i = 0
     while i < len(NAME):
-        if KIND[i] == 0 and MODEL[i] == "":
+        if KIND[i] == 0 and _solid(i) == 0:
+            r = _model_boxes(LB, r, i)
+        if _solid(i) == 1:
             picture_dot(LB, 0, r, OX[i])
             picture_dot(LB, 1, r, OY[i])
             picture_dot(LB, 2, r, OZ[i])
@@ -2406,6 +2462,19 @@ def _click_inspector(mx, my):
         SZ[sel] = 40
         return 1
     y = IY[1]
+    if my >= y and my < y + 20 and mx >= x + 104 and mx < x + 250 and KIND[sel] == 0:
+        # v3.4.72: Mesh - the box, then every model there is, in turn
+        _model_list()
+        j = 0
+        while j < len(MLIST) and MLIST[j] != MODEL[sel]:
+            j = j + 1
+        _undo_keep()
+        MODEL[sel] = MLIST[(j + 1) % len(MLIST)]
+        if MODEL[sel] == "":
+            _log("[models] " + NAME[sel] + ": the box itself")
+        else:
+            _log("[models] " + NAME[sel] + ": the model " + MODEL[sel] + " (Photon sows its points)")
+        return 1
     if my >= y + 24 and my < y + 44 and mx >= x + 104 and mx < x + 128:
         j = 0
         while j < 8 and COLOURS[j] != COL[sel]:

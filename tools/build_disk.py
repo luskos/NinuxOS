@@ -574,6 +574,14 @@ def main():
             said, line = add_object(img, tables, thing, name, visuals)
             changed.append('a model, in the drawer visuals: ' + said)
             added.append(line)
+        # v3.4.72: their names, a line each - what Engine's Inspector goes through (Mesh: click)
+        names = ''.join(os.path.splitext(os.path.basename(p))[0].lower() + '\n' for p in models).encode()
+        thing = make_object(names, ['type:text', 'name:model_list', 'kind:text', 'label:Models',
+                                    'data:the models of assets/models, a name a line', 'desktop:no',
+                                    'made:build_disk.py'], level=5)
+        said, line = add_object(img, tables, thing, 'model_list', visuals)
+        changed.append('the list of the models, in the drawer visuals: ' + said)
+        added.append(line)
     sys.path.insert(0, os.path.join(ROOT, 'tools', 'qemu'))
     import sheet                                # its reader of PNG (8 bits, RGB or RGBA)
     for path in sorted(glob.glob(os.path.join(ROOT, 'pictures', '*.png'))):

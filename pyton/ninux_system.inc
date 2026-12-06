@@ -1062,7 +1062,7 @@ sys_picture_light:
         push r13
         push r14
         push r15
-        sub rsp, 136
+        sub rsp, 152
         mov rbp, rsp
         lea rax, [rdi + 16]
         mov [rbp], rax                  ; the photons' rows
@@ -1107,6 +1107,12 @@ sys_picture_light:
         imul rbx, [rbp + 8]
         add rbx, [rbp]
         mov r13d, 1024                  ; b
+        mov qword [rbp + 136], 0        ; v3.4.72: whose (a 13th of the row: the object's number + 1; 0 nobody's)
+        cmp qword [rbp + 8], 52
+        jb .whose
+        movsxd rax, dword [rbx + 48]
+        mov [rbp + 136], rax
+.whose:
         cmp qword [rbp + 16], 0
         je .store
         mov eax, [rbx + 20]
@@ -1141,6 +1147,14 @@ sys_picture_light:
         add rdi, [rbp + 112]
         mov qword [rbp + 96], -1000000000
         mov qword [rbp + 104], 1000000000
+        cmp qword [rbp + 32], 36        ; v3.4.72: a box of a model (a 9th of its row: whose) throws no shadow on
+        jb .box_any                     ; the model's own photons
+        movsxd rax, dword [rdi + 32]
+        test rax, rax
+        jz .box_any
+        cmp rax, [rbp + 136]
+        je .box_next
+.box_any:
         movsxd rax, dword [rdi]
         mov rcx, [rbp + 72]
         sub rcx, rax
@@ -1235,7 +1249,7 @@ sys_picture_light:
         add r12, 4
         jmp .photon
 .done:
-        add rsp, 136
+        add rsp, 152
         pop r15
         pop r14
         pop r13

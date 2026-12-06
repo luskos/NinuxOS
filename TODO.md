@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.71 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.72 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1138,6 +1138,11 @@ the formats and the rest we shall think of later." So these three stand before t
   scene's Ship (assets/models/ship.obj, 8579 points). Not yet: its shadow (the box is left out of the shadows, not
   to shade the model in itself), the triangle view (still its box), a model chosen in the Inspector, a model
   from Doom.
+  v3.4.72 (tried in QEMU): its shadow and its choice - obj_points.py makes the model of a few boxes too (the cells
+  its points touch, filled bottom to top, joined; the ship: 12), and Photon tries the sun against them; a photon
+  knows whose it is (a 13th of its row), so a model's boxes shade every photon but its own. Inspector, Mesh: a click
+  goes from the box through the models of model_list (the build writes it) and back. Not yet: the triangle view
+  (still the box), a model from Doom.
 
 - [ ] **T127. A memory "zipper" (the owner, 14 October 2026).** "Can a zipper go through the data of a bank and zip it,
   with a database of bit patterns written beforehand ... shortening the information would raise the MT/s." [Claude:
@@ -2292,6 +2297,12 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.72** **T126 Photon: a model's shadow, a model chosen in the Inspector (tried in QEMU).** obj_points.py also makes the
+model of a few boxes (the cells its points touch, filled from bottom to top and joined; the ship: 12) - Photon tries
+the sun's rays against them, so the model throws its shadow. A photon knows whose it is now (a 13th of its row), and
+picture_light lets a model's boxes shade every photon but the model's own (they would darken it from inside). The
+build writes the object model_list (the models' names); Inspector, Mesh: a click goes from the box through every
+model and back to the box (Undo keeps it).
 - [ ] **v3.4.71** **T126 Photon: models as clouds of points (tried in QEMU).** The road from a real model to Photon: an .obj in
 assets/models/ (with its .mtl colours) becomes at the build the object model_NAME - tools/obj_points.py sows every
 triangle with points 16 apart (of the model's 1024), each with its colour and the face's normal; its DATA is a picture,
@@ -6291,7 +6302,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.71):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.72):
+      216. (v3.4.72) Engine, Photon, Lighting on: the ship throws a shadow on the floor, and is not dark on itself. Select a box
+(PlayerCharacter), click its Mesh: SM_ship (points) - the box becomes a ship of its sizes; again: SM_Box.
       215. (v3.4.71) Engine, Photon: a ship stands in the scene (Hierarchy: Ship; Inspector, Mesh: SM_ship (points)) - grey hull,
 blue canopy, red fin, two engines with an orange glow; lit by the sun like the boxes. Console: "[models] ship: 8579
 points". Rotate, Scale and Move work on it as on a box.
