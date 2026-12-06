@@ -768,3 +768,6 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
   **Result:** OK in QEMU (-cpu max, 2 GB). To try on the Y520: the bar watched for a minute; a notice going away.
 ### v3.4.79 - T206 written: the light and physics of Unreal and Unity against Photon - written only
 - [x] Nothing changed in the system: the TODO's T206. Nothing to try.
+### v3.4.80 - T206 (a): the sky by the sun, exposure, tone, bloom - tried in QEMU
+- [x] **Engine, Photon light**: by day a glow around the light and the white ship, 100 FPS as before; a test copy with the sun low (not released) showed the orange sky going to dark above, the sun with a halo, the scene graded warm, 100 FPS.
+  **Result:** OK in QEMU (-cpu max, 2 GB). Not seen: the Settings switches (Exposure + tone, Bloom) clicked, the Profiler line. To try on the Y520.

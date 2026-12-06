@@ -1049,6 +1049,510 @@ sys_picture_at:                         ; (picture, x, y) -> the dot (signed 32 
 .out:
         xor eax, eax
         ret
+; v3.4.80 (T206 a, the sky): rows y0 .. y1 - 1 of a picture, each one colour, going evenly from c0 (row y0) to c1 (row
+; y1); rows above the picture skipped, their place in the run kept - a sky's colour from high up to the horizon.
+sys_picture_rows:                       ; (picture, y0, y1, c0, c1)
+        push rbx
+        push r12
+        push r13
+        push r14
+        push r15
+        mov r12, rdi                    ; the picture
+        mov r13, rsi                    ; y0
+        mov r14, rdx                    ; y1
+        mov r15, rcx                    ; c0
+        mov rbx, r8                     ; c1
+        mov r10, r14
+        sub r10, r13                    ; how many rows in the run
+        jle .done
+        mov rax, [r12 + 8]
+        cmp r14, rax
+        jle .end_ok
+        mov r14, rax
+.end_ok:
+        mov r11, r13
+        test r11, r11
+        jns .row
+        xor r11d, r11d
+.row:
+        cmp r11, r14
+        jge .done
+        mov rax, r11
+        sub rax, r13
+        shl rax, 8
+        cqo
+        idiv r10
+        mov r9, rax                     ; how far along, 256 = all c1
+        xor r8d, r8d                    ; the row's colour
+        mov ecx, 16
+.chan:
+        mov rax, r15
+        shr rax, cl
+        and eax, 255
+        mov rdx, rbx
+        shr rdx, cl
+        and edx, 255
+        sub rdx, rax
+        imul rdx, r9
+        sar rdx, 8
+        add rax, rdx
+        shl rax, cl
+        or r8, rax
+        sub ecx, 8
+        jns .chan
+        mov rdx, [r12]
+        mov rax, r11
+        imul rax, rdx
+        lea rdi, [r12 + rax * 4 + 16]
+        mov rcx, rdx
+        mov eax, r8d
+        rep stosd
+        inc r11
+        jmp .row
+.done:
+        pop r15
+        pop r14
+        pop r13
+        pop r12
+        pop rbx
+        ret
+; v3.4.80 (T206 a, the camera's work after the picture - UE post-process, U Volume): (picture, bloom, settings).
+; settings: a picture 776 wide - cells 0 .. 767 what a red, green, blue 0 .. 255 becomes (exposure and the tone curve,
+; worked out by the program), 768 how strong the bloom (256 = 1), 769 from what brightness a dot glows, 770 (written
+; back) the picture's mean brightness, 771 the bloom on (1) or off, 772 256 * 255 / (255 - 769).
+; bloom: a picture a quarter as wide, 2 * (a quarter as tall) + 2 rows - the bright dots there, blurred (twice across,
+; twice down: 1 2 2 2 1 / 8), then laid back over the picture, eased between its dots.
+sys_picture_post:
+        push rbx
+        push rbp
+        push r12
+        push r13
+        push r14
+        push r15
+        sub rsp, 120
+        mov [rsp], rdi                  ; the picture
+        lea rax, [rsi + 16]
+        mov [rsp + 8], rax              ; the bloom's dots
+        lea rax, [rdx + 16]
+        mov [rsp + 16], rax             ; the settings
+        mov rax, [rdi]
+        mov [rsp + 24], rax             ; wide
+        mov rax, [rdi + 8]
+        mov [rsp + 32], rax             ; tall
+        mov rax, [rsi]
+        mov [rsp + 40], rax             ; the bloom: wide
+        mov rcx, rax
+        shl rcx, 2
+        cmp rcx, [rsp + 24]
+        ja .out
+        test rax, rax
+        jz .out
+        mov rax, [rsi + 8]
+        sub rax, 2
+        sar rax, 1
+        mov [rsp + 48], rax             ; the bloom: tall
+        jle .out
+        mov rcx, rax
+        shl rcx, 2
+        cmp rcx, [rsp + 32]
+        ja .out
+        cmp qword [rdx], 776
+        jb .out
+        mov r15, [rsp + 16]
+        movsxd rax, dword [r15 + 768 * 4]
+        mov [rsp + 72], rax             ; how strong
+        movsxd rax, dword [r15 + 769 * 4]
+        mov [rsp + 56], rax             ; from what brightness
+        movsxd rax, dword [r15 + 771 * 4]
+        mov [rsp + 80], rax             ; the bloom on
+        movsxd rax, dword [r15 + 772 * 4]
+        mov [rsp + 64], rax             ; 256 * 255 / (255 - from)
+        mov qword [rsp + 88], 0         ; the brightness, added up
+        mov rax, [rsp + 48]
+        imul rax, [rsp + 40]
+        shl rax, 3
+        add rax, [rsp + 8]
+        mov [rsp + 96], rax             ; two rows after the blur's two halves: a row eased down (red-blue, green)
+; 1. a dot of every 4 x 4: its brightness counted, kept in the bloom by how much over the line it is
+        xor r12d, r12d
+.dj:
+        cmp r12, [rsp + 48]
+        jge .d_end
+        xor r13d, r13d
+.di:
+        cmp r13, [rsp + 40]
+        jge .dj_next
+        mov rax, r12
+        shl rax, 2
+        add rax, 2
+        imul rax, [rsp + 24]
+        mov rcx, r13
+        shl rcx, 2
+        add rcx, 2
+        add rax, rcx
+        mov rdi, [rsp]
+        mov ebx, [rdi + rax * 4 + 16]
+        mov eax, ebx
+        shr eax, 16
+        and eax, 255
+        imul r8, rax, 77
+        mov eax, ebx
+        shr eax, 8
+        and eax, 255
+        imul rax, rax, 150
+        add r8, rax
+        mov eax, ebx
+        and eax, 255
+        imul rax, rax, 29
+        add r8, rax
+        shr r8, 8                       ; its brightness 0 .. 255, as lit (for the exposure)
+        add [rsp + 88], r8
+        mov eax, ebx                    ; and as it will be shown (through the tone): what glows
+        shr eax, 16
+        and eax, 255
+        mov ecx, [r15 + rax * 4]
+        shl ecx, 16
+        mov eax, ebx
+        shr eax, 8
+        and eax, 255
+        mov eax, [r15 + rax * 4 + 1024]
+        shl eax, 8
+        or ecx, eax
+        mov eax, ebx
+        and eax, 255
+        or ecx, [r15 + rax * 4 + 2048]
+        mov ebx, ecx
+        mov eax, ebx
+        shr eax, 16
+        imul r8, rax, 77
+        mov eax, ebx
+        shr eax, 8
+        and eax, 255
+        imul rax, rax, 150
+        add r8, rax
+        mov eax, ebx
+        and eax, 255
+        imul rax, rax, 29
+        add r8, rax
+        shr r8, 8
+        sub r8, [rsp + 56]
+        jle .dark
+        imul r8, [rsp + 64]
+        shr r8, 8
+        cmp r8, 255
+        jle .bright
+        mov r8d, 255
+.bright:
+        mov eax, ebx
+        and eax, 0xFF00FF
+        imul rax, r8
+        shr rax, 8
+        and eax, 0xFF00FF
+        mov ecx, ebx
+        and ecx, 0xFF00
+        imul rcx, r8
+        shr rcx, 8
+        and ecx, 0xFF00
+        or eax, ecx
+        jmp .store
+.dark:
+        xor eax, eax
+.store:
+        mov rcx, r12
+        imul rcx, [rsp + 40]
+        add rcx, r13
+        mov rdi, [rsp + 8]
+        mov [rdi + rcx * 4], eax
+        inc r13
+        jmp .di
+.dj_next:
+        inc r12
+        jmp .dj
+.d_end:
+        mov rax, [rsp + 88]
+        mov rcx, [rsp + 40]
+        imul rcx, [rsp + 48]
+        xor edx, edx
+        div rcx
+        mov [r15 + 770 * 4], eax        ; the mean brightness, for the program's exposure
+        cmp qword [rsp + 80], 0
+        je .apply
+; 2. the bright dots blurred: across (the upper half into the lower), down (the lower into the upper), twice
+        mov qword [rsp + 104], 2
+.pass:
+        xor r12d, r12d
+.hrow:
+        cmp r12, [rsp + 48]
+        jge .vcols
+        mov rax, r12
+        imul rax, [rsp + 40]
+        shl rax, 2
+        mov rsi, [rsp + 8]
+        add rsi, rax
+        mov rax, [rsp + 48]
+        imul rax, [rsp + 40]
+        shl rax, 2
+        lea rdi, [rsi + rax]
+        mov rdx, [rsp + 40]
+        mov ecx, 4
+        call ninux_blur_line
+        inc r12
+        jmp .hrow
+.vcols:
+        xor r12d, r12d
+.vcol:
+        cmp r12, [rsp + 40]
+        jge .pass_end
+        mov rdi, [rsp + 8]
+        lea rdi, [rdi + r12 * 4]
+        mov rax, [rsp + 48]
+        imul rax, [rsp + 40]
+        shl rax, 2
+        lea rsi, [rdi + rax]
+        mov rdx, [rsp + 48]
+        mov rcx, [rsp + 40]
+        shl rcx, 2
+        call ninux_blur_line
+        inc r12
+        jmp .vcol
+.pass_end:
+        dec qword [rsp + 104]
+        jnz .pass
+; 3. every dot through the tone (the settings' 0 .. 767), the bloom added - eased between its dots
+.apply:
+        mov r15, [rsp + 16]
+        xor r12d, r12d
+.py:
+        cmp r12, [rsp + 32]
+        jge .out
+        cmp qword [rsp + 80], 0
+        je .row_tone
+        mov rax, r12
+        sub rax, 2
+        xor ecx, ecx
+        test rax, rax
+        jns .ty
+        xor eax, eax
+        jmp .tyd
+.ty:
+        mov rcx, rax
+        and ecx, 3
+        shr rax, 2
+.tyd:
+        mov rdx, [rsp + 48]
+        dec rdx
+        cmp rax, rdx
+        jl .tyok
+        mov rax, rdx
+        xor ecx, ecx
+.tyok:
+        mov r8, rax
+        imul r8, [rsp + 40]
+        shl r8, 2
+        add r8, [rsp + 8]               ; the bloom's row above
+        mov r9, [rsp + 40]
+        shl r9, 2
+        add r9, r8                      ; and below (read only when between them)
+        mov r10d, 4
+        sub r10, rcx
+        mov rdi, [rsp + 96]
+        mov rsi, [rsp + 40]
+        shl rsi, 2
+        add rsi, rdi
+        xor r13d, r13d
+.vi:
+        cmp r13, [rsp + 40]
+        jge .row_tone
+        mov eax, [r8 + r13 * 4]
+        mov r11d, eax
+        and r11d, 0xFF00FF
+        imul r11, r10
+        and eax, 0xFF00
+        imul rax, r10
+        test rcx, rcx
+        jz .vone
+        mov edx, [r9 + r13 * 4]
+        mov ebx, edx
+        and ebx, 0xFF00FF
+        imul rbx, rcx
+        add r11, rbx
+        and edx, 0xFF00
+        imul rdx, rcx
+        add rax, rdx
+.vone:
+        mov [rdi + r13 * 4], r11d
+        mov [rsi + r13 * 4], eax
+        inc r13
+        jmp .vi
+.row_tone:
+        mov rax, r12
+        imul rax, [rsp + 24]
+        mov rdi, [rsp]
+        lea r14, [rdi + rax * 4 + 16]
+        xor r13d, r13d
+.px:
+        cmp r13, [rsp + 24]
+        jge .py_next
+        xor ebx, ebx                    ; the bloom here: red-blue
+        xor ebp, ebp                    ; green
+        cmp qword [rsp + 80], 0
+        je .nob
+        mov rax, r13
+        sub rax, 2
+        xor ecx, ecx
+        test rax, rax
+        jns .tx
+        xor eax, eax
+        jmp .txd
+.tx:
+        mov rcx, rax
+        and ecx, 3
+        shr rax, 2
+.txd:
+        mov rdx, [rsp + 40]
+        dec rdx
+        cmp rax, rdx
+        jl .txok
+        mov rax, rdx
+        xor ecx, ecx
+.txok:
+        mov rdi, [rsp + 96]
+        mov rsi, [rsp + 40]
+        shl rsi, 2
+        add rsi, rdi
+        mov r10d, 4
+        sub r10, rcx
+        mov ebx, [rdi + rax * 4]
+        imul rbx, r10
+        mov ebp, [rsi + rax * 4]
+        imul rbp, r10
+        test rcx, rcx
+        jz .hone
+        mov edx, [rdi + rax * 4 + 4]
+        imul rdx, rcx
+        add rbx, rdx
+        mov edx, [rsi + rax * 4 + 4]
+        imul rdx, rcx
+        add rbp, rdx
+.hone:
+        shr rbx, 4
+        and ebx, 0xFF00FF
+        shr rbp, 4
+        and ebp, 0xFF00
+        imul rbx, [rsp + 72]
+        shr rbx, 8
+        and ebx, 0xFF00FF
+        imul rbp, [rsp + 72]
+        shr rbp, 8
+        and ebp, 0xFF00
+.nob:
+        mov eax, [r14 + r13 * 4]
+        mov ecx, eax
+        shr ecx, 16
+        and ecx, 255
+        mov r8d, [r15 + rcx * 4]
+        mov edx, ebx
+        shr edx, 16
+        add r8d, edx
+        cmp r8d, 255
+        jle .r1
+        mov r8d, 255
+.r1:
+        mov ecx, eax
+        shr ecx, 8
+        and ecx, 255
+        mov r9d, [r15 + rcx * 4 + 1024]
+        mov edx, ebp
+        shr edx, 8
+        add r9d, edx
+        cmp r9d, 255
+        jle .g1
+        mov r9d, 255
+.g1:
+        mov ecx, eax
+        and ecx, 255
+        mov r10d, [r15 + rcx * 4 + 2048]
+        mov edx, ebx
+        and edx, 255
+        add r10d, edx
+        cmp r10d, 255
+        jle .b1
+        mov r10d, 255
+.b1:
+        shl r8d, 16
+        shl r9d, 8
+        or r8d, r9d
+        or r8d, r10d
+        mov [r14 + r13 * 4], r8d
+        inc r13
+        jmp .px
+.py_next:
+        inc r12
+        jmp .py
+.out:
+        add rsp, 120
+        pop r15
+        pop r14
+        pop r13
+        pop r12
+        pop rbp
+        pop rbx
+        ret
+ninux_blur_line:                        ; rsi the line's first dot, rdi where it goes, rdx how many, rcx the step (bytes)
+        push rbx                        ; 1 2 2 2 1 / 8, the ends held
+        push r12
+        push r13
+        push r14
+        xor r12d, r12d
+.k:
+        cmp r12, rdx
+        jge .out
+        xor r13d, r13d
+        xor r14d, r14d
+        mov rbx, -2
+.tap:
+        lea rax, [r12 + rbx]
+        test rax, rax
+        jns .lo
+        xor eax, eax
+.lo:
+        cmp rax, rdx
+        jl .hi
+        lea rax, [rdx - 1]
+.hi:
+        imul rax, rcx
+        mov eax, [rsi + rax]
+        mov r8d, eax
+        and r8d, 0xFF00FF
+        and eax, 0xFF00
+        cmp rbx, -2
+        je .one
+        cmp rbx, 2
+        je .one
+        add r8, r8
+        add rax, rax
+.one:
+        add r13, r8
+        add r14, rax
+        inc rbx
+        cmp rbx, 2
+        jle .tap
+        shr r13, 3
+        and r13d, 0xFF00FF
+        shr r14, 3
+        and r14d, 0xFF00
+        or r13d, r14d
+        mov rax, r12
+        imul rax, rcx
+        mov [rdi + rax], r13d
+        inc r12
+        jmp .k
+.out:
+        pop r14
+        pop r13
+        pop r12
+        pop rbx
+        ret
 ; v3.4.66 (T126, Photon): a company of the photons lit in one call - (points, boxes, c, n, lit). points: a picture 12
 ; (or more) wide, a row a photon: x, y, z, shown, base, nx, ny, nz, light, T, W, rule. Every fourth from c (of n) gets
 ; its light: 1024 with no lighting or no face; else 330 in the shade, 330 + 700 (n . L) where the sun reaches it - a

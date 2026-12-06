@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.80** (5 December 2026)
+  - T206 (a): the sky by the sun (a sunset when it is low, the sun on the sky), exposure, a tone curve and bloom after the picture (asm).
 - **v3.4.79** (5 December 2026)
   - T206 written: the light and physics techniques of Unreal and Unity, set against Photon, with an order to choose from.
 - **v3.4.78** (5 December 2026)

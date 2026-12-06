@@ -82,7 +82,7 @@ ITEMS = [["New scene", "Open", "Save", "Revert", "-", "Export FBX*", "Import FBX
          ["Keys", "About", "Documentation*"],
          [], [], [], [], [],
          ["Upscale: native", "Upscale: 2x", "Upscale: 3x", "Upscale: temporal 2x", "-", "Meter: 40 dB", "Meter: 20 dB",
-          "Meter: off", "-", "Floor tiles 100", "Floor tiles 200", "-", "Photon light", "Temporal frames*", "Ray traced shadows*", "Intel chip (eu)*"]]
+          "Meter: off", "-", "Floor tiles 100", "Floor tiles 200", "-", "Photon light", "Exposure + tone", "Bloom", "Temporal frames*", "Ray traced shadows*", "Intel chip (eu)*"]]
 TOOLS = ["Select", "Move", "Rotate", "Scale", "|", "Snap", "Grid", "|", "Camera", "Lighting", "|", "Script", "Material",
          "Blueprint", "|", "Debug", "Console"]
 MX = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
@@ -1147,6 +1147,7 @@ def _show_profiler():
              "photons        " + str(pn) + " (" + str(PS) + " apart), lit " + str(pdone) + " of 4 companies - Settings, Photon light",
              "living levels  " + str(len(LV)) + " photons with T and W, " + str(len(LEVELS) - 1) + " rules, " + str(ltrig) + " triggers, " + str(nbn) + " neighbours",
              "the meter      " + str(meter_db) + " dB, worst " + str(meter_worst) + " - True Frames " + str(trues) + " (below " + str(METER_DB) + " dB)",
+             "after (camera) exposure " + str(EXPO * 100 // 256) + "%, mean brightness " + str(post_avg) + ", tone " + _onoff(post_on) + ", bloom " + _onoff(bloom_on) + ", sunset " + str(_dusk() * 100 // 256) + "%",
              "upscale        " + UPS[up - 1],
              "frames         " + str(frames),
              "objects        " + str(len(NAME))]
@@ -1169,6 +1170,12 @@ def _show_profiler():
             col = _c("on")
         text(VX + 16, y + 30 + j * 18, road[j], col)
         j = j + 1
+
+
+def _onoff(v):
+    if v == 1:
+        return "on"
+    return "off"
 
 
 def _uf():
@@ -1415,6 +1422,19 @@ def _overlay():
 # found by a ray to the sun through the boxes; the light worked out in four companies, a quarter of the photons a
 # frame, and only when the scene changed - a moving eye only draws them (picture_points, asm), a still one nothing.
 photon = 0
+# v3.4.80 (T206 a, items 15 and 17): the sky by the sun (a sunset when it is low), the sun on the sky, and the
+# camera's work after the picture - exposure that follows the picture's brightness (eye adaptation), a tone curve that
+# keeps the bright from burning out, bloom (picture_post, asm). Settings: Exposure + tone, Bloom.
+post_on = 1
+bloom_on = 1
+EXPO = 256                              # the exposure, 256 = 1; follows the picture slowly
+post_avg = 0                            # the picture's mean brightness 0 .. 255 (picture_post counts it)
+PB = 0                                  # the bloom's small picture
+PBK = -1
+PL = 0                                  # the settings: the tone of red, green, blue, the bloom's numbers
+plkey = -1
+BLOOM_LINE = 176                        # from what brightness a dot glows
+BLOOM_K = 256                           # how strong (256 = 1)
 PP = 0
 PZ = 0
 PC = 0
@@ -2427,19 +2447,11 @@ def _photon_view():
         _photon_live()
     if PZ == 0 or PZW != PW or PZH != PH:
         _photon_room()
-    sky = 0x161A2C
-    i = 0
-    while i < len(NAME):
-        if KIND[i] == 5:
-            sky = _shade(COL[i], 420)
-        i = i + 1
     picture_fill(P, 0x0E0E16)
     horizon = (PH >> 1) - FOC * _sin(pitch) // (_cos(pitch) + 1)
+    f = _dusk()
     if horizon > 0:
-        x = 0
-        while x < PW:
-            picture_strip(P, x, 0, horizon, sky)
-            x = x + 1
+        _sky_draw(horizon, f)               # v3.4.80: the sky by the sun, the sun on it
     picture_fill(PZ, 0x7FFFFFFF)
     cy = _cos(yaw)
     sy = _sin(yaw)
@@ -2452,6 +2464,7 @@ def _photon_view():
         picture_dot(PC, j, 0, cam[j])
         j = j + 1
     picture_points(P, PZ, PP, PC)
+    _post(f)                                # v3.4.80: exposure, the tone curve, bloom
     faces = pn
     culled = 0
     _overlay()
@@ -2459,6 +2472,106 @@ def _photon_view():
     if frame_ms == 0:
         frame_ms = 5
     frames = frames + 1
+
+
+def _dusk():
+    # how low the sun is: 0 high (day) .. 256 at the horizon (a sunset)
+    f = (520 - _sun()[1]) * 256 // 440
+    if f < 0:
+        f = 0
+    if f > 256:
+        f = 256
+    return f
+
+
+def _sky_draw(horizon, f):
+    # v3.4.80: the sky going from high up to the horizon - the SkySphere's colour by day, orange at the horizon and
+    # a dusk violet above when the sun is low; then the sun itself where it stands (it glows with the bloom)
+    s = _sky()
+    hor = _mix(_shade(s, 1500), 0xFF8A48, f * 3)
+    zen = _mix(_shade(s, 640), 0x241C48, f * 3)
+    picture_rows(P, horizon - PH, horizon, zen, hor)
+    L = _sun()
+    cy = _cos(yaw)
+    sy = _sin(yaw)
+    cp = _cos(pitch)
+    sp = _sin(pitch)
+    fz = (((sy * cp) >> 10) * L[0] - sp * L[1] + ((cy * cp) >> 10) * L[2]) >> 10
+    if fz < 60:
+        return 0
+    rx = (cy * L[0] - sy * L[2]) >> 10
+    uy = (((sy * sp) >> 10) * L[0] + cp * L[1] + ((cy * sp) >> 10) * L[2]) >> 10
+    x0 = (PW >> 1) + FOC * rx // fz
+    y0 = (PH >> 1) - FOC * uy // fz
+    r = PH // 36 + 2
+    sc = _mix(0xFFF6DC, 0xFFB060, f * 4)
+    x = -r
+    while x <= r:
+        h = _isqrt(r * r - x * x)
+        if x0 + x >= 0 and x0 + x < PW:
+            picture_strip(P, x0 + x, y0 - h, y0 + h + 1, sc)
+        x = x + 1
+    return 1
+
+
+def _tone(x):
+    # the tone curve (filmic, simple): straight up to 176, then a shoulder that comes near 255 and never past it
+    if x <= 176:
+        return x
+    d = x - 176
+    return 176 + 79 * d // (d + 24)
+
+
+def _post(f):
+    # v3.4.80: the camera's work after the picture (UE post-process, U Volume) - picture_post in asm
+    global PB, PBK, PL, plkey, EXPO, post_avg
+    if post_on == 0 and bloom_on == 0:
+        return 0
+    if PW < 16 or PH < 16:
+        return 0
+    if PL == 0:
+        PL = picture(776, 1)
+    k = PW * 10000 + PH
+    if PB == 0 or PBK != k:
+        PB = picture(PW >> 2, (PH >> 2) * 2 + 2)
+        PBK = k
+    e = 256
+    if post_on == 1:
+        e = EXPO
+    tr = 256 + (12 * f >> 8)                # a low sun's light is warm: the picture graded so
+    tg = 256 - (34 * f >> 8)
+    tb = 256 - (80 * f >> 8)
+    key = ((e * 7 + tr) * 300 + tg) * 300 + tb + post_on * 1000000007
+    if key != plkey:
+        plkey = key
+        v = 0
+        while v < 256:
+            if post_on == 1:
+                picture_dot(PL, v, 0, _tone(v * e * tr >> 16))
+                picture_dot(PL, 256 + v, 0, _tone(v * e * tg >> 16))
+                picture_dot(PL, 512 + v, 0, _tone(v * e * tb >> 16))
+            else:
+                picture_dot(PL, v, 0, v)
+                picture_dot(PL, 256 + v, 0, v)
+                picture_dot(PL, 512 + v, 0, v)
+            v = v + 1
+    picture_dot(PL, 768, 0, BLOOM_K)
+    picture_dot(PL, 769, 0, BLOOM_LINE)
+    picture_dot(PL, 771, 0, bloom_on)
+    picture_dot(PL, 772, 0, 256 * 255 // (255 - BLOOM_LINE))
+    picture_post(P, PB, PL)
+    post_avg = picture_at(PL, 770, 0)
+    if post_on == 1:
+        a = post_avg
+        if a < 8:
+            a = 8
+        want = 256 * 72 // a                # the eye wants a mean brightness of 72
+        if want < 192:
+            want = 192
+        if want > 448:
+            want = 448
+        EXPO = EXPO + (want - EXPO) // 8    # and gets used to it slowly
+    return 1
 
 
 def _photon_room():
@@ -2656,7 +2769,7 @@ def _remove(i):
 def _act(t):
     # an item of a menu, a tool, or a button: what it does
     global sel, says, scene_name, saved_at, mode, snap, grid, lighting, debug, show_console, show_left, show_right
-    global tab, up, tile, yaw, pitch, dist, paused, METER_DB, photon, pkey
+    global tab, up, tile, yaw, pitch, dist, paused, METER_DB, photon, pkey, post_on, bloom_on
     says = ""
     if t == "New scene":
         _undo_keep()
@@ -2792,6 +2905,18 @@ def _act(t):
             _log("[render] Photon: photons on every face, lit by the sun with shadows, a quarter a frame")
         else:
             _log("[render] Photon off: the faces again")
+    elif t == "Exposure + tone":
+        post_on = 1 - post_on
+        if post_on == 1:
+            _log("[render] exposure (the eye gets used to the light) and the tone curve on - with Photon light")
+        else:
+            _log("[render] exposure and tone off: the colours as they are lit")
+    elif t == "Bloom":
+        bloom_on = 1 - bloom_on
+        if bloom_on == 1:
+            _log("[render] bloom on: what is brighter than the line glows around - with Photon light")
+        else:
+            _log("[render] bloom off")
     elif t == "Meter: 40 dB" or t == "Meter: 20 dB" or t == "Meter: off":
         METER_DB = 0
         if t == "Meter: 40 dB":

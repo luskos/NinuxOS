@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.79 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.80 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1205,12 +1205,15 @@ the formats and the rest we shall think of later." So these three stand before t
 
   **LIGHT - air, sky, the camera**
   15. *Sky and atmosphere*: UE Sky Atmosphere, U Physically Based Sky (the sun's colour by the air it goes through).
-      Photon: **[part]** - the sky by the height of the look; no sunset colour yet.
+      Photon: **[have]** (v3.4.80) - the sky from high up to the horizon by the sun: orange and dusk violet when it
+      is low, the sun drawn on the sky, the picture graded warm.
   16. *Fog and volumetrics*: exponential height fog, volumetric fog with light shafts (both), volumetric clouds.
       Photon: **[no]** - photons of the air with A low would be it.
   17. *The camera's work after the picture*: auto exposure (eye adaptation), tone mapping (ACES / filmic), bloom,
       colour grading, depth of field, motion blur, lens flare, vignette - UE post-process volumes, U Volume. Photon:
-      **[no]** - (the scene has a PostProcessVolume object that does nothing yet).
+      **[part]** (v3.4.80) - exposure that follows the picture's brightness, a tone curve with a shoulder, bloom
+      (picture_post, asm; Settings: Exposure + tone, Bloom; Profiler: a line). Not yet: depth of field,
+      motion blur, lens flare, vignette, the PostProcessVolume carrying the numbers.
   18. *Upscaling and the time between frames*: TAA, UE TSR, U STP, NVIDIA DLSS, AMD FSR, frame generation. Photon:
       **[part]** - Temporal 2x, upscale, carried frames, the meter (the road to our DLSS, Profiler).
   19. *Geometry that costs nothing*: UE Nanite (virtualised meshes, as fine as the screen), U GPU Resident Drawer;
@@ -2470,6 +2473,14 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.80** **T206 (a) begun: the sky by the sun, and the camera's work after the picture - exposure, tone, bloom (Photon light;
+tried in QEMU).** The sky goes from high up to the horizon (picture_rows, asm): by day the SkySphere's colour, lighter
+at the horizon; when the sun is low, orange at the horizon and a dusk violet above, and the whole picture graded warm.
+The sun is drawn on the sky where it stands. After the photons, picture_post (asm): the exposure follows the
+picture's mean brightness slowly (the eye getting used to the light, 0.75x .. 1.75x), a tone curve with a shoulder
+keeps the bright from burning out, and bloom - the bright dots at a quarter size, blurred twice across and down, laid
+back eased between the dots - makes the sun, the light and white things glow. Settings: Exposure + tone, Bloom;
+Profiler: a line "after (camera)". 100 FPS as before.
 - [ ] **v3.4.79** **T206 written: the light and the physics of Unreal Engine 5 and Unity 6, set against Photon.** 31 techniques - the
 lights, shadows, the light that bounces (Lumen, lightmaps, probes), air, sky and the camera (fog, exposure, tone
 mapping, TSR / DLSS, Nanite), and physics (Chaos / PhysX rigid bodies, colliders, the fixed step, joints, characters,
@@ -6519,7 +6530,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.79):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.80):
+      224. (v3.4.80) Engine, Settings - Photon light: a soft glow around the light and the white ship. Move the
+DirectionalLight low (Position Y about 60) and turn the view to it: the sky orange at the horizon, the sun with a
+halo. Settings - Bloom and Exposure + tone switch them; the Profiler shows the exposure and the mean brightness.
       223. (v3.4.79) Nothing new to try: only the TODO (T206).
       222. (v3.4.78) The desk: watch the taskbar for a minute - it should not blink; a notice (a program's message at the upper
 right) goes away after five seconds and the taskbar stays still.
