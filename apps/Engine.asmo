@@ -249,7 +249,7 @@ def _scene_new():
     _add("Wall_04", 0, 0, 30, 600, 600, 30, 12, 0, 0x4E8A3A, 0, 90, "Static", "Wall,Autumn")
     _add("Crate", 0, 220, 40, 140, 40, 40, 40, 20, 0x8A6A44, 0, 80, "", "Interactable,Dynamic,Burn")
     _add("Barrel", 0, -200, 50, 200, 28, 50, 28, 0, 0xD0503A, 60, 30, "", "Dynamic,Rust")
-    _add("Weapon_Actor", 0, 120, 30, 260, 50, 8, 10, 30, 0x9AA0B6, 90, 15, "C++", "Loot")
+    _add("Weapon_Actor", 0, 120, 30, 260, 50, 8, 10, 30, 0x9AA0B6, 90, 15, "C++", "Pulse,Loot")
     _add("HealthPickup", 0, 160, 50, -220, 18, 18, 18, 45, 0x3FB27F, 0, 40, "", "Loot,Interactable,Glow")
     _add("TriggerZone", 4, -260, 60, -260, 90, 60, 90, 0, 0x3FB27F, 0, 0, "", "Trigger")
     _add("PostProcessVolume", 4, 0, 150, 0, 590, 150, 590, 0, 0x5D8CFF, 0, 0, "", "Volume")
@@ -874,6 +874,9 @@ def _tex_arg(x, y, o, v, a):
     if a == 1 and (o == 8 or o == 12):
         fill_round(x, y + 2, 40, 13, v, 3)
         return 0
+    if a == 1 and o == 16:
+        text(x, y, _lvname(v) + " (click)", _c("text"))
+        return 0
     s = str(v)
     text(x, y, s[0:5], _c("text"))
     _btn(x + 46, y - 1, 16, "-", 0)
@@ -1439,7 +1442,7 @@ tsel = 0                                # the texture shown in the Inspector (0:
 tsel_obj = -1                           # ... while this object is the one selected
 tree_again = 0
 tver = 0                                # v3.4.75: a texture changed in the Inspector: the photons sown anew
-OPARGS = [0, 1, 1, 2, 1, 1, 2, 2, 2, 1, 0, 0, 2, 1, 1, 0]      # how many numbers each op takes
+OPARGS = [0, 1, 1, 2, 1, 1, 2, 2, 2, 1, 0, 0, 2, 1, 1, 0, 1]      # how many numbers each op takes
 VNAMES = ["count", "scale", "patch"]
 HY = []                                 # v3.4.75: the texture panel's rows as drawn - where (y),
 HK = []                                 # what (0 ops, 1 trigger, 2 live: an op; 4 variant; 5 "+ op"; 6 Wear),
@@ -1458,8 +1461,10 @@ DIGU = "0123456789ABCDEF"
 # crossing v: W becomes W - an action), spread a (the action reaches the photons within 1.5 spacings), heat a
 # (T grows once above 0); the ops that colour: tint C k, glow k, season, glint, variant C W.
 OPNAMES = ["", "add", "set", "cycle", "fold", "shift", "drop", "when", "tint", "glow", "season", "glint", "variant",
-           "spread", "heat", "ask"]
-LEVELS_TEXT = "Wet: add -10, drop 100 255, tint 0x18203A 3, glint, variant 0xE8F4FF 1 | live: drop 30 0, drop 900 1" + chr(10) + "Autumn: cycle 2 1023, shift 2, season" + chr(10) + "Glow: cycle 12 511, fold 255, glow 3 | variant: count 4, scale 128, patch 2" + chr(10) + "Burn: drop 4000 250, heat 3, when 250 255, spread 200, tint 0xFF6020 2, variant 0x181410 255" + chr(10) + "Rust: add 1, when 120 1, ask, tint 0x8A4A2A 3, variant 0x4A2416 2 | trigger: set 1, drop 4 2" + chr(10)
+           "spread", "heat", "ask", "level"]
+LVNAMES = ["T", "X", "H", "A"]           # v3.4.76: the levels a photon has besides W - level L moves the next ops' L
+LVCOLS = [9, 13, 14, 15]                # (their places in its row: T 10th; X, H, A the 14th to 16th)
+LEVELS_TEXT = "Wet: add -10, drop 100 255, tint 0x18203A 3, glint, variant 0xE8F4FF 1 | live: drop 30 0, drop 900 1" + chr(10) + "Autumn: cycle 2 1023, shift 2, season" + chr(10) + "Glow: cycle 12 511, fold 255, glow 3, level A, set 150 | variant: count 4, scale 128, patch 2" + chr(10) + "Pulse: level X, cycle 3 31, level H, cycle 7 255, fold 127, tint 0xFFD040 6, level A, cycle 5 255, fold 127, add 128" + chr(10) + "Burn: drop 4000 250, heat 3, when 250 255, spread 200, tint 0xFF6020 2, variant 0x181410 255" + chr(10) + "Rust: add 1, when 120 1, ask, tint 0x8A4A2A 3, variant 0x4A2416 2 | trigger: set 1, drop 4 2" + chr(10)
 LV = []
 LVP = 0                                 # v3.4.70: what picture_live reads - the living photons' rows,
 OPSP = 0                                # the rules (a row a rule: how many ops, the ops, how many trigger ops, theirs),
@@ -1512,6 +1517,9 @@ def _sow(x, y, z, col, nx, ny, nz):
     picture_dot(PP, 10, pn, w)
     picture_dot(PP, 11, pn, prule)
     picture_dot(PP, 12, pn, powner)
+    picture_dot(PP, 13, pn, 0)          # v3.4.76: X - out along the normal (by X / 2)
+    picture_dot(PP, 14, pn, 0)          # H - a level free to the rules
+    picture_dot(PP, 15, pn, 255)        # A - how solid (0 not seen, 255 solid)
     if prule != 0:
         LV.append(pn)
     pn = pn + 1
@@ -1655,7 +1663,7 @@ def _photon_sow():
     while len(RCNT) < len(LEVELS):
         RCNT.append(0)
     if PP == 0:
-        PP = picture(13, PMAX)            # v3.4.72: a 13th - whose (the object's number + 1)
+        PP = picture(16, PMAX)            # v3.4.72: a 13th - whose; v3.4.76: X, H, A (the 14th to 16th)
     pn = 0
     i = 0
     while i < len(NAME):
@@ -1852,6 +1860,13 @@ def _ops_of(s):
                 b = 0
                 if len(w) > 1:
                     a = _num(w[1])
+                    if o == 16:             # v3.4.76: level T / X / H / A
+                        a = 9
+                        q = 0
+                        while q < 4:
+                            if LVNAMES[q] == w[1]:
+                                a = LVCOLS[q]
+                            q = q + 1
                 if len(w) > 2:
                     b = _num(w[2])
                 ops.append(a)
@@ -1915,6 +1930,8 @@ def _ops_text(ops):
         if OPARGS[o] >= 1:
             if o == 8 or o == 12:
                 s = s + " 0x" + _hex6(ops[i + 1])
+            elif o == 16:
+                s = s + " " + _lvname(ops[i + 1])
             else:
                 s = s + " " + str(ops[i + 1])
         if OPARGS[o] >= 2:
@@ -1934,6 +1951,15 @@ def _tex_line(r):
     if len(v) == 3 and v[0] > 0:
         s = s + " | variant: count " + str(v[0]) + ", scale " + str(v[1]) + ", patch " + str(v[2])
     return s
+
+
+def _lvname(c):
+    q = 0
+    while q < 4:
+        if LVCOLS[q] == c:
+            return LVNAMES[q]
+        q = q + 1
+    return "T"
 
 
 def _tex_changed(r):
@@ -2060,7 +2086,7 @@ def _click_texture(mx, my):
                 return 1
             o = L[i]
             if mx < x + 68:
-                top = 15
+                top = 16
                 if k > 0:
                     top = 6             # the sockets' ops on W: add, set, cycle, fold, shift, drop
                 L[i] = o % top + 1
@@ -2074,6 +2100,11 @@ def _click_texture(mx, my):
                     while c < 8 and COLOURS[c] != L[i + 1]:
                         c = c + 1
                     L[i + 1] = COLOURS[(c + 1) % 8]
+                elif o == 16:
+                    c = 0
+                    while c < 4 and LVCOLS[c] != L[i + 1]:
+                        c = c + 1
+                    L[i + 1] = LVCOLS[(c + 1) % 4]
                 elif mx >= x + 118 and mx < x + 134:
                     L[i + 1] = L[i + 1] - _nstep(L[i + 1])
                 elif mx >= x + 136:

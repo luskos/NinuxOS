@@ -758,3 +758,6 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 ### v3.4.75 - T126 Photon: a texture made and changed in the Inspector - tried in QEMU
 - [x] **Engine**: Glow, Wear - PlayerCharacter pulses, Glow 232 photons; + on Textures: Texture6, Wear - a blue pulse, 208 photons; fold - : 255 -> 245; the Hierarchy's counts at once.
   **Result:** OK in QEMU (-cpu max, 2 GB). To try on the Y520: the same, and Save, a restart - the change kept.
+### v3.4.76 - T126 Photon: more levels - X, H and alpha - tried in QEMU
+- [x] **Engine, Photon**: PlayerCharacter with Glow (A 150) - the floor's glints seen through it; with Pulse - bubbling out (X), yellow patches (H), see-through coming and going (A); no fault.
+  **Result:** OK in QEMU (-cpu max, 2 GB). To try on the Y520: the same, the FPS with see-through things.

@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.75 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.76 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1156,6 +1156,11 @@ the formats and the rest we shall think of later." So these three stand before t
   its numbers; a colour: the next; x out), + op for the ops, trigger and live, variant's fields; Wear / Take off on
   the selected object; + on the Hierarchy's Textures row: a new one. The scene's saved textures win over those of
   the same name. Next: more levels (X, H) and alpha, a texture renamed, deleted.
+  v3.4.76 (tried in QEMU): X, H and alpha - a photon's row of 16: X (out along the normal by X / 2), H (free), A
+  (0 not seen, 255 solid, between: mixed over what is behind; drawn in a second pass); the op `level L` makes the
+  next ops move L and the colour ops read it. Built in: the pickup half see-through, Pulse (the weapon). What X and H
+  are was not said by the owner - X out along the normal and H free were chosen; to be told otherwise. Next: a
+  texture renamed, deleted; the levels on the walls' textures (picture_tex), "every level its own row".
 
 - [ ] **T127. A memory "zipper" (the owner, 14 October 2026).** "Can a zipper go through the data of a bank and zip it,
   with a database of bit patterns written beforehand ... shortening the information would raise the MT/s." [Claude:
@@ -2370,6 +2375,14 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.76** **T126 Photon: more levels - X, H and alpha (tried in QEMU).** A photon's row is 16 now: besides T and W it has
+X (pushed out along its normal, by X / 2 - a swelling, a bubbling, armour), H (a level free to the rules) and A
+(how solid: 0 not seen, 255 solid, between: mixed over what is behind - the owner's ARGBTWXH, "the levels after the
+first four programmable"). A new op `level L` (T, X, H or A): the ops after it move L, and the colour ops read L
+(tint by H ...) - in asm, picture_live. picture_points draws the solid photons first, then the see-through ones mixed
+over them (their depth not kept), each moved out by its X. Built in: the pickup half see-through (Glow: level A, set
+150); a new texture Pulse - X bubbling, H a yellow tint, A pulsing (the weapon wears it). The Inspector shows level
+with its letter (a click: the next).
 - [ ] **v3.4.75** **T126 Photon: a texture made and changed in the Inspector (tried in QEMU).** The texture's panel is an editor
 now: a row an op - a click on its name gives the next op, - + its numbers (by 1, 10 or 100), a colour clicked gives
 the next, x takes it out; + op adds one to the ops, the trigger or live; variant's count, scale, patch with - +.
@@ -6397,7 +6410,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.75):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.76):
+      220. (v3.4.76) Engine, Photon: the green pickup half see-through; select PlayerCharacter, Textures: Glow, Wear - the
+floor seen through it; Pulse, Wear - it bubbles out, yellow patches crawl on it, it comes and goes.
       219. (v3.4.75) Engine: Hierarchy, Textures - click Glow; Inspector: Wear - PlayerCharacter pulses in patches, Glow's
 photons go up; + on the Textures row: Texture6, Wear - a blue pulse; fold's - : 255 -> 245.
       218. (v3.4.74) Engine: Hierarchy, Textures (5) - a click opens it: Wet, Autumn, Glow, Burn, Rust with their photons;

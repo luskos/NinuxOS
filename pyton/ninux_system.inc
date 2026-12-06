@@ -1303,7 +1303,7 @@ sys_picture_light:
 ; a, b), how many trigger ops, the trigger's (its socket), how many live ops, live's (v3.4.73). st: time, seed, triggers so far, how many in lv, the
 ; company, colour only (the seed and the triggers written back). nb: the true neighbours (8 a living photon), or 0.
 ; Every fourth from the company: T moved on by the rule's ops (add, set, cycle, fold, shift, drop, when, spread, heat,
-; ask; then the socket live on W), then what it shows: its base in its light through the colour ops (tint, glow, season, glint, variant) - word
+; ask, level L - v3.4.76: the ops after it move L: T, X, H or A; then the socket live on W), then what it shows: its base in its light through the colour ops (tint, glow, season, glint, variant) - word
 ; for word the program's _photon_live and _level. Colour only: every photon of lv whose row is of the company (j & 3),
 ; only its colour made again.
 sys_picture_live:
@@ -1415,6 +1415,7 @@ sys_picture_live:
         movsxd rax, dword [rbx + 40]
         mov [rbp + 128], rax            ; W
         mov qword [rbp + 120], 0        ; fired
+        mov qword [rbp + 216], 36       ; v3.4.76: the level the ops move - T first
         mov r14, [rbp + 168]
         movsxd r15, dword [r14]
         test r15, r15
@@ -1506,26 +1507,37 @@ sys_picture_live:
         add r13, rcx
         jmp .op_next
 .op_ask:
+        cmp eax, 16
+        je .op_level
         cmp eax, 15
         jne .op_next
         cmp qword [rbp + 120], 1        ; ask: when it fired, the texture's socket trigger says the new W
         jne .op_next
         call .ask
+        jmp .op_next
+.op_level:                              ; v3.4.76: level L - the one moved so far kept, L's taken up
+        call .keep
+        lea rax, [rcx * 4]
+        cmp rcx, 9
+        je .op_level_ok
+        cmp rcx, 13
+        jb .op_next
+        cmp rcx, 15
+        ja .op_next
+.op_level_ok:
+        lea rdx, [rax + 4]
+        cmp rdx, [rbp + 8]
+        ja .op_next
+        mov [rbp + 216], rax
+        movsxd r13, dword [rbx + rax]
+        mov [rbp + 112], r13            ; as it was: for when
 .op_next:
         add r14, 12
         dec r15
         jnz .op
 .ops_done:
         call .alive                     ; v3.4.73: the socket live, every step
-        test r13, r13
-        jns .t_low
-        xor r13d, r13d
-.t_low:
-        cmp r13, 255
-        jle .t_high
-        mov r13d, 255
-.t_high:
-        mov [rbx + 36], r13d
+        call .keep
 .colour:
         cmp dword [rbx + 32], 0
         jl .next                        ; no light yet
@@ -1548,6 +1560,18 @@ sys_picture_live:
         pop r12
         pop rbp
         pop rbx
+        ret
+.keep:                                  ; v3.4.76: the level moved (r13) kept in its place, 0 .. 255
+        test r13, r13
+        jns .keep_low
+        xor r13d, r13d
+.keep_low:
+        cmp r13, 255
+        jle .keep_high
+        mov r13d, 255
+.keep_high:
+        mov rax, [rbp + 216]
+        mov [rbx + rax], r13d
         ret
 .rand:                                  ; the program's _rand: seed (seed 1103515245 + 12345) & 0x7FFFFFFF, its >> 8
         mov rax, [rbp + 80]
@@ -1834,6 +1858,22 @@ sys_picture_live:
         mov r10d, eax
         jmp .level_next
 .level_variant:
+        cmp eax, 16
+        jne .level_var2
+        movsxd rax, dword [rsi + 4]     ; v3.4.76: level L - the colour ops after it read L
+        cmp rax, 9
+        je .level_lv
+        cmp rax, 13
+        jb .level_next
+        cmp rax, 15
+        ja .level_next
+.level_lv:
+        lea rcx, [rax * 4 + 4]
+        cmp rcx, [rbp + 8]
+        ja .level_next
+        movsxd rdi, dword [rbx + rax * 4]
+        jmp .level_next
+.level_var2:
         cmp eax, 12
         jne .level_next
         movsxd rax, dword [rbx + 40]    ; variant C v: a photon whose W is v shows C
@@ -1864,7 +1904,7 @@ sys_picture_points:
         push r13
         push r14
         push r15
-        sub rsp, 72
+        sub rsp, 112
         mov [rsp], rdi                  ; the picture
         mov [rsp + 8], rsi              ; the depths
         lea rax, [rdx + 16]
@@ -1881,6 +1921,13 @@ sys_picture_points:
         mov rax, [rdx]
         shl rax, 2
         mov [rsp + 64], rax             ; v3.4.62: a point's row, as wide as the picture (x, y, z, colour, its levels)
+        mov qword [rsp + 72], 0         ; v3.4.76: the pass - 0 the solid points, 1 the see-through ones
+        xor ecx, ecx
+        cmp rax, 64
+        jb .levels
+        mov ecx, 1                      ; a row of 16: X (13th), H, A (16th) - drawn by A and X
+.levels:
+        mov [rsp + 96], rcx
         movsxd rax, dword [r15 + 64]    ; how many
         cmp rax, [rdx + 8]
         jbe .count
@@ -1890,10 +1937,29 @@ sys_picture_points:
         xor r12d, r12d
 .next:
         cmp r12, [rsp + 40]
-        jae .out
+        jae .pass_end
         mov rbx, r12
         imul rbx, [rsp + 64]
         add rbx, [rsp + 16]
+        cmp qword [rsp + 96], 0
+        je .solid
+        movsxd rax, dword [rbx + 60]    ; A: 0 not drawn, 255 solid, between: see-through (the second pass)
+        test rax, rax
+        jle .skip
+        cmp rax, 255
+        jl .through
+        cmp qword [rsp + 72], 0
+        jne .skip
+        jmp .solid
+.through:
+        cmp qword [rsp + 72], 0
+        je .skip
+        lea rcx, [rax + 1]
+        mov [rsp + 80], rcx             ; A + 1
+        mov ecx, 255
+        sub rcx, rax
+        mov [rsp + 88], rcx             ; 255 - A
+.solid:
         movsxd r8, dword [rbx]
         movsxd rax, dword [r15 + 48]
         sub r8, rax                     ; dx
@@ -1903,6 +1969,24 @@ sys_picture_points:
         movsxd r10, dword [rbx + 8]
         movsxd rax, dword [r15 + 56]
         sub r10, rax                    ; dz
+        cmp qword [rsp + 96], 0
+        je .placed
+        movsxd r11, dword [rbx + 52]    ; X: the point out along its normal, X / 2
+        test r11, r11
+        jz .placed
+        movsxd rax, dword [rbx + 20]
+        imul rax, r11
+        sar rax, 11
+        add r8, rax
+        movsxd rax, dword [rbx + 24]
+        imul rax, r11
+        sar rax, 11
+        add r9, rax
+        movsxd rax, dword [rbx + 28]
+        imul rax, r11
+        sar rax, 11
+        add r10, rax
+.placed:
         movsxd rax, dword [r15 + 36]    ; away
         imul rax, r8
         movsxd rcx, dword [r15 + 40]
@@ -1989,6 +2073,8 @@ sys_picture_points:
         movsxd rdx, dword [rcx + 16 + rax * 4]
         cmp r13, rdx
         jge .col_next
+        cmp qword [rsp + 72], 0
+        jne .blend
         mov [rcx + 16 + rax * 4], r13d
         mov rcx, [rsp]
         mov edx, [rsp + 56]
@@ -2002,8 +2088,40 @@ sys_picture_points:
 .skip:
         inc r12
         jmp .next
+.blend:                                 ; a see-through point over what is drawn there (its depth not kept)
+        mov rcx, [rsp]
+        lea rdi, [rcx + 16 + rax * 4]
+        mov esi, [rdi]
+        mov dword [rsp + 104], 0
+        mov ecx, 16
+.blend_ch:
+        mov eax, esi
+        shr eax, cl
+        and eax, 255
+        imul eax, dword [rsp + 88]
+        mov r11d, [rsp + 56]
+        shr r11d, cl
+        and r11d, 255
+        imul r11d, dword [rsp + 80]
+        add eax, r11d
+        shr eax, 8
+        shl eax, cl
+        or [rsp + 104], eax
+        sub ecx, 8
+        jns .blend_ch
+        mov eax, [rsp + 104]
+        mov [rdi], eax
+        jmp .col_next
+.pass_end:
+        cmp qword [rsp + 72], 0
+        jne .out
+        cmp qword [rsp + 96], 0
+        je .out
+        mov qword [rsp + 72], 1         ; the see-through points, over the solid ones
+        xor r12d, r12d
+        jmp .next
 .out:
-        add rsp, 72
+        add rsp, 112
         pop r15
         pop r14
         pop r13
