@@ -1976,7 +1976,13 @@ L_092e0:
 
 ; one letter drawn into the screen's memory
 draw_letter:
+%ifdef PLAIN_KERNEL
         cmp qword [rel screen_on],0x0
+%else
+        jmp near smooth_draw            ; v3.4.68: the smooth letters first (New.kasm) - the same 8 bytes
+        times 3 nop
+%endif
+draw_letter_on:
         jz near L_0948d
         cmp rdi,[rel d_11dc1]
         jl near L_0948d

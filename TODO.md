@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.67 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.68 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -223,7 +223,7 @@ rounded panel of the theme with slots; programs dragged onto it go in and take a
 small, as icons only; the mouse resting on one shows its name above its META - **T163** no shadows left when a window closes or goes down - **T164** Bags show the programs' own icons, smaller - **T134 [v3.2.20]** `help` lists every
 word of the shell (it shows only the words of v2.9.59 now) in columns; `help WORD` says what it does and what for.
 
-**Programs**: T199 GICON - icons that move (GIF or frames of our own; written v3.4.63) - T190 a browser and an office suite with the system (guest first, then ports; written v3.4.60) - T28 Nizon - T29 Nether - T30 / T31 video editor, player - T33 Airxonix - T36 Blender - T37 Codex - T38
+**Programs**: T200 a started program cannot call another's socket (found v3.4.68) - T199 GICON - icons that move (GIF or frames of our own; written v3.4.63) - T190 a browser and an office suite with the system (guest first, then ports; written v3.4.60) - T28 Nizon - T29 Nether - T30 / T31 video editor, player - T33 Airxonix - T36 Blender - T37 Codex - T38
 Bible (parked: branch wip-bible) - T39 cloud - T40 webcam - T41 FTP - T42 VPS - T43 / T123 Studio and NET anew - T44
 Interfacer - T45 PyNamp - T48 Bags (WoW) - T49 Notepad++ - T50 Explorer - T51 Mail - T52 AIR - T99 Doom - T100
 Npad's reader - T102 MarsCraft - T103 printer - T111 NVision - T112 Fast - T115 TV and radio from the air - T165 a game brought in as a sealed vDNA program - T160 the open programs of the world ported (Blender, LibreOffice ...) - T162 the suit of the system (facets worn in slots).
@@ -1465,6 +1465,16 @@ the formats and the rest we shall think of later." So these three stand before t
   first frame is the still icon. A program's META names its GICON; draw() as today stays for those without one.
   Not begun.
 
+- [ ] **T200. A program started as its own task cannot call a socket of another program (found 5 December 2026,
+  v3.4.68).** ob_call from Engine answered -1 for every program (figlet, a test object rust); from deskoff the same
+  calls answer (`call figlet fonts` -> 1, `call rust trigger 3 1` -> 2). The object is found by name (meta_of
+  answers, the -2 of "not found" did not come), the socket's own code never runs (its runtime said no error), and
+  the kernel says no refusal (Sentinel, gate, keys) - so it is lost between api_ob_call and the code: the
+  multiplexer's road for a task (mux_ob_call_gate, mux_object_fresh - a fresh copy of the object in the task's
+  memory, no `[mux]` line said) or the ring-3 call under the task's own tables. The same with the 8 MB arena: not
+  from v3.4.63. Wanted: a log of which way it leaves (kernel/Kernel.kasm, the alignment check needs padding in
+  16s), then the fix; a test: a started program calling figlet. Engine's textures do not need it (v3.4.67).
+
 - [ ] **T187. Aparathus - a phone on the desktop, and later the synced clone of a real one (the owner, 5 December
   2026).** Beside Bags, a second small thing that opens like a widget: a device in the style of an Android phone -
   its own wallpaper, its own settings, screens that slide (the leftmost a news feed, as on the owner's A35), and
@@ -2262,6 +2272,14 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.68** **The kernel draws smooth letters - deskoff's (tried in QEMU).**
+The owner likes deskoff's letters: they are face 0 of the object `letters` - JetBrains Mono in the kernel's own cell,
+8 x 16, a byte a dot of how solid it is. draw_letter now comes to them first (New.kasm, smooth_draw): once the
+kernel's font is loaded the 256 cells are copied into a table of the kernel's own (32 KB), and each dot is mixed
+between the background and the colour by how solid it is - the same place, the same size, nothing moves. The shell,
+the boot's words, every letter of the kernel. `letters_way` saying "classic" (Settings), or no `letters`: as before.
+Found while asking why Engine's ob_call answered -1: T200 written (a program started as its own task cannot call a
+socket of another program; from the desk and deskoff it can - not new with the 32 MB arena, the same with 8).
 - [ ] **v3.4.67** **T126 Photon: the rules as textures - objects of Engine's own memory with a socket trigger (tried in QEMU).**
 A rule of the colour's levels is a texture now: its name (the tag that chooses it), its ops, and its sockets after
 a | - "Name: ops | trigger: ops". The new op ask runs the texture's trigger when the rule's trigger fired: its ops on
@@ -6232,7 +6250,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.67):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.68):
+      212. (v3.4.68) The shell (the >_ button, help): the letters smooth, as in deskoff - the same columns, nothing moved. The
+serial log says "[font] the kernel draws smooth letters". Settings - the classic letters: the old ones again.
       211. (v3.4.67) Engine, Photon light: the barrel rusts - browner by the minute, then dark flakes on it (the texture Rust,
 its socket trigger). The console says the textures live in Engine's memory. Component - Live: Rust on another thing.
       210. (v3.4.66) Engine, Photon light: the same picture as before - the sun, the shadows of the crate and the barrel - but

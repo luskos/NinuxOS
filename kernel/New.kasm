@@ -13935,3 +13935,209 @@ fm_other:
 %include "Vault.kasm"                    ; v3.2.67 (T130, T138): Auth at the level of the system
 %include "Key.kasm"                      ; v3.2.68 (T140, step 1): the data locked to the key
 %include "Deskoff.kasm"                  ; v3.2.69 (T137): deskoff - the console that runs scripts at the start
+
+[bits 64]
+; ---- v3.4.68: the kernel's letters smooth ------------------------------------------------------------------------
+; The owner: deskoff's letters are much nicer - the kernel's too. They are face 0 of the object `letters`
+; (tools/smooth_letters.py): JetBrains Mono in the kernel's own cell, 8 x 16, a byte a dot of how solid it is - what
+; every text() of a program draws. draw_letter comes here first: once the kernel's font is loaded (the cabinet is
+; there) the 256 cells of face 0 are copied into a table of the kernel's own (32 KB), and from then on a letter is
+; drawn from it, each dot mixed between the background (the one given, or the screen's dot under it) and the colour
+; by how solid it is. The same place, the same size: nothing on the screen moves. No `letters`, or the object
+; `letters_way` saying "classic" (Settings): the kernel's own letters, as before.
+sm_state:       db 0                    ; 0 not tried yet, 1 smooth, 2 the classic letters
+                align 8, db 0
+sm_table:       dq 0
+sm_name:        db 'letters', 0
+sm_way:         db 'letters_way', 0
+sm_says:        db '[font] the kernel draws smooth letters (face 0 of the object letters, as deskoff)', 10, 0
+                align 8, db 0
+smooth_draw:                            ; as draw_letter: rdi, rsi = x, y; dl the letter; ecx its colour; r8d the
+        cmp byte [rel sm_state],1       ; background (-1: none - what is there stays)
+        je near sm_go
+        cmp byte [rel sm_state],0
+        jne near sm_old
+        cmp byte [rel d_118dc],0x0      ; the kernel's font not loaded yet: too early to look
+        je near sm_old
+        call sm_load
+        cmp byte [rel sm_state],1
+        je near sm_go
+sm_old:
+        cmp qword [rel screen_on],0x0
+        jmp near draw_letter_on
+sm_load:
+        push rbx
+        push rcx
+        push rdx
+        push rsi
+        push rdi
+        push r8
+        push r9
+        push r10
+        push r11
+        push r12
+        push r13
+        mov byte [rel sm_state],2
+        lea rdi,[rel sm_way]
+        call ob_find
+        test rax,rax
+        jz near sm_load_find
+        mov rsi,[rax+0x10]
+        add rsi,rax
+        cmp dword [rsi],'clas'          ; "classic": the owner wants the kernel's own
+        je near sm_load_out
+sm_load_find:
+        lea rdi,[rel sm_name]
+        call ob_find
+        test rax,rax
+        jz near sm_load_out
+        mov r12,[rax+0x10]
+        add r12,rax                     ; its DATA
+        cmp dword [r12],'NXL1'
+        jne near sm_load_out
+        mov r13d,[r12+16]               ; face 0's table
+        add r13,r12
+        mov edi,256*128
+        call api_memory
+        test rax,rax
+        jz near sm_load_out
+        mov [rel sm_table],rax
+        mov rdi,rax
+        xor ecx,ecx
+sm_load_letter:
+        movzx eax,byte [r13+4]
+        cmp eax,8
+        jne near sm_load_none
+        movzx eax,byte [r13+5]
+        cmp eax,16
+        jne near sm_load_none
+        mov esi,[r13]
+        add rsi,r12
+        push rcx
+        mov ecx,16
+        rep movsq
+        pop rcx
+        jmp near sm_load_next
+sm_load_none:                           ; nothing to draw (the space)
+        push rcx
+        xor eax,eax
+        mov ecx,16
+        rep stosq
+        pop rcx
+sm_load_next:
+        add r13,12
+        inc ecx
+        cmp ecx,256
+        jb near sm_load_letter
+        mov byte [rel sm_state],1
+        lea rdi,[rel sm_says]
+        call api_log
+sm_load_out:
+        pop r13
+        pop r12
+        pop r11
+        pop r10
+        pop r9
+        pop r8
+        pop rdi
+        pop rsi
+        pop rdx
+        pop rcx
+        pop rbx
+        retq
+sm_go:
+        cmp qword [rel screen_on],0x0
+        jz near sm_ret
+        cmp rdi,[rel d_11dc1]
+        jl near sm_ret
+        cmp rsi,[rel d_11dc9]
+        jl near sm_ret
+        lea rax,[rdi+0x8]
+        cmp rax,[rel d_11dd1]
+        jg near sm_ret
+        lea rax,[rsi+0x10]
+        cmp rax,[rel d_11dd9]
+        jg near sm_ret
+        push rbx
+        push rcx
+        push rsi
+        push rdi
+        push r11
+        push r12
+        push r13
+        push r14
+        push r15
+        movzx edx,dl
+        shl rdx,7
+        add rdx,[rel sm_table]          ; its 128 dots
+        mov rax,rsi
+        imul rax,[rel screen_line_bytes]
+        lea rax,[rax+rdi*4]
+        add rax,[rel screen_memory]
+        mov r11,[rel screen_line_bytes]
+        mov r9d,16
+sm_row:
+        xor r10d,r10d
+sm_col:
+        movzx ebx,byte [rdx]
+        inc rdx
+        test ebx,ebx
+        jnz near sm_dot
+        cmp r8d,0xffffffff
+        je near sm_next
+        mov [rax+r10*4],r8d             ; no letter here: the background
+        jmp near sm_next
+sm_dot:
+        cmp ebx,255
+        jne near sm_mix
+        mov [rax+r10*4],ecx             ; solid: the colour
+        jmp near sm_next
+sm_mix:
+        mov r12d,r8d
+        cmp r8d,0xffffffff
+        jne near sm_base
+        mov r12d,[rax+r10*4]            ; no background given: the dot under it
+sm_base:
+        mov r13d,ebx
+        shr r13d,7
+        add r13d,ebx                    ; how solid, of 256
+        mov r14d,256
+        sub r14d,r13d
+        mov r15d,r12d
+        and r15d,0xff00ff
+        imul r15,r14
+        mov ebx,ecx
+        and ebx,0xff00ff
+        imul rbx,r13
+        add r15,rbx
+        shr r15,8
+        and r15d,0xff00ff               ; red and blue
+        mov ebx,r12d
+        and ebx,0xff00
+        imul rbx,r14
+        mov edi,ecx
+        and edi,0xff00
+        imul rdi,r13
+        add rbx,rdi
+        shr rbx,8
+        and ebx,0xff00                  ; green
+        or r15d,ebx
+        mov [rax+r10*4],r15d
+sm_next:
+        inc r10d
+        cmp r10d,8
+        jb near sm_col
+        add rax,r11
+        dec r9d
+        jnz near sm_row
+        pop r15
+        pop r14
+        pop r13
+        pop r12
+        pop r11
+        pop rdi
+        pop rsi
+        pop rcx
+        pop rbx
+sm_ret:
+        retq

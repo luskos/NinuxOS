@@ -734,3 +734,6 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 ### v3.4.67 - T126 Photon: the rules as textures in Engine's memory, a socket trigger - tried in QEMU
 - [x] **Photon light**: the barrel browns, then dark flakes on it; the console: the textures live in Engine's memory, 1 with a socket; no fault.
   **Result:** OK in QEMU (-cpu max, 2 GB). To try on the Y520: the same.
+### v3.4.68 - the kernel draws smooth letters (deskoff's) - tried in QEMU
+- [x] **The shell**: `help` - the letters smooth, the columns as before; the desk's letters as before; the log says the kernel draws smooth letters.
+  **Result:** OK in QEMU (-cpu max, 2 GB). To try on the Y520: the shell, the boot's words, the classic letters in Settings.
