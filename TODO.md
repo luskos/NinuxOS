@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.80 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.81 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1183,9 +1183,9 @@ the formats and the rest we shall think of later." So these three stand before t
   **LIGHT - shadows**
   7. *Shadow maps*: cascaded (CSM, both), Virtual Shadow Maps (UE 5: one huge sparse map), soft shadows by filtering
      (PCF / PCSS). Photon: **[part]** - a ray from every photon to the sun against the boxes and the models' boxes
-     (exact, hard edges, no map).
+     (exact, no map); v3.4.81: soft edges - five rays to the sun a little apart, wider the farther the box.
   8. *Contact shadows, capsule shadows, distance field shadows* (UE): small near shadows; soft shadows from a body's
-     distance field. Photon: **[no]** - the boxes give distances already (soft edges: how near the ray passed).
+     distance field. Photon: **[part]** (v3.4.81) - the soft edges and the short rays of item 13 give the near shadows.
   9. *Ray-traced shadows* (UE, U HDRP, with a GPU that traces rays). Photon: **[have]** in its own way - every shadow
      is a ray, on the CPU.
 
@@ -1198,8 +1198,9 @@ the formats and the rest we shall think of later." So these three stand before t
   12. *Real-time GI*: UE Lumen (software tracing through distance fields and a surface cache, or hardware rays), U
       Enlighten and SSGI (screen space). Photon: **[no]** - closest to us: each photon gathers the light of photons it
       can see (a radiosity of photons), spread over frames as the companies are.
-  13. *Ambient occlusion*: SSAO, GTAO (U, UE), distance field AO (UE), ray-traced AO. Photon: **[no]** - a photon
-      with many near neighbours in front of it is in a corner (NB again).
+  13. *Ambient occlusion*: SSAO, GTAO (U, UE), distance field AO (UE), ray-traced AO. Photon: **[have]** (v3.4.81) -
+      short rays out of a photon's face (up to 14 ways, 60 far) against the boxes; the sky's light less by how many
+      meet one. Not yet: the models' own points (only their shadow boxes count).
   14. *Reflections*: reflection probes / captures (both), screen-space reflections (SSR, both), Lumen reflections,
       ray-traced. Photon: **[part]** - the sky in metal; next: the photon the mirror ray hits.
 
@@ -2473,6 +2474,13 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.81** **T206 (c): soft shadow edges and ambient occlusion (Photon light; tried in QEMU).** picture_light (asm) now sends
+five rays to the sun a little apart and lights a photon by how many get through - the shadow's edge is soft, and
+wider the farther the box that throws it (as a real sun's). Ambient occlusion: short rays out of the photon's face
+(up to 14 ways, 60 far) against the boxes and the models' boxes; the sky's light is less by how many meet one -
+corners, the foot of walls and the ground under things go darker. A box whose sphere is far from a ray is not tried,
+so the extra rays cost little; the light is still worked out only when the scene changes. Settings: Soft shadows,
+Ambient occlusion; Profiler: a line "soft light".
 - [ ] **v3.4.80** **T206 (a) begun: the sky by the sun, and the camera's work after the picture - exposure, tone, bloom (Photon light;
 tried in QEMU).** The sky goes from high up to the horizon (picture_rows, asm): by day the SkySphere's colour, lighter
 at the horizon; when the sun is low, orange at the horizon and a dusk violet above, and the whole picture graded warm.
@@ -6530,7 +6538,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.80):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.81):
+      225. (v3.4.81) Engine, Settings - Photon light: the ship's shadow with a soft edge, the foot of the walls darker. Settings -
+Soft shadows and Ambient occlusion switch them (a hard edge, lighter corners). Move an object: the light comes back
+without a long stop.
       224. (v3.4.80) Engine, Settings - Photon light: a soft glow around the light and the white ship. Move the
 DirectionalLight low (Position Y about 60) and turn the view to it: the sky orange at the horizon, the sun with a
 halo. Settings - Bloom and Exposure + tone switch them; the Profiler shows the exposure and the mean brightness.

@@ -82,7 +82,7 @@ ITEMS = [["New scene", "Open", "Save", "Revert", "-", "Export FBX*", "Import FBX
          ["Keys", "About", "Documentation*"],
          [], [], [], [], [],
          ["Upscale: native", "Upscale: 2x", "Upscale: 3x", "Upscale: temporal 2x", "-", "Meter: 40 dB", "Meter: 20 dB",
-          "Meter: off", "-", "Floor tiles 100", "Floor tiles 200", "-", "Photon light", "Exposure + tone", "Bloom", "Temporal frames*", "Ray traced shadows*", "Intel chip (eu)*"]]
+          "Meter: off", "-", "Floor tiles 100", "Floor tiles 200", "-", "Photon light", "Exposure + tone", "Bloom", "Soft shadows", "Ambient occlusion", "Temporal frames*", "Ray traced shadows*", "Intel chip (eu)*"]]
 TOOLS = ["Select", "Move", "Rotate", "Scale", "|", "Snap", "Grid", "|", "Camera", "Lighting", "|", "Script", "Material",
          "Blueprint", "|", "Debug", "Console"]
 MX = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
@@ -1148,6 +1148,7 @@ def _show_profiler():
              "living levels  " + str(len(LV)) + " photons with T and W, " + str(len(LEVELS) - 1) + " rules, " + str(ltrig) + " triggers, " + str(nbn) + " neighbours",
              "the meter      " + str(meter_db) + " dB, worst " + str(meter_worst) + " - True Frames " + str(trues) + " (below " + str(METER_DB) + " dB)",
              "after (camera) exposure " + str(EXPO * 100 // 256) + "%, mean brightness " + str(post_avg) + ", tone " + _onoff(post_on) + ", bloom " + _onoff(bloom_on) + ", sunset " + str(_dusk() * 100 // 256) + "%",
+             "soft light     shadows " + _onoff(soft_on) + " (5 rays to the sun), ambient occlusion " + _onoff(ao_on) + " (14 ways, " + str(AO_REACH) + " far)",
              "upscale        " + UPS[up - 1],
              "frames         " + str(frames),
              "objects        " + str(len(NAME))]
@@ -1427,6 +1428,16 @@ photon = 0
 # keeps the bright from burning out, bloom (picture_post, asm). Settings: Exposure + tone, Bloom.
 post_on = 1
 bloom_on = 1
+# v3.4.81 (T206 c, items 8 and 13): soft shadow edges - five rays to the sun a little apart, the light by how many
+# get through (the edge widens the farther the box that throws it); ambient occlusion - short rays out of the face
+# (up to 14 ways), the sky's light less by how many meet a box. Both in picture_light (asm). Settings: Soft shadows,
+# Ambient occlusion.
+soft_on = 1
+ao_on = 1
+SOFT_APART = 70                         # how far apart the sun's rays (1024 = 1: about 4 degrees)
+AO_REACH = 60                           # how far a ray around reaches
+AO_TAKE = 230                           # how much of the sky's light all rays meeting a box take (256 = all)
+SL = 0                                  # the soft light's picture: the rays
 EXPO = 256                              # the exposure, 256 = 1; follows the picture slowly
 post_avg = 0                            # the picture's mean brightness 0 .. 255 (picture_post counts it)
 PB = 0                                  # the bloom's small picture
@@ -2402,7 +2413,7 @@ def _photon_shade(c):
         elif KIND[i] == 0:
             nb = nb + picture_at(_model(MODEL[i]), 2, 0)        # v3.4.72: a model's shadow boxes
         i = i + 1
-    LB = picture(9, nb + 1)
+    LB = picture(10, nb + 1)
     picture_dot(LB, 0, 0, L[0])
     picture_dot(LB, 1, 0, L[1])
     picture_dot(LB, 2, 0, L[2])
@@ -2423,12 +2434,63 @@ def _photon_shade(c):
             picture_dot(LB, 7, r, SZ[i])
             r = r + 1
         i = i + 1
+    r = 1
+    while r <= nb:                      # v3.4.81: a box's sphere - the rays far from it do not try it
+        a = picture_at(LB, 5, r)
+        b = picture_at(LB, 6, r)
+        d = picture_at(LB, 7, r)
+        picture_dot(LB, 9, r, _isqrt(a * a + b * b + d * d) + 1)
+        r = r + 1
     lit = 0
     if lighting == 1:
         lit = 1
-    picture_light(PP, LB, c, pn, lit)
+    picture_light(PP, LB, c, pn, lit, _soft_rays(L))
     _live_run(c, 1)                     # v3.4.70: the photons with a rule shown through their levels, in asm
     return 0
+
+
+def _soft_rays(L):
+    # v3.4.81: the rays for picture_light - [how many to the sun, how many around, reach, take, apart, 0, 0, 0, the
+    # sun's rays (x, y, z), the rays around]; 0: one ray, as before
+    global SL
+    if soft_on == 0 and ao_on == 0:
+        return 0
+    if SL == 0:
+        SL = picture(8 + 3 * 19, 1)
+    W = [1, 0, AO_REACH, AO_TAKE, SOFT_APART, 0, 0, 0, L[0], L[1], L[2]]
+    if soft_on == 1:
+        ux = -L[2]                          # across the sun's way, flat
+        uz = L[0]
+        n = _isqrt(ux * ux + uz * uz)
+        if n == 0:
+            ux = 1024
+            uz = 0
+            n = 1024
+        ux = ux * 1024 // n
+        uz = uz * 1024 // n
+        vx = (L[1] * uz) >> 10              # and the third way: L x u
+        vy = (L[2] * ux - L[0] * uz) >> 10
+        vz = (-L[1] * ux) >> 10
+        a = SOFT_APART
+        for s in [1, -1]:
+            W.append(L[0] + s * (ux * a >> 10))
+            W.append(L[1])
+            W.append(L[2] + s * (uz * a >> 10))
+            W.append(L[0] + s * (vx * a >> 10))
+            W.append(L[1] + s * (vy * a >> 10))
+            W.append(L[2] + s * (vz * a >> 10))
+        W[0] = 5
+    if ao_on == 1:
+        for d in [1024, 0, 0, -1024, 0, 0, 0, 1024, 0, 0, -1024, 0, 0, 0, 1024, 0, 0, -1024,
+                  591, 591, 591, 591, 591, -591, 591, -591, 591, 591, -591, -591,
+                  -591, 591, 591, -591, 591, -591, -591, -591, 591, -591, -591, -591]:
+            W.append(d)
+        W[1] = 14
+    j = 0
+    while j < len(W):
+        picture_dot(SL, j, 0, W[j])
+        j = j + 1
+    return SL
 
 
 def _photon_view():
@@ -2769,7 +2831,7 @@ def _remove(i):
 def _act(t):
     # an item of a menu, a tool, or a button: what it does
     global sel, says, scene_name, saved_at, mode, snap, grid, lighting, debug, show_console, show_left, show_right
-    global tab, up, tile, yaw, pitch, dist, paused, METER_DB, photon, pkey, post_on, bloom_on
+    global tab, up, tile, yaw, pitch, dist, paused, METER_DB, photon, pkey, post_on, bloom_on, soft_on, ao_on
     says = ""
     if t == "New scene":
         _undo_keep()
@@ -2911,6 +2973,20 @@ def _act(t):
             _log("[render] exposure (the eye gets used to the light) and the tone curve on - with Photon light")
         else:
             _log("[render] exposure and tone off: the colours as they are lit")
+    elif t == "Soft shadows":
+        soft_on = 1 - soft_on
+        pkey = -1
+        if soft_on == 1:
+            _log("[render] soft shadows: five rays to the sun a photon, the edge as soft as the shadow is long")
+        else:
+            _log("[render] soft shadows off: one ray, a hard edge")
+    elif t == "Ambient occlusion":
+        ao_on = 1 - ao_on
+        pkey = -1
+        if ao_on == 1:
+            _log("[render] ambient occlusion: short rays around a photon - corners and the ground under things darker")
+        else:
+            _log("[render] ambient occlusion off")
     elif t == "Bloom":
         bloom_on = 1 - bloom_on
         if bloom_on == 1:

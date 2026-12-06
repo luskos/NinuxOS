@@ -1566,7 +1566,7 @@ sys_picture_light:
         push r13
         push r14
         push r15
-        sub rsp, 152
+        sub rsp, 280
         mov rbp, rsp
         lea rax, [rdi + 16]
         mov [rbp], rax                  ; the photons' rows
@@ -1598,11 +1598,52 @@ sys_picture_light:
 .boxes:
         mov [rbp + 40], rax
         movsxd rax, dword [rsi + 16]
-        mov [rbp + 48], rax             ; L
+        mov [rbp + 232], rax            ; L, the sun
         movsxd rax, dword [rsi + 20]
-        mov [rbp + 56], rax
+        mov [rbp + 240], rax
         movsxd rax, dword [rsi + 24]
-        mov [rbp + 64], rax
+        mov [rbp + 248], rax
+        mov qword [rbp + 160], 0        ; v3.4.81: the soft light (a 6th: a picture, or 0) - rays to the sun, rays around
+        mov qword [rbp + 168], 1        ; how many rays to the sun
+        mov qword [rbp + 176], 0        ; how many rays around (ambient occlusion)
+        mov qword [rbp + 200], 0        ; how far apart the sun's rays go (1024 = 1)
+        test r9, r9
+        jz .soft_none
+        movsxd rax, dword [r9 + 16]
+        cmp rax, 1
+        jl .soft_none
+        cmp rax, 8
+        jle .soft_k
+        mov eax, 8
+.soft_k:
+        mov [rbp + 168], rax
+        movsxd rcx, dword [r9 + 20]
+        test rcx, rcx
+        jns .soft_m
+        xor ecx, ecx
+.soft_m:
+        cmp rcx, 16
+        jle .soft_m2
+        mov ecx, 16
+.soft_m2:
+        mov [rbp + 176], rcx
+        add rax, rcx
+        lea rax, [rax + rax * 2 + 8]
+        cmp rax, [r9]
+        ja .soft_off
+        lea rax, [r9 + 16]
+        mov [rbp + 160], rax
+        movsxd rax, dword [r9 + 24]
+        mov [rbp + 184], rax            ; how far a ray around reaches
+        movsxd rax, dword [r9 + 28]
+        mov [rbp + 192], rax            ; how much a ray around that meets a box takes (256 = all)
+        movsxd rax, dword [r9 + 32]
+        mov [rbp + 200], rax
+        jmp .soft_none
+.soft_off:
+        mov qword [rbp + 168], 1
+        mov qword [rbp + 176], 0
+.soft_none:
         mov r12, rdx                    ; the company
 .photon:
         cmp r12, [rbp + 24]
@@ -1623,7 +1664,34 @@ sys_picture_light:
         or eax, [rbx + 24]
         or eax, [rbx + 28]
         jz .store
-        mov r13d, 330
+        movsxd rax, dword [rbx]
+        mov [rbp + 72], rax
+        movsxd rax, dword [rbx + 4]
+        mov [rbp + 80], rax
+        movsxd rax, dword [rbx + 8]
+        mov [rbp + 88], rax
+        mov qword [rbp + 208], 330      ; the light of the sky, all around
+        cmp qword [rbp + 176], 0
+        je .sun
+        mov qword [rbp + 216], 0        ; v3.4.81: ambient occlusion - short rays around the face: how many tried,
+        mov qword [rbp + 264], 0        ; how many met a box
+        mov qword [rbp + 256], 0
+        mov rax, [rbp + 184]
+        mov [rbp + 144], rax
+        mov qword [rbp + 152], 0
+.ao:
+        mov rax, [rbp + 256]
+        cmp rax, [rbp + 176]
+        jge .ao_end
+        add rax, [rbp + 168]
+        imul rax, 12
+        add rax, [rbp + 160]
+        movsxd rcx, dword [rax + 32]
+        mov [rbp + 48], rcx
+        movsxd rcx, dword [rax + 36]
+        mov [rbp + 56], rcx
+        movsxd rcx, dword [rax + 40]
+        mov [rbp + 64], rcx
         movsxd rax, dword [rbx + 20]
         imul rax, [rbp + 48]
         movsxd rcx, dword [rbx + 24]
@@ -1633,99 +1701,83 @@ sys_picture_light:
         imul rcx, [rbp + 64]
         add rax, rcx
         sar rax, 10
+        cmp rax, 400                    ; only the rays out of the face
+        jl .ao_next
+        inc qword [rbp + 216]
+        call .cast
+        add [rbp + 264], rax
+.ao_next:
+        inc qword [rbp + 256]
+        jmp .ao
+.ao_end:
+        mov rcx, [rbp + 216]
+        test rcx, rcx
+        jz .sun
+        mov rax, [rbp + 264]
+        imul rax, [rbp + 192]
+        imul rax, 330
+        shl rcx, 8
+        cqo
+        idiv rcx
+        mov rdx, 330
+        sub rdx, rax
+        mov [rbp + 208], rdx
+.sun:
+        mov r13, [rbp + 208]            ; in the shade: the sky's light only
+        movsxd rax, dword [rbx + 20]
+        imul rax, [rbp + 232]
+        movsxd rcx, dword [rbx + 24]
+        imul rcx, [rbp + 240]
+        add rax, rcx
+        movsxd rcx, dword [rbx + 28]
+        imul rcx, [rbp + 248]
+        add rax, rcx
+        sar rax, 10
         test rax, rax
         jle .store                      ; turned from the sun
         mov r14, rax                    ; n . L
-        movsxd rax, dword [rbx]
-        mov [rbp + 72], rax
-        movsxd rax, dword [rbx + 4]
-        mov [rbp + 80], rax
-        movsxd rax, dword [rbx + 8]
-        mov [rbp + 88], rax
-        mov r15d, 1
-.box:
-        cmp r15, [rbp + 40]
-        jg .lit
-        mov rdi, r15
-        imul rdi, [rbp + 32]
-        add rdi, [rbp + 112]
-        mov qword [rbp + 96], -1000000000
-        mov qword [rbp + 104], 1000000000
-        cmp qword [rbp + 32], 36        ; v3.4.72: a box of a model (a 9th of its row: whose) throws no shadow on
-        jb .box_any                     ; the model's own photons
-        movsxd rax, dword [rdi + 32]
-        test rax, rax
-        jz .box_any
-        cmp rax, [rbp + 136]
-        je .box_next
-.box_any:
-        movsxd rax, dword [rdi]
-        mov rcx, [rbp + 72]
-        sub rcx, rax
-        mov [rbp + 120], rcx            ; dx
-        movsxd rax, dword [rdi + 8]
-        mov rcx, [rbp + 88]
-        sub rcx, rax
-        mov [rbp + 128], rcx            ; dz
-        mov rax, [rbp + 120]            ; across: (dx cos + dz sin), (Lx cos + Lz sin)
-        movsxd rcx, dword [rdi + 12]
-        imul rax, rcx
-        mov rdx, [rbp + 128]
-        movsxd rcx, dword [rdi + 16]
-        imul rdx, rcx
-        add rax, rdx
-        sar rax, 10
-        mov rsi, rax
-        mov rcx, [rbp + 48]
-        movsxd rdx, dword [rdi + 12]
-        imul rcx, rdx
-        mov rdx, [rbp + 64]
-        movsxd r8, dword [rdi + 16]
-        imul rdx, r8
-        add rcx, rdx
-        sar rcx, 10
-        mov rax, rsi
-        movsxd r11, dword [rdi + 20]
-        call .slab
-        mov rax, [rbp + 80]             ; up
-        movsxd rcx, dword [rdi + 4]
-        sub rax, rcx
-        mov rcx, [rbp + 56]
-        movsxd r11, dword [rdi + 24]
-        call .slab
-        mov rax, [rbp + 128]            ; along: (dz cos - dx sin), (Lz cos - Lx sin)
-        movsxd rcx, dword [rdi + 12]
-        imul rax, rcx
-        mov rdx, [rbp + 120]
-        movsxd rcx, dword [rdi + 16]
-        imul rdx, rcx
-        sub rax, rdx
-        sar rax, 10
-        mov rsi, rax
-        mov rcx, [rbp + 64]
-        movsxd rdx, dword [rdi + 12]
-        imul rcx, rdx
-        mov rdx, [rbp + 48]
-        movsxd r8, dword [rdi + 16]
-        imul rdx, r8
-        sub rcx, rdx
-        sar rcx, 10
-        mov rax, rsi
-        movsxd r11, dword [rdi + 28]
-        call .slab
-        mov rax, [rbp + 96]
-        cmp rax, [rbp + 104]
-        jg .box_next
-        cmp qword [rbp + 104], 3
-        jg .store                       ; a box between it and the sun: in the shade
-.box_next:
-        inc r15
-        jmp .box
-.lit:
-        mov rax, r14
+        mov qword [rbp + 144], 1000000000
+        mov rax, [rbp + 200]
+        mov [rbp + 152], rax
+        mov qword [rbp + 264], 0        ; how many rays to the sun met a box
+        mov qword [rbp + 256], 0
+.sr:
+        mov rax, [rbp + 256]
+        cmp rax, [rbp + 168]
+        jge .sr_end
+        cmp qword [rbp + 160], 0
+        jne .sr_dir
+        mov rcx, [rbp + 232]
+        mov [rbp + 48], rcx
+        mov rcx, [rbp + 240]
+        mov [rbp + 56], rcx
+        mov rcx, [rbp + 248]
+        mov [rbp + 64], rcx
+        jmp .sr_cast
+.sr_dir:
+        imul rax, 12
+        add rax, [rbp + 160]
+        movsxd rcx, dword [rax + 32]
+        mov [rbp + 48], rcx
+        movsxd rcx, dword [rax + 36]
+        mov [rbp + 56], rcx
+        movsxd rcx, dword [rax + 40]
+        mov [rbp + 64], rcx
+.sr_cast:
+        call .cast
+        add [rbp + 264], rax
+        inc qword [rbp + 256]
+        jmp .sr
+.sr_end:
+        mov rax, r14                    ; the sun's part by how many of its rays got through: a soft edge
         imul rax, 700
         sar rax, 10
-        add rax, 330
+        mov rcx, [rbp + 168]
+        sub rcx, [rbp + 264]
+        imul rax, rcx
+        cqo
+        idiv qword [rbp + 168]
+        add rax, [rbp + 208]
         mov r13, rax
 .store:
         mov [rbx + 32], r13d            ; the light it gets
@@ -1753,13 +1805,149 @@ sys_picture_light:
         add r12, 4
         jmp .photon
 .done:
-        add rsp, 152
+        add rsp, 280
         pop r15
         pop r14
         pop r13
         pop r12
         pop rbp
         pop rbx
+        ret
+; v3.4.81: a ray from the point (72, 80, 88) along D (48, 56, 64), as far as [144]: 1 if a box is in its way. A box
+; whose sphere (a 10th of its row: the radius) is far from the ray is not tried - far: more than the radius and the
+; spread ([152], 1024 = 1, the sun's rays apart) of the way to it.
+.cast:
+        mov r15d, 1
+.c_box:
+        cmp r15, [rbp + 40]
+        jg .c_none
+        mov rdi, r15
+        imul rdi, [rbp + 32]
+        add rdi, [rbp + 112]
+        mov qword [rbp + 96], -1000000000
+        mov qword [rbp + 104], 1000000000
+        cmp qword [rbp + 32], 36        ; v3.4.72: a box of a model (a 9th of its row: whose) throws no shadow on
+        jb .c_any                       ; the model's own photons
+        movsxd rax, dword [rdi + 32]
+        test rax, rax
+        jz .c_any
+        cmp rax, [rbp + 136]
+        je .c_next
+.c_any:
+        cmp qword [rbp + 32], 40
+        jb .c_test
+        movsxd rsi, dword [rdi]
+        sub rsi, [rbp + 72]
+        movsxd rcx, dword [rdi + 4]
+        sub rcx, [rbp + 80]
+        movsxd rdx, dword [rdi + 8]
+        sub rdx, [rbp + 88]
+        mov r8, rsi
+        imul r8, rsi
+        mov r9, rcx
+        imul r9, rcx
+        add r8, r9
+        mov r9, rdx
+        imul r9, rdx
+        add r8, r9                      ; how far the box's middle, squared
+        imul rsi, [rbp + 48]
+        imul rcx, [rbp + 56]
+        imul rdx, [rbp + 64]
+        add rsi, rcx
+        add rsi, rdx
+        sar rsi, 10                     ; how far along the ray
+        movsxd r11, dword [rdi + 36]    ; the radius
+        mov rax, r11
+        neg rax
+        cmp rsi, rax
+        jl .c_next                      ; behind
+        mov rax, [rbp + 144]
+        add rax, r11
+        cmp rsi, rax
+        jg .c_next                      ; beyond the reach
+        mov r9, rsi
+        imul r9, rsi
+        sub r8, r9                      ; how far from the ray, squared
+        lea rax, [r11 + 4]
+        test rsi, rsi
+        jle .c_m
+        mov r9, rsi
+        imul r9, [rbp + 152]
+        sar r9, 10
+        add rax, r9
+.c_m:
+        imul rax, rax
+        cmp r8, rax
+        jg .c_next
+.c_test:
+        movsxd rax, dword [rdi]
+        mov rcx, [rbp + 72]
+        sub rcx, rax
+        mov [rbp + 120], rcx            ; dx
+        movsxd rax, dword [rdi + 8]
+        mov rcx, [rbp + 88]
+        sub rcx, rax
+        mov [rbp + 128], rcx            ; dz
+        mov rax, [rbp + 120]            ; across: (dx cos + dz sin), (Dx cos + Dz sin)
+        movsxd rcx, dword [rdi + 12]
+        imul rax, rcx
+        mov rdx, [rbp + 128]
+        movsxd rcx, dword [rdi + 16]
+        imul rdx, rcx
+        add rax, rdx
+        sar rax, 10
+        mov rsi, rax
+        mov rcx, [rbp + 48]
+        movsxd rdx, dword [rdi + 12]
+        imul rcx, rdx
+        mov rdx, [rbp + 64]
+        movsxd r8, dword [rdi + 16]
+        imul rdx, r8
+        add rcx, rdx
+        sar rcx, 10
+        mov rax, rsi
+        movsxd r11, dword [rdi + 20]
+        call .slab
+        mov rax, [rbp + 80]             ; up
+        movsxd rcx, dword [rdi + 4]
+        sub rax, rcx
+        mov rcx, [rbp + 56]
+        movsxd r11, dword [rdi + 24]
+        call .slab
+        mov rax, [rbp + 128]            ; along: (dz cos - dx sin), (Dz cos - Dx sin)
+        movsxd rcx, dword [rdi + 12]
+        imul rax, rcx
+        mov rdx, [rbp + 120]
+        movsxd rcx, dword [rdi + 16]
+        imul rdx, rcx
+        sub rax, rdx
+        sar rax, 10
+        mov rsi, rax
+        mov rcx, [rbp + 64]
+        movsxd rdx, dword [rdi + 12]
+        imul rcx, rdx
+        mov rdx, [rbp + 48]
+        movsxd r8, dword [rdi + 16]
+        imul rdx, r8
+        sub rcx, rdx
+        sar rcx, 10
+        mov rax, rsi
+        movsxd r11, dword [rdi + 28]
+        call .slab
+        mov rax, [rbp + 96]
+        cmp rax, [rbp + 104]
+        jg .c_next
+        cmp qword [rbp + 104], 3
+        jle .c_next
+        cmp rax, [rbp + 144]
+        jg .c_next                      ; it meets the box only past its reach
+        mov eax, 1
+        ret
+.c_next:
+        inc r15
+        jmp .c_box
+.c_none:
+        xor eax, eax
         ret
 .slab:                                  ; (rax p, rcx d, r11 half size): where the ray is between a pair of sides
         test rcx, rcx

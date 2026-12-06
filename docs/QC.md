@@ -771,3 +771,6 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 ### v3.4.80 - T206 (a): the sky by the sun, exposure, tone, bloom - tried in QEMU
 - [x] **Engine, Photon light**: by day a glow around the light and the white ship, 100 FPS as before; a test copy with the sun low (not released) showed the orange sky going to dark above, the sun with a halo, the scene graded warm, 100 FPS.
   **Result:** OK in QEMU (-cpu max, 2 GB). Not seen: the Settings switches (Exposure + tone, Bloom) clicked, the Profiler line. To try on the Y520.
+### v3.4.81 - T206 (c): soft shadow edges and ambient occlusion - tried in QEMU
+- [x] **Engine, Photon light**: with both on the ship's shadow has a soft rim, the base of the back wall and of the barrel darker; Settings - Soft shadows and Ambient occlusion switched off (the console says so) and the picture compared: the rims and the corners lighter. FPS the same with them on and off (the lighting is worked out only when the scene changes).
+  **Result:** OK in QEMU (-cpu max, 2 GB). Not seen: how long the lighting takes when an object is moved. To try on the Y520.
