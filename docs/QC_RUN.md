@@ -127,6 +127,11 @@ docs/QC.md, събрани по **програма** (не по версия) и
    и после изсъхват. Предната стена е жив плет: минава през оранжево и кафяво и пак става зелена. Аптечката пулсира.
    Избери Crate → Component → Live: Glow - и тя светва. Profiler: "living levels".  →
 
+2.11к **32 MB за програма и правилата като текст** [v3.4.63] - пусни наведнъж Npad, игра, Engine, Aparathus и NET -
+   всички работят. Engine, Photon light: сандъкът се нагрява и после изгаря (Profiler: triggers). В Npad напиши
+   обект `engine_levels` с ред `Glow: cycle 30 511, fold 255, glow 4` - при следващия старт на Engine аптечката
+   пулсира по-бързо.  →
+
 2.12 **`switches`** [v3.4.43, T82] - три нови реда: IBPB, STIBP, SSBD (има ли ги процесорът, ON / off). `switches
    leaks` - STIBP и SSBD стават ON (където ги има), `switches leaks off` - off. Нищо не спира.  →
 

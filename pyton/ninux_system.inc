@@ -2701,7 +2701,7 @@ ninux_copy_new:                         ; rdi = a name -> rax = a new copy of th
         call [rax + 0x118]              ; its size
         cmp rax, 0x60
         jl .none
-        cmp rax, 0x700000               ; (bigger than my memory can hold: none)
+        cmp rax, 0x1C00000              ; (bigger than my memory can hold: none - 28 of the 32 MB, v3.4.63)
         ja .none
         mov r13, rax
         mov rdi, rax

@@ -9,7 +9,10 @@
 
 EXT_BASE equ 0x100000                  ; v3.2.40: the extension runs at 1 MB (was 0x50000)
 EXT_ROOM equ 0x100000                  ; and may be 1 MB
-OBJ_BASE equ 0x200000                  ; the objects of the cabinet begin at 2 MB (were at 1 MB)
+OBJ_BASE equ 0x200000
+ARENA_SIZE equ 0x2000000               ; v3.4.63: a program's own memory - 32 MB (was 8: 4 x 2 MB, 2048 pages)
+ARENA_2M equ ARENA_SIZE >> 21          ; its 2 MB parts (a table of 4 KB pages each)
+ARENA_PAGES equ ARENA_SIZE >> 12       ; its 4 KB pages (a bit each in the arena's map, at +0x40 of its first page)                  ; the objects of the cabinet begin at 2 MB (were at 1 MB)
 EXT_STAGE equ 0x1000000                ; v3.3.04 (K3): where the packed extension waits for ext_up - at 16 MB, above every
                                        ; object (the loader stops them at 16 MB); it was 0x50000, under the stack (192 KB at most)
 
@@ -23215,7 +23218,11 @@ d_5692c:
 mux_pages_user:
         mov rax,rsi
         shr rax,byte 0x15
+%ifdef PLAIN_KERNEL
         mov ecx,0x4
+%else
+        mov ecx,ARENA_2M                ; v3.4.63: every 2 MB of the arena
+%endif
 
 L_56964:
         cmp rax,0x800
@@ -23289,7 +23296,11 @@ mux_memory:
         mov rbx,rdi
         cmp byte [rel d_16250],0x0
         jz near L_56b0b
+%ifdef PLAIN_KERNEL
         mov edi,0xa00000
+%else
+        mov edi,ARENA_SIZE + 0x200000  ; v3.4.63: the arena and 2 MB to set it on a 2 MB line
+%endif
         call api_memory
         test rax,rax
         jz near L_56b14
@@ -23307,7 +23318,7 @@ mux_memory:
         jz near L_56b14
         mov [rbx+0x168],rax
 %else
-        mov edi,0xc000                  ; v3.3.35 (T69): and 4 tables of 4 KB pages for the program's 8 MB (NX)
+        mov edi,0x7000 + ARENA_2M * 0x1000 ; v3.3.35 (T69): the tables of 4 KB pages for the program's arena (NX; v3.4.63: one a 2 MB)
         call kpool_alloc                ; v3.3.37: from the kernel's own pages - no program reaches its tables
         test rax,rax
         jz near L_56b14
@@ -23418,7 +23429,11 @@ mux_program_memory:
         xor r9d,r9d
 
 L_56b8c:
+%ifdef PLAIN_KERNEL
         cmp ecx,0x800
+%else
+        cmp ecx,ARENA_PAGES
+%endif
         jnc short L_56bf7
         bt [rbx+0x40],ecx
         jc short L_56bae
@@ -23493,7 +23508,11 @@ L_56bff:
         test rdx,rdx
         jz short L_56c4f
         lea r8,[rcx+rdx]
+%ifdef PLAIN_KERNEL
         cmp r8,0x800
+%else
+        cmp r8,ARENA_PAGES
+%endif
         ja short L_56c4f
         mov qword [rax+0x8],0x0
 
@@ -23521,7 +23540,11 @@ p_56c67:
         mov rdx,[rel this_object]
         cmp rdx,rcx
         jc near api_memory
+%ifdef PLAIN_KERNEL
         lea r8,[rcx+0x800000]
+%else
+        lea r8,[rcx+ARENA_SIZE]
+%endif
         cmp rdx,r8
         jnc near api_memory
         mov rsi,rdi
@@ -23545,7 +23568,11 @@ L_56cbf:
         jz short L_56d01
         cmp r12,rcx
         jc short L_56d01
+%ifdef PLAIN_KERNEL
         lea rdx,[rcx+0x800000]
+%else
+        lea rdx,[rcx+ARENA_SIZE]
+%endif
         cmp r12,rdx
         jnc short L_56d01
         cmp rbx,[rel mux_turn_of]
@@ -23603,7 +23630,11 @@ L_56d21:
         jz near L_56e76
         cmp r12,rax
         jc short L_56d98
+%ifdef PLAIN_KERNEL
         lea rdx,[rax+0x800000]
+%else
+        lea rdx,[rax+ARENA_SIZE]
+%endif
         cmp r12,rdx
         jc near L_56e76
 

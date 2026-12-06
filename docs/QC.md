@@ -718,3 +718,7 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [x] **Photon light**: 10 587 photons, 6 407 living - the floor wet in drops, the hedge turning, the pickup glowing; 100 FPS.
 - [x] (found on the way) 40 000 photons of 12 numbers ran out of memory ("PyTon: no memory left") - 24 000 now.
   **Result:** OK in QEMU (-cpu max, 2 GB). To try on the Y520: the same; Component - Live on other things.
+### v3.4.63 - a program's own memory 32 MB; the levels' rules as small programs - tried in QEMU
+- [x] **Npad, Aparathus, Base, Solitaire at once**: each gets its 32 MB (0x4600000, 0x6800000, 0x8C00000, 0xAE00000), all run.
+- [x] **Engine, Photon light**: 4 rules read (built in), the crate chars at its mark (150 triggers), 50 FPS.
+  **Result:** OK in QEMU (-cpu max, 2 GB). To try on the Y520: several programs at once; NET (an old program).

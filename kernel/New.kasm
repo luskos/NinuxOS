@@ -1740,7 +1740,7 @@ door_free:                              ; a program with memory of its own gives
         jz near door_check_fine
         cmp rdi,rax
         jb near door_free_no
-        add rax,0x800000
+        add rax,ARENA_SIZE
         cmp rdi,rax
         jb near door_check_fine
 door_free_no:
@@ -3182,7 +3182,7 @@ nx_tables:                              ; stands for: call mux_pages_user (rdi =
         mov r10,rsi                     ; the next page
         bts r10,63
         or r10,0x7                      ; there, written, the program's - not to be run
-        mov ecx,4
+        mov ecx,ARENA_2M                ; v3.4.63: a table for every 2 MB of the arena
 nx_tables_pt:
         lea rax,[r8+0x7]
         mov [r9],rax
@@ -3223,7 +3223,7 @@ nx_mark_task:
         jz near nx_mark_next
         cmp rdi,rcx
         jb near nx_mark_next
-        lea r8,[rcx+0x800000]
+        lea r8,[rcx+ARENA_SIZE]
         cmp rdi,r8
         jae near nx_mark_next
         mov r8,[rax+0x170]
@@ -3237,7 +3237,7 @@ nx_mark_task:
 nx_mark_page:
         test rcx,rcx
         jz near nx_mark_out
-        cmp r9,0x800
+        cmp r9,ARENA_PAGES
         jae near nx_mark_out
         cmp edx,0x1
         jb near nx_mark_run
@@ -3712,7 +3712,7 @@ nx_close:
         je near nx_close_no
         cmp r9,rcx
         jb near nx_close_no
-        lea r8,[rcx+0x800000]
+        lea r8,[rcx+ARENA_SIZE]
         cmp r9,r8
         jae near nx_close_no
         mov r8,[rax+0x170]
@@ -3729,7 +3729,7 @@ nx_close:
         test rcx,rcx
         jz near nx_close_no
 nx_close_page:
-        cmp rax,0x800
+        cmp rax,ARENA_PAGES
         jae near nx_close_done
         bt qword [r8+rax*8],63          ; a page of data: not closed, and nothing after it
         jc near nx_close_done
@@ -8488,7 +8488,7 @@ own_tables_line:
         jae near own_tables_done
         mov rax,rcx
         sub rax,r8
-        cmp rax,0x4                     ; one of the arena's 4: its own
+        cmp rax,ARENA_2M                ; one of the arena's 2 MB parts: its own
         jb near own_tables_next
         cmp rcx,rdx
         je near own_tables_next
@@ -8541,7 +8541,7 @@ own_reopen_task:
         jz near own_reopen_next
         cmp rdi,rcx
         jb near own_reopen_next
-        lea rdx,[rcx+0x800000]
+        lea rdx,[rcx+ARENA_SIZE]
         cmp rdi,rdx
         jae near own_reopen_next
         mov r8,[rax+0x170]
@@ -8893,7 +8893,7 @@ fault_task_name:                        ; stands for: the name 'test object' cop
         mov rdx,[rel d_14f0c]           ; where it stopped
         cmp rdx,rcx
         jb near fault_task_out
-        add rcx,0x800000
+        add rcx,ARENA_SIZE
         cmp rdx,rcx
         jae near fault_task_out
         lea rsi,[rax+0x120]             ; the task's name

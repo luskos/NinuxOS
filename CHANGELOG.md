@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.63** (5 December 2026)
+  - A program's own memory 32 MB (was 8); the colour's levels as small programs in `engine_levels`, T a trigger; T199 GICON written.
 - **v3.4.62** (5 December 2026)
   - T126: the colour's own levels on the photons - light, T, W and a rule (Wet, Autumn, Glow); T192 - T198 written.
 - **v3.4.61** (5 December 2026)

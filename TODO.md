@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.62 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.63 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -223,7 +223,7 @@ rounded panel of the theme with slots; programs dragged onto it go in and take a
 small, as icons only; the mouse resting on one shows its name above its META - **T163** no shadows left when a window closes or goes down - **T164** Bags show the programs' own icons, smaller - **T134 [v3.2.20]** `help` lists every
 word of the shell (it shows only the words of v2.9.59 now) in columns; `help WORD` says what it does and what for.
 
-**Programs**: T190 a browser and an office suite with the system (guest first, then ports; written v3.4.60) - T28 Nizon - T29 Nether - T30 / T31 video editor, player - T33 Airxonix - T36 Blender - T37 Codex - T38
+**Programs**: T199 GICON - icons that move (GIF or frames of our own; written v3.4.63) - T190 a browser and an office suite with the system (guest first, then ports; written v3.4.60) - T28 Nizon - T29 Nether - T30 / T31 video editor, player - T33 Airxonix - T36 Blender - T37 Codex - T38
 Bible (parked: branch wip-bible) - T39 cloud - T40 webcam - T41 FTP - T42 VPS - T43 / T123 Studio and NET anew - T44
 Interfacer - T45 PyNamp - T48 Bags (WoW) - T49 Notepad++ - T50 Explorer - T51 Mail - T52 AIR - T99 Doom - T100
 Npad's reader - T102 MarsCraft - T103 printer - T111 NVision - T112 Fast - T115 TV and radio from the air - T165 a game brought in as a sealed vDNA program - T160 the open programs of the world ported (Blender, LibreOffice ...) - T162 the suit of the system (facets worn in slots).
@@ -1093,6 +1093,15 @@ the formats and the rest we shall think of later." So these three stand before t
   most 24 000 photons now (40 000 ran out of the program's 8 MB). Next: the rules as small programs of their own
   (sockets of a `type:texture` object, Vatman circuits - ENGINE_IDEAS 6), T as a trigger (a level crossing a mark
   starts an action), more levels by a list (X, H ...), the levels on the faces' textures too.
+  v3.4.63 - the rules are small programs, T a trigger (tried in QEMU): a rule is a line of text, `Name: op a b, op
+  a b, ...`, read from the object `engine_levels` at Engine's start (written in Npad; built-in lines when there is
+  none, said in the console). Ops that move T: add a, set a, cycle a m (T = time x a - W, & m), fold m, shift s,
+  drop n v (once in n steps T = v), when v W (T crossing v upwards: W becomes W - the action of a trigger); ops that
+  colour: tint C k, glow k, season, glint, variant C W. Built in: Wet, Autumn, Glow and Burn (`add 1, when 250 255,
+  tint 0xFF6020 2, variant 0x181410 255` - the sample crate heats, at the mark it chars: 150 triggers). Component -
+  Live: Burn. 50 FPS in QEMU with 6 557 living photons. Next: the rules as sockets of a `type:texture` object (any
+  program's), Vatman / the Intel chip running them, more levels than T and W by a list, a trigger's action reaching
+  further (a sound, a neighbour's T, a script).
 
 - [ ] **T127. A memory "zipper" (the owner, 14 October 2026).** "Can a zipper go through the data of a bank and zip it,
   with a database of bit patterns written beforehand ... shortening the information would raise the MT/s." [Claude:
@@ -1425,6 +1434,14 @@ the formats and the rest we shall think of later." So these three stand before t
   program** (apps/Terms.asmo) that carries all four slots and does nothing but show that it started - to try (b);
   (d) NinuxOS's own notice and licence at the first start of the system (T17 / T18 - the loading and login screens);
   (e) `terms NAME` in the shell shows what was agreed to and when. Not begun.
+
+- [ ] **T199. GICON - icons that move (the owner, 5 December 2026).** *His words*: "GICON, gif icons that are
+  little gifs with animations; the system can have such a function natively." An icon may be a short animation:
+  a GIF (frames, their times, a palette - read by the system, T54 formats) or the frames of NinuxOS's own kind (an
+  ASMO object with a socket `frames`), shown by the desk, the start menu, the taskbar, Bags and Aparathus. Played on
+  hover or always (a switch), still when the machine saves power (T197) or the owner asks less motion (T196); the
+  first frame is the still icon. A program's META names its GICON; draw() as today stays for those without one.
+  Not begun.
 
 - [ ] **T187. Aparathus - a phone on the desktop, and later the synced clone of a real one (the owner, 5 December
   2026).** Beside Bags, a second small thing that opens like a widget: a device in the style of an Android phone -
@@ -2223,6 +2240,12 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.63** **A program's own memory 32 MB (was 8) - tried in QEMU; T126: the levels' rules are small programs, T a trigger;
+T199 GICON written.** The kernel gives every program 32 MB of its own (one constant, ARENA_SIZE, in every place
+that knew 8: the arena, its map of pages, its tables, the guards); Npad, Aparathus, Base, Solitaire, Engine run.
+The colour's levels: each rule a line of text (`Name: op a b, ...` - add, set, cycle, fold, shift, drop, when;
+tint, glow, season, glint, variant) in the object `engine_levels` (written in Npad), built in when there is none;
+`when` makes T a trigger (crossing its mark changes W - the sample crate heats and chars). GICON: animated icons.
 - [ ] **v3.4.62** **T126 idea 2 - ARGBTW, the colour's own levels, on the photons (tried in QEMU); T192 - T198 written (Claude's seven,
 taken by the owner).** A photon's row now holds, after its colour, the light it gets, T (time: water, a season, a
 pulse), W (its variant) and the rule that reads them, chosen by a tag (Component - Live: Wet / Autumn / Glow). The
@@ -6166,7 +6189,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.62):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.63):
+      207. (v3.4.63) Several programs at once (Npad, a game, Engine, Aparathus) - each runs; Engine, Photon light: the crate
+glows hotter and turns to char; an object `engine_levels` written in Npad changes the rules at Engine's start.
       206. (v3.4.62) Engine, Settings - Photon light: drops darken the floor and dry, the far hedge turns orange and brown and
 green again, the pickup pulses; Component - Live: Glow on the crate - it glows. Profiler: living levels.
       205. (v3.4.61) Engine, Settings - Photon light: in a few seconds shadows under the boxes; pull the view - it moves
