@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.66** (5 December 2026)
+  - T126 Photon: the light companies in asm (picture_light) - 20 to 50 FPS while the light is made.
 - **v3.4.65** (5 December 2026)
   - T126 Photon: true neighbours - spread reaches the photons within 1.5 spacings (a grid of cells).
 - **v3.4.64** (5 December 2026)

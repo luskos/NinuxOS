@@ -1049,6 +1049,241 @@ sys_picture_at:                         ; (picture, x, y) -> the dot (signed 32 
 .out:
         xor eax, eax
         ret
+; v3.4.66 (T126, Photon): a company of the photons lit in one call - (points, boxes, c, n, lit). points: a picture 12
+; (or more) wide, a row a photon: x, y, z, shown, base, nx, ny, nz, light, T, W, rule. Every fourth from c (of n) gets
+; its light: 1024 with no lighting or no face; else 330 in the shade, 330 + 700 (n . L) where the sun reaches it - a
+; ray to the sun tried against every box (slabs, as the program's _shadowed did). A photon with no rule shows its base
+; in that light; one with a rule is left to the program (its levels). boxes: a picture 8 wide - row 0: the sun's L x,
+; y, z (1024 = 1), how many boxes; then a box a row: middle x, y, z, cos, sin (1024 = 1), half sizes x, y, z.
+sys_picture_light:
+        push rbx
+        push rbp
+        push r12
+        push r13
+        push r14
+        push r15
+        sub rsp, 136
+        mov rbp, rsp
+        lea rax, [rdi + 16]
+        mov [rbp], rax                  ; the photons' rows
+        mov rax, [rdi]
+        shl rax, 2
+        mov [rbp + 8], rax              ; a row of them
+        cmp rax, 48
+        jb .done
+        mov [rbp + 16], r8              ; lighting on
+        mov rax, [rdi + 8]
+        cmp rcx, rax
+        jbe .count
+        mov rcx, rax
+.count:
+        mov [rbp + 24], rcx             ; how many
+        mov rax, [rsi]
+        shl rax, 2
+        mov [rbp + 32], rax             ; a row of the boxes
+        cmp rax, 32
+        jb .done
+        lea rax, [rsi + 16]
+        mov [rbp + 112], rax
+        movsxd rax, dword [rsi + 28]    ; how many boxes
+        mov rcx, [rsi + 8]
+        dec rcx
+        cmp rax, rcx
+        jle .boxes
+        mov rax, rcx
+.boxes:
+        mov [rbp + 40], rax
+        movsxd rax, dword [rsi + 16]
+        mov [rbp + 48], rax             ; L
+        movsxd rax, dword [rsi + 20]
+        mov [rbp + 56], rax
+        movsxd rax, dword [rsi + 24]
+        mov [rbp + 64], rax
+        mov r12, rdx                    ; the company
+.photon:
+        cmp r12, [rbp + 24]
+        jae .done
+        mov rbx, r12
+        imul rbx, [rbp + 8]
+        add rbx, [rbp]
+        mov r13d, 1024                  ; b
+        cmp qword [rbp + 16], 0
+        je .store
+        mov eax, [rbx + 20]
+        or eax, [rbx + 24]
+        or eax, [rbx + 28]
+        jz .store
+        mov r13d, 330
+        movsxd rax, dword [rbx + 20]
+        imul rax, [rbp + 48]
+        movsxd rcx, dword [rbx + 24]
+        imul rcx, [rbp + 56]
+        add rax, rcx
+        movsxd rcx, dword [rbx + 28]
+        imul rcx, [rbp + 64]
+        add rax, rcx
+        sar rax, 10
+        test rax, rax
+        jle .store                      ; turned from the sun
+        mov r14, rax                    ; n . L
+        movsxd rax, dword [rbx]
+        mov [rbp + 72], rax
+        movsxd rax, dword [rbx + 4]
+        mov [rbp + 80], rax
+        movsxd rax, dword [rbx + 8]
+        mov [rbp + 88], rax
+        mov r15d, 1
+.box:
+        cmp r15, [rbp + 40]
+        jg .lit
+        mov rdi, r15
+        imul rdi, [rbp + 32]
+        add rdi, [rbp + 112]
+        mov qword [rbp + 96], -1000000000
+        mov qword [rbp + 104], 1000000000
+        movsxd rax, dword [rdi]
+        mov rcx, [rbp + 72]
+        sub rcx, rax
+        mov [rbp + 120], rcx            ; dx
+        movsxd rax, dword [rdi + 8]
+        mov rcx, [rbp + 88]
+        sub rcx, rax
+        mov [rbp + 128], rcx            ; dz
+        mov rax, [rbp + 120]            ; across: (dx cos + dz sin), (Lx cos + Lz sin)
+        movsxd rcx, dword [rdi + 12]
+        imul rax, rcx
+        mov rdx, [rbp + 128]
+        movsxd rcx, dword [rdi + 16]
+        imul rdx, rcx
+        add rax, rdx
+        sar rax, 10
+        mov rsi, rax
+        mov rcx, [rbp + 48]
+        movsxd rdx, dword [rdi + 12]
+        imul rcx, rdx
+        mov rdx, [rbp + 64]
+        movsxd r8, dword [rdi + 16]
+        imul rdx, r8
+        add rcx, rdx
+        sar rcx, 10
+        mov rax, rsi
+        movsxd r11, dword [rdi + 20]
+        call .slab
+        mov rax, [rbp + 80]             ; up
+        movsxd rcx, dword [rdi + 4]
+        sub rax, rcx
+        mov rcx, [rbp + 56]
+        movsxd r11, dword [rdi + 24]
+        call .slab
+        mov rax, [rbp + 128]            ; along: (dz cos - dx sin), (Lz cos - Lx sin)
+        movsxd rcx, dword [rdi + 12]
+        imul rax, rcx
+        mov rdx, [rbp + 120]
+        movsxd rcx, dword [rdi + 16]
+        imul rdx, rcx
+        sub rax, rdx
+        sar rax, 10
+        mov rsi, rax
+        mov rcx, [rbp + 64]
+        movsxd rdx, dword [rdi + 12]
+        imul rcx, rdx
+        mov rdx, [rbp + 48]
+        movsxd r8, dword [rdi + 16]
+        imul rdx, r8
+        sub rcx, rdx
+        sar rcx, 10
+        mov rax, rsi
+        movsxd r11, dword [rdi + 28]
+        call .slab
+        mov rax, [rbp + 96]
+        cmp rax, [rbp + 104]
+        jg .box_next
+        cmp qword [rbp + 104], 3
+        jg .store                       ; a box between it and the sun: in the shade
+.box_next:
+        inc r15
+        jmp .box
+.lit:
+        mov rax, r14
+        imul rax, 700
+        sar rax, 10
+        add rax, 330
+        mov r13, rax
+.store:
+        mov [rbx + 32], r13d            ; the light it gets
+        cmp dword [rbx + 44], 0
+        jne .next                       ; a rule: its levels are the program's
+        mov r8d, [rbx + 16]             ; the base in that light
+        xor r9d, r9d
+        mov ecx, 16
+.channel:
+        mov eax, r8d
+        shr eax, cl
+        and eax, 255
+        imul rax, r13
+        shr rax, 10
+        cmp eax, 255
+        jbe .channel_ok
+        mov eax, 255
+.channel_ok:
+        shl eax, cl
+        or r9d, eax
+        sub ecx, 8
+        jns .channel
+        mov [rbx + 12], r9d
+.next:
+        add r12, 4
+        jmp .photon
+.done:
+        add rsp, 136
+        pop r15
+        pop r14
+        pop r13
+        pop r12
+        pop rbp
+        pop rbx
+        ret
+.slab:                                  ; (rax p, rcx d, r11 half size): where the ray is between a pair of sides
+        test rcx, rcx
+        jnz .slab_d
+        mov r8, r11
+        neg r8
+        cmp rax, r8
+        jl .slab_empty
+        cmp rax, r11
+        jg .slab_empty
+        ret
+.slab_empty:
+        mov qword [rbp + 96], 1
+        mov qword [rbp + 104], 0
+        ret
+.slab_d:
+        mov r9, rax
+        mov rax, r11
+        neg rax
+        sub rax, r9
+        sal rax, 10
+        cqo
+        idiv rcx
+        mov r8, rax                     ; t1
+        mov rax, r11
+        sub rax, r9
+        sal rax, 10
+        cqo
+        idiv rcx                        ; t2
+        cmp r8, rax
+        jle .slab_order
+        xchg r8, rax
+.slab_order:
+        cmp r8, [rbp + 96]
+        jle .slab_lo
+        mov [rbp + 96], r8
+.slab_lo:
+        cmp rax, [rbp + 104]
+        jge .slab_hi
+        mov [rbp + 104], rax
+.slab_hi:
+        ret
 ; v3.4.60 (T126, Photon in the Engine): (picture, depths, points, camera) - every point drawn as a square of its
 ; colour where the camera sees it, the nearest kept (depths: the eye's distance, filled with a big number before).
 ; points: a picture, a row a point: x, y, z, colour (the rest of the row is the program's). camera: a picture of 18:

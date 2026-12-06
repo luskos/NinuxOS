@@ -1785,24 +1785,42 @@ def _photon_live():
 
 
 def _photon_shade(c):
-    # company c of 4: every fourth photon lit anew - the sun on its face, its shadow
+    # company c of 4: every fourth photon lit anew - the sun on its face, its shadow. v3.4.66: in asm (picture_light),
+    # the boxes and the sun handed over in a picture; the photons with a rule then shown through their levels here
     L = _sun()
-    j = c
-    while j < pn:
-        base = picture_at(PP, 4, j)
-        nx = picture_at(PP, 5, j)
-        ny = picture_at(PP, 6, j)
-        nz = picture_at(PP, 7, j)
-        b = 1024
-        if lighting == 1 and (nx != 0 or ny != 0 or nz != 0):
-            b = 330
-            dot = (nx * L[0] + ny * L[1] + nz * L[2]) >> 10
-            if dot > 0:
-                if _shadowed(picture_at(PP, 0, j), picture_at(PP, 1, j), picture_at(PP, 2, j), L) == 0:
-                    b = 330 + (dot * 700 >> 10)
-        picture_dot(PP, 8, j, b)
-        picture_dot(PP, 3, j, _level(j, base, b))
-        j = j + 4
+    nb = 0
+    i = 0
+    while i < len(NAME):
+        if KIND[i] == 0:
+            nb = nb + 1
+        i = i + 1
+    LB = picture(8, nb + 1)
+    picture_dot(LB, 0, 0, L[0])
+    picture_dot(LB, 1, 0, L[1])
+    picture_dot(LB, 2, 0, L[2])
+    picture_dot(LB, 3, 0, nb)
+    r = 1
+    i = 0
+    while i < len(NAME):
+        if KIND[i] == 0:
+            picture_dot(LB, 0, r, OX[i])
+            picture_dot(LB, 1, r, OY[i])
+            picture_dot(LB, 2, r, OZ[i])
+            picture_dot(LB, 3, r, _cos(ROT[i]))
+            picture_dot(LB, 4, r, _sin(ROT[i]))
+            picture_dot(LB, 5, r, SX[i])
+            picture_dot(LB, 6, r, SY[i])
+            picture_dot(LB, 7, r, SZ[i])
+            r = r + 1
+        i = i + 1
+    lit = 0
+    if lighting == 1:
+        lit = 1
+    picture_light(PP, LB, c, pn, lit)
+    for j in LV:
+        if (j & 3) == c:
+            picture_dot(PP, 3, j, _level(j, picture_at(PP, 4, j), picture_at(PP, 8, j)))
+    return 0
 
 
 def _photon_view():

@@ -728,3 +728,6 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 ### v3.4.65 - T126 Photon: true neighbours for spread - tried in QEMU
 - [x] **Photon light**: the crate catches at a place, the fire goes every way and round the edges, the whole crate char; no fault, no "no memory".
   **Result:** OK in QEMU (-cpu max, 2 GB). To try on the Y520: the same.
+### v3.4.66 - T126 Photon: the light companies in asm - tried in QEMU
+- [x] **Photon light**: the same light and shadows as before, 50 FPS while it is made (20 before), the fire on the crate as before; no fault.
+  **Result:** OK in QEMU (-cpu max, 2 GB). To try on the Y520: the same, and how fast.
