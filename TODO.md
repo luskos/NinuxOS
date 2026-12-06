@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.81 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.82 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1191,7 +1191,10 @@ the formats and the rest we shall think of later." So these three stand before t
 
   **LIGHT - the light that bounces (global illumination, GI)**
   10. *Baked lightmaps*: UE Lightmass, U Progressive Lightmapper (CPU / GPU) - the bounces worked out once, kept in a
-      texture. Photon: **[no]** - planned as baked photon maps ("3D-avi", ENGINE_IDEAS point 10): the photons keep it.
+      texture. Photon: **[part]** (v3.4.82) - one bounce baked into the photons (picture_bake): once the scene
+      stands, every photon gets the shown colour of the photons around it (every 4th, 160 far, faces turned to
+      each other) as light, over 32 frames; kept till the scene changes. Not yet: walls between them (light leaks
+      through a thin wall), more bounces, kept on the disk with the scene ("3D-avi", ENGINE_IDEAS point 10).
   11. *Light probes, volumetric lightmaps, Adaptive Probe Volumes* (U APV, UE volumetric lightmap): points in the air
       that keep the light, so moving things are lit by the baked light. Photon: **[no]** - a probe is a photon of the
       air.
@@ -2474,6 +2477,13 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.82** **T206 (d): baked photon maps begun - the light bounced once, kept in the photons (Photon light; tried in QEMU).**
+Once the scene stands and its light is worked out, picture_bake (asm) lets every photon give the photons around it
+its shown colour as light (every 4th photon, 160 far, the two faces turned to each other, by cos . cos . area / pi
+d^2) - the floor under the white ship is lit from it, a coloured wall tints the ground beside it. A slice a frame, 32
+slices; then the light is worked out again with it and kept in the photons (a 17th of their row) till the scene
+changes - the eye moving costs nothing. picture_light and picture_live add it, colour by colour. Settings: Bounce
+light; Profiler: a line. Not yet: walls between (a thin wall lets it through), more bounces, kept on the disk.
 - [ ] **v3.4.81** **T206 (c): soft shadow edges and ambient occlusion (Photon light; tried in QEMU).** picture_light (asm) now sends
 five rays to the sun a little apart and lights a photon by how many get through - the shadow's edge is soft, and
 wider the farther the box that throws it (as a real sun's). Ambient occlusion: short rays out of the photon's face
@@ -6538,7 +6548,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.81):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.82):
+      226. (v3.4.82) Engine, Settings - Photon light: a second after the scene stands, the floor around the white ship and the
+shadows a little lighter. Settings - Bounce light switches it; the Profiler shows "baked 32 of 32".
       225. (v3.4.81) Engine, Settings - Photon light: the ship's shadow with a soft edge, the foot of the walls darker. Settings -
 Soft shadows and Ambient occlusion switch them (a hard edge, lighter corners). Move an object: the light comes back
 without a long stop.

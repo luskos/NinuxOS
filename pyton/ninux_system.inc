@@ -1784,13 +1784,23 @@ sys_picture_light:
         cmp dword [rbx + 44], 0
         jne .next                       ; a rule: its levels are the program's
         mov r8d, [rbx + 16]             ; the base in that light
+        xor r10d, r10d                  ; v3.4.82: and in the light bounced to it (baked: picture_bake), each colour
+        cmp qword [rbp + 8], 68         ; of light its own
+        jb .no_bounce
+        mov r10d, [rbx + 64]
+.no_bounce:
         xor r9d, r9d
         mov ecx, 16
 .channel:
+        mov r11d, r10d
+        shr r11d, cl
+        and r11d, 255
+        shl r11, 2
+        add r11, r13
         mov eax, r8d
         shr eax, cl
         and eax, 255
-        imul rax, r13
+        imul rax, r11
         shr rax, 10
         cmp eax, 255
         jbe .channel_ok
@@ -1989,6 +1999,219 @@ sys_picture_light:
         jge .slab_hi
         mov [rbp + 104], rax
 .slab_hi:
+        ret
+; v3.4.82 (T206 d, item 10 - baked light, our photon map): the light bounced once, baked into the photons -
+; (points, c, n, st). For every photon c, c + S, c + 2S ... (one slice of S): every E-th photon in reach (and their
+; faces turned to each other) gives it its shown colour as light, by how it sees it (cos . cos . area / pi d^2): a red
+; wall reddens the floor by it. Kept in the 17th of the row (red, green, blue of light / 4); picture_light and
+; picture_live add it. st: S slices, R reach, K how strong (256 = 1), A a photon's area, E every E-th, D the least
+; distance counted.
+sys_picture_bake:
+        push rbx
+        push rbp
+        push r12
+        push r13
+        push r14
+        push r15
+        sub rsp, 120
+        mov rbp, rsp
+        lea rax, [rdi + 16]
+        mov [rbp], rax                  ; the photons' rows
+        mov rax, [rdi]
+        shl rax, 2
+        mov [rbp + 8], rax              ; a row
+        cmp rax, 68
+        jb .done
+        mov rax, [rdi + 8]
+        cmp rdx, rax
+        jbe .cnt
+        mov rdx, rax
+.cnt:
+        mov [rbp + 16], rdx             ; how many
+        cmp qword [rcx], 6
+        jb .done
+        movsxd rax, dword [rcx + 16]
+        cmp rax, 1
+        jge .s_ok
+        mov eax, 1
+.s_ok:
+        mov [rbp + 24], rax             ; S
+        movsxd rax, dword [rcx + 20]
+        mov [rbp + 32], rax             ; R
+        imul rax, rax
+        mov [rbp + 40], rax             ; R * R
+        movsxd rax, dword [rcx + 24]
+        mov [rbp + 48], rax             ; K
+        movsxd rax, dword [rcx + 28]
+        mov [rbp + 56], rax             ; A
+        movsxd rax, dword [rcx + 32]
+        cmp rax, 1
+        jge .e_ok
+        mov eax, 1
+.e_ok:
+        mov [rbp + 64], rax             ; E
+        movsxd rax, dword [rcx + 36]
+        imul rax, rax
+        mov [rbp + 72], rax             ; D * D
+        mov rax, [rbp + 56]
+        imul rax, [rbp + 64]
+        shl rax, 8
+        xor edx, edx
+        mov ecx, 3
+        div rcx
+        mov [rbp + 80], rax             ; A E 256 / pi
+        mov r12, rsi                    ; the photon that gets the light
+.recv:
+        cmp r12, [rbp + 16]
+        jae .done
+        mov rbx, r12
+        imul rbx, [rbp + 8]
+        add rbx, [rbp]
+        xor r13d, r13d                  ; red, green, blue gathered
+        xor r14d, r14d
+        xor r15d, r15d
+        mov eax, [rbx + 20]
+        or eax, [rbx + 24]
+        or eax, [rbx + 28]
+        jz .put
+        xor esi, esi                    ; the photon that gives it
+.emit:
+        cmp rsi, [rbp + 16]
+        jae .put
+        cmp rsi, r12
+        je .e_next
+        mov rdi, rsi
+        imul rdi, [rbp + 8]
+        add rdi, [rbp]
+        movsxd r8, dword [rdi]
+        movsxd rax, dword [rbx]
+        sub r8, rax
+        mov rax, r8
+        cqo
+        xor rax, rdx
+        sub rax, rdx
+        cmp rax, [rbp + 32]
+        jg .e_next
+        movsxd r9, dword [rdi + 4]
+        movsxd rax, dword [rbx + 4]
+        sub r9, rax
+        mov rax, r9
+        cqo
+        xor rax, rdx
+        sub rax, rdx
+        cmp rax, [rbp + 32]
+        jg .e_next
+        movsxd r10, dword [rdi + 8]
+        movsxd rax, dword [rbx + 8]
+        sub r10, rax
+        mov rax, r10
+        cqo
+        xor rax, rdx
+        sub rax, rdx
+        cmp rax, [rbp + 32]
+        jg .e_next
+        mov r11, r8
+        imul r11, r8
+        mov rax, r9
+        imul rax, r9
+        add r11, rax
+        mov rax, r10
+        imul rax, r10
+        add r11, rax                    ; d * d
+        test r11, r11
+        jz .e_next
+        cmp r11, [rbp + 40]
+        jg .e_next
+        movsxd rax, dword [rbx + 20]    ; its face towards the giver
+        imul rax, r8
+        movsxd rcx, dword [rbx + 24]
+        imul rcx, r9
+        add rax, rcx
+        movsxd rcx, dword [rbx + 28]
+        imul rcx, r10
+        add rax, rcx
+        test rax, rax
+        jle .e_next
+        mov [rbp + 88], rax
+        movsxd rax, dword [rdi + 20]    ; and the giver's towards it
+        imul rax, r8
+        movsxd rcx, dword [rdi + 24]
+        imul rcx, r9
+        add rax, rcx
+        movsxd rcx, dword [rdi + 28]
+        imul rcx, r10
+        add rax, rcx
+        neg rax
+        jle .e_next
+        imul rax, [rbp + 88]
+        sar rax, 20                     ; cos . cos . d * d
+        cmp r11, [rbp + 72]
+        jge .dm
+        mov r11, [rbp + 72]
+.dm:
+        imul rax, [rbp + 80]
+        imul r11, r11
+        cqo
+        idiv r11                        ; how much of it comes (256 = all)
+        test rax, rax
+        jz .e_next
+        mov ecx, [rdi + 12]
+        mov edx, ecx
+        shr edx, 16
+        and edx, 255
+        imul rdx, rax
+        add r13, rdx
+        mov edx, ecx
+        shr edx, 8
+        and edx, 255
+        imul rdx, rax
+        add r14, rdx
+        mov edx, ecx
+        and edx, 255
+        imul rdx, rax
+        add r15, rdx
+.e_next:
+        add rsi, [rbp + 64]
+        jmp .emit
+.put:
+        xor r9d, r9d
+        mov rax, r13
+        imul rax, [rbp + 48]
+        shr rax, 16
+        cmp rax, 255
+        jbe .p1
+        mov eax, 255
+.p1:
+        shl eax, 16
+        or r9d, eax
+        mov rax, r14
+        imul rax, [rbp + 48]
+        shr rax, 16
+        cmp rax, 255
+        jbe .p2
+        mov eax, 255
+.p2:
+        shl eax, 8
+        or r9d, eax
+        mov rax, r15
+        imul rax, [rbp + 48]
+        shr rax, 16
+        cmp rax, 255
+        jbe .p3
+        mov eax, 255
+.p3:
+        or r9d, eax
+        mov [rbx + 64], r9d
+        add r12, [rbp + 24]
+        jmp .recv
+.done:
+        add rsp, 120
+        pop r15
+        pop r14
+        pop r13
+        pop r12
+        pop rbp
+        pop rbx
         ret
 ; v3.4.70 (T126, Photon): the living photons' levels in one call - (points, lv, ops, st, nb). points: the photons
 ; (as picture_light's). lv: a picture 1 wide, the living photons' rows. ops: a row a rule - how many ops, the ops (op,
@@ -2401,6 +2624,34 @@ sys_picture_live:
         mov [rbx + 40], edi
 .wops_out:
         ret
+.shade_ind:                             ; v3.4.82: as .shade, with the light bounced to the photon (rbx; its 17th)
+        cmp qword [rbp + 8], 68
+        jb .shade
+        push r9
+        mov dword [rbp + 184], 0
+        mov ecx, 16
+.si_ch:
+        mov r9d, [rbx + 64]
+        shr r9d, cl
+        and r9d, 255
+        shl r9, 2
+        add r9, r8
+        mov eax, edx
+        shr eax, cl
+        and eax, 255
+        imul rax, r9
+        sar rax, 10
+        cmp rax, 255
+        jle .si_ok
+        mov eax, 255
+.si_ok:
+        shl eax, cl
+        or [rbp + 184], eax
+        sub ecx, 8
+        jns .si_ch
+        mov eax, [rbp + 184]
+        pop r9
+        ret
 .shade:                                 ; (edx colour, r8 light) -> eax: each channel times the light / 1024, 255 at most
         mov dword [rbp + 184], 0
         mov ecx, 16
@@ -2455,7 +2706,7 @@ sys_picture_live:
         mov [rbp + 208], rax            ; b
         mov edx, [rbx + 16]
         mov r8, rax
-        call .shade
+        call .shade_ind
         mov r10d, eax                   ; c
         movsxd rax, dword [rbx + 44]
         test rax, rax
@@ -2532,7 +2783,7 @@ sys_picture_live:
 .season_done:
         mov edx, eax
         mov r8, [rbp + 208]
-        call .shade
+        call .shade_ind
         mov r10d, eax
         jmp .level_next
 .level_glint:

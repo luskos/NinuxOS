@@ -100,7 +100,7 @@ SYSTEM = {
     'ob_flags': ('i', 'i'), 'ob_state': ('i', 'i'), 'open_with': ('sss', 'i'),
     'save_object': ('sss', 'i'), 'data_len': ('s', 'i'), 'data_code': ('si', 'i'),
     'picture': ('ii', 'i'), 'picture_strip': ('iiiii', 'n'), 'picture_dot': ('iiii', 'n'),      # v3.1.19 (T101): a picture
-    'picture_fill': ('ii', 'n'), 'picture_show': ('iiii', 'n'), 'picture_tex': ('iiiiii', 'n'), 'picture_flat': ('iiiiii', 'n'), 'picture_reproject': ('iiiii', 'n'), 'picture_holes': ('ii', 'n'), 'picture_ramp': ('iiiiii', 'n'), 'picture_at': ('iii', 'i'), 'picture_points': ('iiii', 'n'), 'picture_light': ('iiiiii', 'n'), 'picture_live': ('iiiii', 'n'), 'picture_rows': ('iiiii', 'n'), 'picture_post': ('iii', 'n'),                                # of my own, shown with one call
+    'picture_fill': ('ii', 'n'), 'picture_show': ('iiii', 'n'), 'picture_tex': ('iiiiii', 'n'), 'picture_flat': ('iiiiii', 'n'), 'picture_reproject': ('iiiii', 'n'), 'picture_holes': ('ii', 'n'), 'picture_ramp': ('iiiiii', 'n'), 'picture_at': ('iii', 'i'), 'picture_points': ('iiii', 'n'), 'picture_light': ('iiiiii', 'n'), 'picture_live': ('iiiii', 'n'), 'picture_rows': ('iiiii', 'n'), 'picture_post': ('iii', 'n'), 'picture_bake': ('iiii', 'n'),                                # of my own, shown with one call
     'data_take': ('s', 'i'), 'peek': ('i', 'i'),            # v3.1.16: an object's DATA copied into my memory once, read a byte at a time
     'hw': ('iiii', 'i'), 'hw_text': ('is', 'i'), 'battery': ('', 'i'),          # v3.0.65: the machine itself - only for a part of the system the kernel runs in ring 0
     'text_big': ('iisii', 'n'), 'split': ('i', 'i'), 'language': ('i', 'i'), 'text_as_is': ('i', 'n'),

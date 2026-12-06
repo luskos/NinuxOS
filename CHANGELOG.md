@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.82** (5 December 2026)
+  - T206 (d): the light bounced once, baked into the photons (picture_bake, asm), kept till the scene changes.
 - **v3.4.81** (5 December 2026)
   - T206 (c): soft shadow edges (five rays to the sun) and ambient occlusion (short rays around) in picture_light.
 - **v3.4.80** (5 December 2026)

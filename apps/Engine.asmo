@@ -82,7 +82,7 @@ ITEMS = [["New scene", "Open", "Save", "Revert", "-", "Export FBX*", "Import FBX
          ["Keys", "About", "Documentation*"],
          [], [], [], [], [],
          ["Upscale: native", "Upscale: 2x", "Upscale: 3x", "Upscale: temporal 2x", "-", "Meter: 40 dB", "Meter: 20 dB",
-          "Meter: off", "-", "Floor tiles 100", "Floor tiles 200", "-", "Photon light", "Exposure + tone", "Bloom", "Soft shadows", "Ambient occlusion", "Temporal frames*", "Ray traced shadows*", "Intel chip (eu)*"]]
+          "Meter: off", "-", "Floor tiles 100", "Floor tiles 200", "-", "Photon light", "Exposure + tone", "Bloom", "Soft shadows", "Ambient occlusion", "Bounce light", "Temporal frames*", "Ray traced shadows*", "Intel chip (eu)*"]]
 TOOLS = ["Select", "Move", "Rotate", "Scale", "|", "Snap", "Grid", "|", "Camera", "Lighting", "|", "Script", "Material",
          "Blueprint", "|", "Debug", "Console"]
 MX = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
@@ -1149,6 +1149,7 @@ def _show_profiler():
              "the meter      " + str(meter_db) + " dB, worst " + str(meter_worst) + " - True Frames " + str(trues) + " (below " + str(METER_DB) + " dB)",
              "after (camera) exposure " + str(EXPO * 100 // 256) + "%, mean brightness " + str(post_avg) + ", tone " + _onoff(post_on) + ", bloom " + _onoff(bloom_on) + ", sunset " + str(_dusk() * 100 // 256) + "%",
              "soft light     shadows " + _onoff(soft_on) + " (5 rays to the sun), ambient occlusion " + _onoff(ao_on) + " (14 ways, " + str(AO_REACH) + " far)",
+             "bounce light   " + _onoff(bounce_on) + ", baked " + str(bdone) + " of " + str(BSL) + " slices (" + str(BOUNCE_REACH) + " far, every 4th photon gives)",
              "upscale        " + UPS[up - 1],
              "frames         " + str(frames),
              "objects        " + str(len(NAME))]
@@ -1438,6 +1439,16 @@ SOFT_APART = 70                         # how far apart the sun's rays (1024 = 1
 AO_REACH = 60                           # how far a ray around reaches
 AO_TAKE = 230                           # how much of the sky's light all rays meeting a box take (256 = all)
 SL = 0                                  # the soft light's picture: the rays
+# v3.4.82 (T206 d, item 10 - baked light): the light bounced once, our photon map. When the scene stands (its light
+# worked out), the photons give one another their shown colour as light (picture_bake, asm) - a slice a frame, BSL
+# slices; then the light is worked out again with it. Kept in the photons (their 17th) till the scene changes; the
+# eye moving keeps it. Settings: Bounce light.
+bounce_on = 1
+bdone = 0                               # the slices baked
+BSL = 32                                # in how many slices (frames)
+BOUNCE_REACH = 160                      # how far a photon's light goes
+BOUNCE_K = 700                          # how strong (256 = 1)
+BK = 0                                  # the bake's numbers for picture_bake
 EXPO = 256                              # the exposure, 256 = 1; follows the picture slowly
 post_avg = 0                            # the picture's mean brightness 0 .. 255 (picture_post counts it)
 PB = 0                                  # the bloom's small picture
@@ -1686,7 +1697,7 @@ def _sow_model(i, col):
 
 def _photon_sow():
     # the cloud made anew: the floor's tiles, then every box (the light and the camera unlit, as drawn)
-    global pn, PP, prule, powner, tree_again
+    global pn, PP, prule, powner, tree_again, bdone
     while len(LV) > 0:
         LV.pop()
     while len(RCNT) > 0:
@@ -1694,7 +1705,8 @@ def _photon_sow():
     while len(RCNT) < len(LEVELS):
         RCNT.append(0)
     if PP == 0:
-        PP = picture(16, PMAX)            # v3.4.72: a 13th - whose; v3.4.76: X, H, A (the 14th to 16th)
+        PP = picture(17, PMAX)            # v3.4.72: a 13th - whose; v3.4.76: X, H, A (the 14th to 16th); v3.4.82:
+                                          # the 17th - the light bounced to it (baked)
     pn = 0
     i = 0
     while i < len(NAME):
@@ -1735,6 +1747,11 @@ def _photon_sow():
                 _sow_face(i, 2, 1, -sr * m, 0, cr * m, col)
         i = i + 1
     _photon_near()
+    j = 0
+    while j < pn:                       # v3.4.82: no bounced light till it is baked
+        picture_dot(PP, 16, j, 0)
+        j = j + 1
+    bdone = 0
     tree_again = 1
 
 
@@ -2449,6 +2466,20 @@ def _photon_shade(c):
     return 0
 
 
+def _photon_bake():
+    # v3.4.82: slice bdone of BSL - the light the photons give one another, once (picture_bake)
+    global BK
+    if BK == 0:
+        BK = picture(6, 1)
+    W = [BSL, BOUNCE_REACH, BOUNCE_K, PS * PS, 4, PS * 2]
+    j = 0
+    while j < 6:
+        picture_dot(BK, j, 0, W[j])
+        j = j + 1
+    picture_bake(PP, bdone, pn, BK)
+    return 0
+
+
 def _soft_rays(L):
     # v3.4.81: the rays for picture_light - [how many to the sun, how many around, reach, take, apart, 0, 0, 0, the
     # sun's rays (x, y, z), the rays around]; 0: one ray, as before
@@ -2495,7 +2526,7 @@ def _soft_rays(L):
 
 def _photon_view():
     # the view drawn by Photon: the sky, the photons, what goes over it
-    global pkey, pdone, pckey, PZ, PC, frame_ms, frames, faces, culled
+    global pkey, pdone, pckey, PZ, PC, frame_ms, frames, faces, culled, bdone
     t0 = ticks()
     k = _skey()
     if k != pkey or PP == 0:
@@ -2505,6 +2536,11 @@ def _photon_view():
     if pdone < 4:
         _photon_shade(pdone)
         pdone = pdone + 1
+    elif bounce_on == 1 and bdone < BSL:
+        _photon_bake()                  # v3.4.82: a slice of the bounced light a frame
+        bdone = bdone + 1
+        if bdone == BSL:
+            pdone = 0                   # baked: the light worked out again with it
     else:
         _photon_live()
     if PZ == 0 or PZW != PW or PZH != PH:
@@ -2831,7 +2867,7 @@ def _remove(i):
 def _act(t):
     # an item of a menu, a tool, or a button: what it does
     global sel, says, scene_name, saved_at, mode, snap, grid, lighting, debug, show_console, show_left, show_right
-    global tab, up, tile, yaw, pitch, dist, paused, METER_DB, photon, pkey, post_on, bloom_on, soft_on, ao_on
+    global tab, up, tile, yaw, pitch, dist, paused, METER_DB, photon, pkey, post_on, bloom_on, soft_on, ao_on, bounce_on
     says = ""
     if t == "New scene":
         _undo_keep()
@@ -2973,6 +3009,13 @@ def _act(t):
             _log("[render] exposure (the eye gets used to the light) and the tone curve on - with Photon light")
         else:
             _log("[render] exposure and tone off: the colours as they are lit")
+    elif t == "Bounce light":
+        bounce_on = 1 - bounce_on
+        pkey = -1
+        if bounce_on == 1:
+            _log("[render] bounce light: baked into the photons once the scene stands - " + str(BSL) + " slices, then kept")
+        else:
+            _log("[render] bounce light off: the sun and the sky only")
     elif t == "Soft shadows":
         soft_on = 1 - soft_on
         pkey = -1
@@ -3382,7 +3425,7 @@ def open(sw, sh):
         if redo == 0 and ticks() - clock >= 100 and open_menu < 0:
             clock = ticks()
             _show_status()
-        if redo == 0 and tab < 2 and open_menu < 0 and ((up == 4 and tdone < 4 and photon == 0) or (photon == 1 and (pdone < 4 or len(LV) > 0))):
+        if redo == 0 and tab < 2 and open_menu < 0 and ((up == 4 and tdone < 4 and photon == 0) or (photon == 1 and (pdone < 4 or len(LV) > 0 or (bounce_on == 1 and bdone < BSL)))):
             redo = 2                    # v3.4.59: Temporal - the turns go on by themselves until the picture is sharp
         if redo == 1:
             _show()
