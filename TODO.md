@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.77 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.78 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -222,7 +222,7 @@ on the taskbar: a small B at the far right, past the clock; a click opens the ba
 rounded panel of the theme with slots; programs dragged onto it go in and take a slot as items do in WoW, shown
 small, as icons only; the mouse resting on one shows its name above its META - **T163** no shadows left when a window closes or goes down - **T164** Bags show the programs' own icons, smaller - **T134 [v3.2.20]** `help` lists every
 word of the shell (it shows only the words of v2.9.59 now) in columns; `help WORD` says what it does and what for. -
-**T201** the taskbar sometimes flickers (the owner, 5 December 2026; written v3.4.75, not begun).
+**T201** the taskbar sometimes flickers (the owner, 5 December 2026; v3.4.78: two causes mended, to be seen by the owner).
 
 **Programs**: T202 Devices - every device of the machine as Windows' Device Manager shows them, a `!` on one with a problem (written v3.4.75, not begun) - T199 GICON - icons that move (GIF or frames of our own; written v3.4.63) - T190 a browser and an office suite with the system (guest first, then ports; written v3.4.60) - T28 Nizon - T29 Nether - T30 / T31 video editor, player - T33 Airxonix - T36 Blender - T37 Codex - T38
 Bible (parked: branch wip-bible) - T39 cloud - T40 webcam - T41 FTP - T42 VPS - T43 / T123 Studio and NET anew - T44
@@ -1413,6 +1413,12 @@ the formats and the rest we shall think of later." So these three stand before t
   begun. To find first when: on a window's move, on the clock's minute, on a program's start, on the bubble (T178)? -
   likely the taskbar drawn in two steps (wiped, then drawn) on a frame the screen shows between them; then the fix:
   drawn whole off the screen and put at once, or drawn only when something on it changed. To be seen by the owner.
+  **v3.4.78 (tried in QEMU), two causes mended:** (1) once a second the desk drew the tray again though nothing in
+  it changed - with the theme glass the whole bar put back and drawn anew, with the plain look the tray wiped and
+  drawn; now only when what it shows changes (_tray_key: network, Bluetooth, battery, the bags lit, the look). (2) A
+  notice going away after five seconds drew the whole desk anew, the taskbar with it; now what lay under it is kept
+  (rect_save) and put back. In QEMU the bar stayed the same over seconds; the notice's way was not seen there. Left
+  as it was: a program started or ended draws the bar whole (one blink, rarely). The owner to say if it still blinks.
 
 ### B. Languages
 
@@ -2375,6 +2381,12 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.78** **T201: the taskbar's flicker - two causes found and mended (tried in QEMU; to be seen by the owner).** (1) Once a
+second the desk drew the tray again even when nothing in it had changed - on the theme glass the whole bar was put
+back and drawn anew, on the plain one the tray was wiped and drawn: the bar blinked. Now the tray is drawn only when
+what it shows changed (the network, Bluetooth, the battery, the bags lit, the look; a tray program of its own is
+still asked each second). (2) When a notice went away after five seconds the whole desk was drawn anew - the
+wallpaper over the taskbar, then the bar again. Now what lay under the notice is kept and put back.
 - [ ] **v3.4.77** **T126 Photon: X and H kept (the owner, 5 December 2026: "yes, they stay").** X pushes a photon out along its
 normal (by X / 2), H is a level free to the rules, A is the alpha - written as decided in TODO and
 docs/ENGINE_IDEAS.md (point 6). Nothing in the system changed.
@@ -6413,7 +6425,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.77):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.78):
+      222. (v3.4.78) The desk: watch the taskbar for a minute - it should not blink; a notice (a program's message at the upper
+right) goes away after five seconds and the taskbar stays still.
       221. (v3.4.77) Nothing new to try: only the papers.
       220. (v3.4.76) Engine, Photon: the green pickup half see-through; select PlayerCharacter, Textures: Glow, Wear - the
 floor seen through it; Pulse, Wear - it bubbles out, yellow patches crawl on it, it comes and goes.

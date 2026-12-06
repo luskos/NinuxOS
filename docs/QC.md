@@ -763,3 +763,6 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
   **Result:** OK in QEMU (-cpu max, 2 GB). To try on the Y520: the same, the FPS with see-through things.
 ### v3.4.77 - T126: X and H kept as they are (the owner's yes) - written only
 - [x] Nothing changed in the system: the meaning of X (out along the normal) and H (free) written as decided (TODO, docs/ENGINE_IDEAS.md). Nothing to try.
+### v3.4.78 - T201: the taskbar's flicker - tried in QEMU
+- [x] **Desk2**: the taskbar the same in three frames a second apart (glass); Engine started - its button on the bar, the tray in place; no fault. A notice going away: not seen in QEMU.
+  **Result:** OK in QEMU (-cpu max, 2 GB). To try on the Y520: the bar watched for a minute; a notice going away.

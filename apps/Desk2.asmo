@@ -118,6 +118,8 @@ menu_x = 0      # where the right button was pressed
 menu_y = 0
 seen_notes = -1 # how long the text `notices` was when it was last looked at (v3.1.46, T19)
 toast_on = 0    # 1 while a notice is shown at the upper right
+toast_keep = 0  # v3.4.78 (T201): what lay under the notice (rect_save) - put back when it goes, the desk not drawn anew
+tray_key = -1   # v3.4.78 (T201): what the tray showed when it was drawn - drawn again only when that changed
 toast_t = 0
 # v3.2.20 (T132): the flat icons of the taskbar, 16 x 16 dots, drawn in the theme's colours (bright: there, dim: not)
 # v3.2.20 (T133): the bags on the taskbar - the object bags keeps its 27 places in bags_bag (the lock, then a line a
@@ -609,8 +611,23 @@ def _icon(n):
     return 1
 
 
+def _tray_key():
+    # v3.4.78 (T201): what the right end of the taskbar shows - the network, Bluetooth, the battery, the bags lit, the look
+    k = LAY[3] * 7 + LAY[4] * 3 + over * 11 + _glass() * 13
+    k = k * 31 + _net_status("wifi_status") * 2 + _net_status("bt_status")
+    return k * 100003 + battery()
+
+
 def _clock():
-    # (v3.1.88) on a taskbar of glass nothing can be drawn twice over itself: the whole bar is drawn anew
+    # (v3.1.88) on a taskbar of glass nothing can be drawn twice over itself: the whole bar is drawn anew.
+    # v3.4.78 (T201, the owner: "the taskbar sometimes flickers"): this came once a second - the glass bar put back
+    # and drawn whole, the plain one's tray wiped and drawn - and the bar blinked; now only when what it shows changed
+    # (a tray of its own, trayp, is still asked every second)
+    global tray_key
+    k = _tray_key()
+    if k == tray_key and LAY[3] != 2:
+        return 0
+    tray_key = k
     if _glass() == 1:
         return _taskbar()
     return _clock_draw()
@@ -800,7 +817,8 @@ def _bar_places():
 
 
 def _taskbar():
-    global bar_keep
+    global bar_keep, tray_key
+    tray_key = _tray_key()                      # v3.4.78 (T201): the tray as it is drawn now
     _bar_places()
     gl = _glass()
     if gl == 1:
@@ -868,8 +886,11 @@ def _taskbar():
 
 
 def _all():
-    global seen_cabinet, seen_tasks, over, over_keep, toast_on, bar_keep
+    global seen_cabinet, seen_tasks, over, over_keep, toast_on, bar_keep, toast_keep
     cursor_hide()
+    if toast_keep != 0:                         # v3.4.78: the notice's keeping given back (all is drawn anew)
+        rect_restore(toast_keep)
+        toast_keep = 0
     over = 0                                    # whatever lay over the desk is drawn over
     over_keep = 0
     toast_on = 0
@@ -927,7 +948,7 @@ def _notes():
 
 def _toast(t):
     # v3.1.46 (T19): the newest notice - the last line of the text `notices` - at the upper right, five seconds
-    global toast_on, toast_t
+    global toast_on, toast_t, toast_keep
     end = len(t)
     while end > 0 and ord(t[end - 1]) == 10:
         end = end - 1
@@ -940,6 +961,8 @@ def _toast(t):
     if len(s) > 44:
         s = s[0:44]
     cursor_hide()
+    if toast_on == 0 and toast_keep == 0:
+        toast_keep = rect_save(sw - 400, 8, 396, 56)    # v3.4.78 (T201): to be put back when it goes
     if _glass() == 1:
         look_frame(LK[0], sw - 396, 12, 384, 48)
     else:
@@ -1933,7 +1956,7 @@ def _right(mx, my):
 
 def run(a, b):
     _look_tell()
-    global sw, sh, rows, seen_tasks, seen_notes, bag_hover, peek_lit, split_back, VX, VY, FX, FY, page
+    global sw, sh, rows, seen_tasks, seen_notes, bag_hover, peek_lit, split_back, VX, VY, FX, FY, page, toast_on, toast_keep
     sw = screen_w()
     sh = screen_h()
     _edge()
@@ -2148,7 +2171,13 @@ def run(a, b):
                     _toast(t)
                 cursor_show(mx, my)
             elif toast_on == 1 and over == 0 and ticks() - toast_t >= 500:
-                _all()
+                if toast_keep != 0:             # v3.4.78 (T201): what lay under the notice put back - before, the
+                    cursor_hide()               # whole desk was drawn anew, the taskbar with it, and it blinked
+                    rect_restore(toast_keep)
+                    toast_keep = 0
+                    toast_on = 0
+                else:
+                    _all()
                 cursor_show(mx, my)
             elif tasks_changes() != seen_tasks:
                 cursor_hide()
