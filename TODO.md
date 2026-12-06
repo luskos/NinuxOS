@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.78 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.79 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -203,7 +203,7 @@ Drive Manager (written v3.4.60, not begun) - T69 - T90 protection (NX, SMEP/SMAP
 only, proved start, self-check, signed updates, closed network, keys to the front program, sticks, DMA ports, CPU
 leaks, rowhammer, wiping, limits, undo, the refusal log, lock, honesty, random numbers) - T91 room in the kernel ->
 suits - T92 GPU kernels in PyTon - T93 / T96 / T105 / T128 Vatman (circuits in memory, fast, on the SSD, the engine's
-own instructions) - T186 trust by key, not by code (the owner's key signs what runs, a circle of machines, a measured start; written v3.4.50, not begun) - T94 work and current - T95 floors - T97 / T126 the 3D engine - T98 the bar `|` (texts left) -
+own instructions) - T186 trust by key, not by code (the owner's key signs what runs, a circle of machines, a measured start; written v3.4.50, not begun) - T94 work and current - T95 floors - T97 / T126 the 3D engine - **T206** the light and physics of Unreal and Unity, set against Photon (the list to choose from; written v3.4.79) - T98 the bar `|` (texts left) -
 T117 paging - T120 many channels - T142 the GPU path, what is left (textures, frames without a copy, the GPU at boot) - T121 a kernel for every architecture - T125 a telephone - T127 the memory zipper.
 
 **Functions of the OS** (services, formats, protocols, data - for every program): **T203** shared spaces between machines: a handshake by a #name handle, machines found through a signed register, copies that follow their original (written v3.4.75, not begun) - **T204** Wookipedia, the first page of the shared space (a mock-up first) and the templates / guide for pages - **T205** the Net Sphere: NET's content as icons on a 3D sphere, search and the index with no domains - T12 - T14 XML / JSON / CSV
@@ -1161,6 +1161,95 @@ the formats and the rest we shall think of later." So these three stand before t
   next ops move L and the colour ops read it. Built in: the pickup half see-through, Pulse (the weapon). X out
   along the normal and H free were Claude's choice; the owner kept them (v3.4.77: "yes, they stay"). Next: a
   texture renamed, deleted; the levels on the walls' textures (picture_tex), "every level its own row".
+- [ ] **T206. The light and the physics of Unreal Engine and Unity - set against Photon, to choose what we work on
+  (the owner, 5 December 2026: "list in the TODO the techniques taken for light and physics from Unreal Engine and
+  Unity, to see what we will work on").** Written v3.4.79, nothing begun from it. Each line: what it is, who has it
+  (UE = Unreal Engine 5, U = Unity 6 with HDRP / URP), and where Photon stands - **[have]**, **[part]**, **[no]**.
+
+  **LIGHT - the lights themselves**
+  1. *Light types*: directional (the sun), point, spot, rect / area, sky light; IES profiles (a lamp's real spread),
+     light functions / cookies (a pattern through the light). UE, U. Photon: **[part]** - the sun only.
+  2. *Many lights at once*: deferred and Forward+ shading (U URP Forward+, UE deferred), MegaLights (UE 5.5: hundreds
+     of shadowed lights, sampled). Photon: **[no]** - one sun; a photon could take the nearest few lights.
+  3. *Physically based materials (PBR)*: base colour, metallic, roughness, the GGX highlight, the Fresnel edge; UE
+     Substrate (layered materials), U Lit / StackLit. Photon: **[part]** - metal mixes the sky in by roughness, no
+     highlight that follows the eye yet.
+  4. *Emissive*: a material that gives light. UE, U. Photon: **[have]** - the op glow, the level H.
+  5. *Translucency and alpha*: see-through things drawn after the solid ones. UE, U. Photon: **[have]** - the level A
+     (v3.4.76).
+  6. *Subsurface scattering*: light under skin, wax, leaves. UE, U HDRP. Photon: **[no]** - a photon's light could
+     borrow from its neighbours (NB, v3.4.65).
+
+  **LIGHT - shadows**
+  7. *Shadow maps*: cascaded (CSM, both), Virtual Shadow Maps (UE 5: one huge sparse map), soft shadows by filtering
+     (PCF / PCSS). Photon: **[part]** - a ray from every photon to the sun against the boxes and the models' boxes
+     (exact, hard edges, no map).
+  8. *Contact shadows, capsule shadows, distance field shadows* (UE): small near shadows; soft shadows from a body's
+     distance field. Photon: **[no]** - the boxes give distances already (soft edges: how near the ray passed).
+  9. *Ray-traced shadows* (UE, U HDRP, with a GPU that traces rays). Photon: **[have]** in its own way - every shadow
+     is a ray, on the CPU.
+
+  **LIGHT - the light that bounces (global illumination, GI)**
+  10. *Baked lightmaps*: UE Lightmass, U Progressive Lightmapper (CPU / GPU) - the bounces worked out once, kept in a
+      texture. Photon: **[no]** - planned as baked photon maps ("3D-avi", ENGINE_IDEAS point 10): the photons keep it.
+  11. *Light probes, volumetric lightmaps, Adaptive Probe Volumes* (U APV, UE volumetric lightmap): points in the air
+      that keep the light, so moving things are lit by the baked light. Photon: **[no]** - a probe is a photon of the
+      air.
+  12. *Real-time GI*: UE Lumen (software tracing through distance fields and a surface cache, or hardware rays), U
+      Enlighten and SSGI (screen space). Photon: **[no]** - closest to us: each photon gathers the light of photons it
+      can see (a radiosity of photons), spread over frames as the companies are.
+  13. *Ambient occlusion*: SSAO, GTAO (U, UE), distance field AO (UE), ray-traced AO. Photon: **[no]** - a photon
+      with many near neighbours in front of it is in a corner (NB again).
+  14. *Reflections*: reflection probes / captures (both), screen-space reflections (SSR, both), Lumen reflections,
+      ray-traced. Photon: **[part]** - the sky in metal; next: the photon the mirror ray hits.
+
+  **LIGHT - air, sky, the camera**
+  15. *Sky and atmosphere*: UE Sky Atmosphere, U Physically Based Sky (the sun's colour by the air it goes through).
+      Photon: **[part]** - the sky by the height of the look; no sunset colour yet.
+  16. *Fog and volumetrics*: exponential height fog, volumetric fog with light shafts (both), volumetric clouds.
+      Photon: **[no]** - photons of the air with A low would be it.
+  17. *The camera's work after the picture*: auto exposure (eye adaptation), tone mapping (ACES / filmic), bloom,
+      colour grading, depth of field, motion blur, lens flare, vignette - UE post-process volumes, U Volume. Photon:
+      **[no]** - (the scene has a PostProcessVolume object that does nothing yet).
+  18. *Upscaling and the time between frames*: TAA, UE TSR, U STP, NVIDIA DLSS, AMD FSR, frame generation. Photon:
+      **[part]** - Temporal 2x, upscale, carried frames, the meter (the road to our DLSS, Profiler).
+  19. *Geometry that costs nothing*: UE Nanite (virtualised meshes, as fine as the screen), U GPU Resident Drawer;
+      Gaussian splatting outside both. Photon: **[part]** - models as clouds of points (v3.4.71), one photon a cell.
+  20. *Path tracing* (UE Path Tracer, U HDRP path tracing): the reference picture, slow. Photon: **[no]** - would
+      give us the picture to measure our own against (the meter).
+
+  **PHYSICS**
+  21. *Rigid bodies*: mass, velocity, gravity, forces, sleeping. UE Chaos, U PhysX (Rigidbody), U Physics / Havok
+      for DOTS. Photon: **[no]** - Play moves things by Logic only.
+  22. *Colliders and collision*: box, sphere, capsule, convex hull, mesh; collision channels / layers; continuous
+      collision (CCD) for fast things; raycasts and overlaps. Both. Photon: **[part]** - BoxCollision in the
+      Inspector shows only; the models' shadow boxes (v3.4.72) are ready-made colliders; planned: `collide` (three
+      projection grids, ENGINE_IDEAS point 8).
+  23. *The step of physics*: a fixed time step apart from the frames (U FixedUpdate, UE substepping), interpolation
+      between steps, async physics. Photon: **[no]** - to come with 21.
+  24. *Physical materials*: friction, bounciness, the surface's kind (for sounds, footprints). Both. Photon: **[no]** -
+      a texture's level could be it (a socket `physics`?).
+  25. *Joints and constraints*: hinge, fixed, spring, configurable; U articulation bodies (robots). Photon: **[no]**.
+  26. *Characters*: a character controller (kinematic, steps and slopes; UE Character Movement), ragdolls (UE
+      Physics Asset, physical animation). Photon: **[no]** - PlayerCharacter moves by Logic.
+  27. *Destruction*: UE Chaos Destruction (geometry collections, fracture, fields). Photon: **[no]** - a cloud of
+      points breaks easily: its photons given velocities (we have the fire's spreading already).
+  28. *Cloth, hair, soft bodies*: UE Chaos Cloth, Chaos Flesh, U Cloth. Photon: **[no]** - points tied by springs.
+  29. *Vehicles*: UE Chaos Vehicles, U Wheel Collider. Photon: **[no]**.
+  30. *Particles and fluids*: UE Niagara (with Niagara Fluids), U VFX Graph (GPU particles colliding with the depth)
+      and the Particle System. Photon: **[part]** - photons that live by rules are almost particles; they do not move.
+  31. *Water and buoyancy*: UE Water plugin, U HDRP Water. Photon: **[no]**.
+
+  **What we have that they have not** (to keep): the light of every photon by rules that live (T, W, X, H, A, the
+  sockets) - a texture that is a small program on the texture, not on every dot of the screen; the shadows as rays
+  with no shadow map; a body as points with no triangles.
+
+  **A proposed order (Claude) - the owner to choose:** (a) the light of the air and the camera: sunset colour (15),
+  exposure, tone mapping and bloom (17) - cheap, the picture looks finished at once; (b) more lights (1, 2) and the
+  highlight that follows the eye (3); (c) ambient occlusion and soft shadow edges from the neighbours and the boxes
+  (8, 13); (d) the light that bounces - baked photon maps first (10), then the photons gathering from one another
+  (12); (e) physics: `collide` and rigid bodies with a fixed step (21 - 23), then destruction as photons flying (27);
+  (f) fog and light shafts (16), particles that move (30).
 
 - [ ] **T127. A memory "zipper" (the owner, 14 October 2026).** "Can a zipper go through the data of a bank and zip it,
   with a database of bit patterns written beforehand ... shortening the information would raise the MT/s." [Claude:
@@ -2381,6 +2470,11 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.79** **T206 written: the light and the physics of Unreal Engine 5 and Unity 6, set against Photon.** 31 techniques - the
+lights, shadows, the light that bounces (Lumen, lightmaps, probes), air, sky and the camera (fog, exposure, tone
+mapping, TSR / DLSS, Nanite), and physics (Chaos / PhysX rigid bodies, colliders, the fixed step, joints, characters,
+destruction, cloth, vehicles, Niagara / VFX Graph, water) - each with where Photon stands ([have], [part], [no]) and
+a proposed order for the owner to choose from. Nothing in the system changed.
 - [ ] **v3.4.78** **T201: the taskbar's flicker - two causes found and mended (tried in QEMU; to be seen by the owner).** (1) Once a
 second the desk drew the tray again even when nothing in it had changed - on the theme glass the whole bar was put
 back and drawn anew, on the plain one the tray was wiped and drawn: the bar blinked. Now the tray is drawn only when
@@ -6425,7 +6519,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.78):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.79):
+      223. (v3.4.79) Nothing new to try: only the TODO (T206).
       222. (v3.4.78) The desk: watch the taskbar for a minute - it should not blink; a notice (a program's message at the upper
 right) goes away after five seconds and the taskbar stays still.
       221. (v3.4.77) Nothing new to try: only the papers.
