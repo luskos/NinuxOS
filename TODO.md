@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.85 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.86 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -2480,6 +2480,12 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.86** **Photons scattered, not on a grid; fewer and bigger far off.** The owner: the photons fall always on the same place,
+uniform. A box's photons are now sown each at a place of its own in its cell (up to 4 off, by a hash of where it is),
+so no grid shows; picture_points draws far off (1400 on) every other point, half as big again, and farther (2800)
+every fourth - the density by the distance. Seen in QEMU: the floor without its grid, no holes, 50 FPS. Next (not
+begun): the points moved a little every frame and the frames summed (as TAA); living surfaces (grass, flowers) by a
+rule that moves them along the normal like wind; a point fading out when the distance drops it, not at once.
 - [ ] **v3.4.85** **The planes respected: a photon is drawn as a disc lying on its surface, not a ball facing the eye.** The owner saw
 blobs: every point a round spot turned to the camera. Now picture_points turns each point (a row of 18: its normal)
 into the ellipse the eye sees of a disc on its surface (squashed along the normal, at least 0.3); the outer part of
@@ -6579,7 +6585,8 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.85):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.86):
+      230. (v3.4.86) Engine, File - Demo: hero: the floor and the boxes without a grid; far off no holes as the eye goes round.
       229. (v3.4.85) Engine, File - Demo: hero: the floor and the pillars flat, not bubbles; the hero sharper, her outline soft;
 as the eye goes round her no holes open. FPS as before or better.
       228. (v3.4.84) On the stick (more than 4 GB): Engine, File - Demo: hero. The first time a short wait, then the console

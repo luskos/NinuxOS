@@ -1591,17 +1591,20 @@ def _sow_face(i, ax, sg, nx, ny, nz, col):
     while u < A or u == -A + (PS >> 1):
         v = -B + (PS >> 1)
         while v < B or v == -B + (PS >> 1):
-            lx = u
-            ly = v
+            h = (u * 7919 + v * 104729 + i * 31 + ax * 977) & 4095
+            pu = u + h % 9 - 4          # v3.4.86 (the owner: "always on the same place"): scattered in the cell, no grid
+            pv = v + (h // 9) % 9 - 4
+            lx = pu
+            ly = pv
             lz = sg * SZ[i]
             if ax == 0:
                 lx = sg * SX[i]
-                ly = u
-                lz = v
+                ly = pu
+                lz = pv
             elif ax == 1:
-                lx = u
+                lx = pu
                 ly = sg * SY[i]
-                lz = v
+                lz = pv
             _sow(OX[i] + ((lx * cr - lz * sr) >> 10), OY[i] + ly, OZ[i] + ((lx * sr + lz * cr) >> 10), col, nx, ny, nz)
             v = v + PS
         u = u + PS

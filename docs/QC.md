@@ -790,3 +790,6 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 ### v3.4.85 - photons as discs on their surface, soft edges, the back not drawn
 - [x] **Engine, Demo: hero** (QEMU): the floor flat ellipses, the hero sharper, no holes.
 - [ ] **On the stick** (the owner): the look and the FPS.
+### v3.4.86 - photons scattered, fewer and bigger far off
+- [x] **Engine, Demo: hero** (QEMU): no grid on the floor, no holes, 50 FPS.
+- [ ] **On the stick** (the owner).

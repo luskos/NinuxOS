@@ -3027,6 +3027,19 @@ sys_picture_points:
         jle .spacing
         mov rax, rcx
 .spacing:
+        cmp r13, 1400                   ; v3.4.86: far off, every other point, half as big again; farther, every
+        jl .near                        ; fourth (the density by the distance)
+        test r12, 1
+        jnz .skip
+        lea rax, [rax + rax * 2]
+        shr rax, 1
+        cmp r13, 2800
+        jl .near
+        test r12, 2
+        jnz .skip
+        lea rax, [rax + rax * 2]
+        shr rax, 1
+.near:
         movsxd rcx, dword [r15 + 8]
         imul rax, rcx
         cqo

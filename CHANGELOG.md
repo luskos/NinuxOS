@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.86** (6 December 2026)
+  - Photons scattered in their cells (no grid); far off every other / every fourth point drawn, bigger.
 - **v3.4.85** (6 December 2026)
   - Photons drawn as discs lying on their surface (ellipses by the normal), soft edges, a model's back not drawn.
 - **v3.4.84** (6 December 2026)
