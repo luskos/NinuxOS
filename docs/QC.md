@@ -722,3 +722,6 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 - [x] **Npad, Aparathus, Base, Solitaire at once**: each gets its 32 MB (0x4600000, 0x6800000, 0x8C00000, 0xAE00000), all run.
 - [x] **Engine, Photon light**: 4 rules read (built in), the crate chars at its mark (150 triggers), 50 FPS.
   **Result:** OK in QEMU (-cpu max, 2 GB). To try on the Y520: several programs at once; NET (an old program).
+### v3.4.64 - T126 Photon: no gaps near the eye, metal, spread and heat - tried in QEMU
+- [x] **Photon light**: the near wall whole (no teeth), the barrel with the sky in it, the crate burning at a place and creeping, char left.
+  **Result:** OK in QEMU (-cpu max, 2 GB). To try on the Y520: the same.

@@ -1150,10 +1150,10 @@ sys_picture_points:
         imul rax, rcx
         cqo
         idiv r13
-        inc rax
-        cmp rax, 12
+        add rax, 2                      ; v3.4.64: a little over the spacing, so that neighbours meet
+        cmp rax, 48                     ; (12 left gaps near the eye - a wall close by showed teeth)
         jle .size
-        mov eax, 12
+        mov eax, 48
 .size:
         mov [rsp + 48], rax
         mov rcx, rax

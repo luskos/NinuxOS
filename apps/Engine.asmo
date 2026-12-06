@@ -1289,9 +1289,11 @@ DIG = "0123456789abcdef"
 DIGU = "0123456789ABCDEF"
 # v3.4.63: the rules are small programs - a line each, in the text object `engine_levels` (written in Npad; these
 # when there is none). The ops that move T: add a, set a, cycle a m, fold m, shift s, drop n v, when v W (T
-# crossing v: W becomes W - an action); the ops that colour: tint C k, glow k, season, glint, variant C W.
-OPNAMES = ["", "add", "set", "cycle", "fold", "shift", "drop", "when", "tint", "glow", "season", "glint", "variant"]
-LEVELS_TEXT = "Wet: add -10, drop 100 255, tint 0x18203A 3, glint" + chr(10) + "Autumn: cycle 2 1023, shift 2, season" + chr(10) + "Glow: cycle 12 511, fold 255, glow 3" + chr(10) + "Burn: add 1, when 250 255, tint 0xFF6020 2, variant 0x181410 255" + chr(10)
+# crossing v: W becomes W - an action), spread a (v3.4.64: the action reaches the photons beside it), heat a
+# (T grows once above 0); the ops that colour: tint C k, glow k, season, glint, variant C W.
+OPNAMES = ["", "add", "set", "cycle", "fold", "shift", "drop", "when", "tint", "glow", "season", "glint", "variant",
+           "spread", "heat"]
+LEVELS_TEXT = "Wet: add -10, drop 100 255, tint 0x18203A 3, glint" + chr(10) + "Autumn: cycle 2 1023, shift 2, season" + chr(10) + "Glow: cycle 12 511, fold 255, glow 3" + chr(10) + "Burn: drop 4000 250, heat 3, when 250 255, spread 200, tint 0xFF6020 2, variant 0x181410 255" + chr(10)
 LV = []
 prule = 0
 ltime = 0
@@ -1395,6 +1397,8 @@ def _photon_sow():
             cr = _cos(ROT[i])
             sr = _sin(ROT[i])
             col = COL[i]
+            if k == 0 and MET[i] > 0:   # v3.4.64: metal - the sky in it, the less rough the more (as the faces)
+                col = _mix(col, _sky(), MET[i] * (100 - RGH[i]) // 100 * 6)
             m = 1
             if k != 0:
                 m = 0
@@ -1405,6 +1409,16 @@ def _photon_sow():
             _sow_face(i, 2, -1, sr * m, 0, -cr * m, col)
             _sow_face(i, 2, 1, -sr * m, 0, cr * m, col)
         i = i + 1
+
+
+def _sky():
+    sky = 0x161A2C
+    i = 0
+    while i < len(NAME):
+        if KIND[i] == 5:
+            sky = _shade(COL[i], 420)
+        i = i + 1
+    return sky
 
 
 def _sun():
@@ -1602,6 +1616,22 @@ def _rand():
     return lseed >> 8
 
 
+def _spread(k, r, a):
+    # the k-th living photon, if it has rule r: its T up by a (to 249 at most - it crosses the mark itself)
+    if k < 0 or k >= len(LV):
+        return 0
+    j = LV[k]
+    if picture_at(PP, 11, j) != r:
+        return 0
+    T = picture_at(PP, 9, j)
+    if T < 249:
+        T = T + a
+        if T > 249:
+            T = 249
+        picture_dot(PP, 9, j, T)
+    return 0
+
+
 def _photon_live():
     # a company of the living photons: their T moved on by their rule's ops, a trigger where T crosses its mark,
     # what they show made again (no ray)
@@ -1615,6 +1645,7 @@ def _photon_live():
         T = picture_at(PP, 9, j)
         w = picture_at(PP, 10, j)
         was = T
+        fired = 0
         ops = OPS[r]
         i = 0
         while i < len(ops):
@@ -1636,10 +1667,19 @@ def _photon_live():
                 if _rand() % a == 0:
                     T = b
             elif o == 7:                # when v W: T crossing v upwards - the action: W becomes W
+                fired = 0
                 if was < a and T >= a:
                     w = b
                     picture_dot(PP, 10, j, w)
                     ltrig = ltrig + 1
+                    fired = 1
+            elif o == 13:               # spread a: when it fired, the photons sown beside it (same rule) get T + a
+                if fired == 1:
+                    _spread(k - 1, r, a)
+                    _spread(k + 1, r, a)
+            elif o == 14:               # heat a: T grows by a once it is above 0 (a fire that has caught)
+                if T > 0 and T < 255:
+                    T = T + a
             i = i + 3
         if T < 0:
             T = 0

@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.63 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.64 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1102,6 +1102,13 @@ the formats and the rest we shall think of later." So these three stand before t
   Live: Burn. 50 FPS in QEMU with 6 557 living photons. Next: the rules as sockets of a `type:texture` object (any
   program's), Vatman / the Intel chip running them, more levels than T and W by a list, a trigger's action reaching
   further (a sound, a neighbour's T, a script).
+  v3.4.64 (tried in QEMU): no gaps near the eye - a photon's square is its spacing as seen there + 2, up to 48 dots
+  (12 left a wall close by in teeth); metal on the photons as on the faces (the sky mixed in, the less rough the
+  more - the barrel, the weapon); two ops more: spread a (when a trigger fires, the photons sown beside it, of the
+  same rule, get T + a, up to 249 so they cross the mark themselves) and heat a (T grows by a once above 0). Burn is
+  now `drop 4000 250, heat 3, when 250 255, spread 200, tint ..., variant ...` - it catches at one place by chance
+  and creeps over the crate, charring. "Beside" is the order of sowing (the next along a face's row): a real
+  neighbourhood (the photons within a distance, a grid of cells) is next, then the companies' work in asm.
 
 - [ ] **T127. A memory "zipper" (the owner, 14 October 2026).** "Can a zipper go through the data of a bank and zip it,
   with a database of bit patterns written beforehand ... shortening the information would raise the MT/s." [Claude:
@@ -2240,6 +2247,11 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.64** **T126 Photon: no gaps near the eye, metal on the photons, a trigger that reaches its neighbours (tried in QEMU).**
+A photon is drawn a little over its spacing, up to 48 dots (12 left a wall close by in teeth); the metal of a thing
+takes the sky into its photons as the faces did; two ops more for the rules - spread a (the action of a trigger
+reaches the photons sown beside it) and heat a (T grows once it has caught) - so Burn now catches somewhere on the
+crate by chance and creeps over it, charring as it goes.
 - [ ] **v3.4.63** **A program's own memory 32 MB (was 8) - tried in QEMU; T126: the levels' rules are small programs, T a trigger;
 T199 GICON written.** The kernel gives every program 32 MB of its own (one constant, ARENA_SIZE, in every place
 that knew 8: the arena, its map of pages, its tables, the guards); Npad, Aparathus, Base, Solitaire, Engine run.
@@ -6189,7 +6201,9 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.63):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.64):
+      208. (v3.4.64) Engine, Photon light: walk the eye close to a wall - no gaps; the barrel and the weapon show the sky; the
+crate catches fire at one place and the fire creeps over it, leaving char.
       207. (v3.4.63) Several programs at once (Npad, a game, Engine, Aparathus) - each runs; Engine, Photon light: the crate
 glows hotter and turns to char; an object `engine_levels` written in Npad changes the rules at Engine's start.
       206. (v3.4.62) Engine, Settings - Photon light: drops darken the floor and dry, the far hedge turns orange and brown and

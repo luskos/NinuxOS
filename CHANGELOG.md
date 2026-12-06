@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.64** (5 December 2026)
+  - T126 Photon: no gaps near the eye, metal on the photons, spread and heat - a fire that creeps.
 - **v3.4.63** (5 December 2026)
   - A program's own memory 32 MB (was 8); the colour's levels as small programs in `engine_levels`, T a trigger; T199 GICON written.
 - **v3.4.62** (5 December 2026)
