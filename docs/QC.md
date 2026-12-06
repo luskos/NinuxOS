@@ -752,3 +752,6 @@ No program has a `keys` line yet, so nothing changes until one is given. To try:
 ### v3.4.73 - T126 Photon: the texture sockets live and variant - tried in QEMU
 - [x] **Engine, Photon**: glints come and go over the wet floor (20 s apart: 131 of about 2800 bright dots in the same place); the pickup pulses in patches; console: sockets 1 trigger, 1 live, 1 variant.
   **Result:** OK in QEMU (-cpu max, 2 GB). To try on the Y520: the same.
+### v3.4.74 - T126 Photon: the textures in the Hierarchy, kept with the scene - tried in QEMU
+- [x] **Engine**: Hierarchy, Textures (5) opens - Wet 5625, Autumn 758, Glow 24, Burn 150, Rust 90 photons; Burn in the Inspector: its ops, worn by Crate. Save, Revert: 16 objects, 5 textures (no twice). A scene bringing a texture Engine has not got: added (tried on the functions alone).
+  **Result:** OK in QEMU (-cpu max, 2 GB). To try on the Y520: the same.

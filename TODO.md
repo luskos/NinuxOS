@@ -1,6 +1,6 @@
 # NinuxOS - what is left to do
 
-State on 10 October 2026, project v3.4.73 (everything that is compiled has a source now; the build
+State on 10 October 2026, project v3.4.74 (everything that is compiled has a source now; the build
 writes the version, adds objects, signs).
 Versions: v3.x.xx - a small update raises xx, a big one x. How the work goes: DIRECTIVE.md.
 Order inside a part = importance.
@@ -1147,6 +1147,10 @@ the formats and the rest we shall think of later." So these three stand before t
   shift, drop; in asm, as the trigger's, which takes them all now), `variant: count n, scale k, patch s` - W at the
   sowing: one of n, times k, alike within s spacings. Built in: the wet floor twinkles (live), the pickup glows in
   patches (variant). Next: the textures in Hierarchy and saved with the scene, more levels (X, H) and alpha.
+  v3.4.74 (tried in QEMU): the textures in the Hierarchy - a folder Textures that opens, a row a texture (colour,
+  name, its photons); one clicked: the Inspector shows its ops, sockets, photons and who wears it. Saved with the
+  scene (`texture Name: ops | sockets` lines of engine_scene); a scene read adds the ones Engine has not got. Next:
+  a texture made or changed in the Inspector, more levels (X, H) and alpha.
 
 - [ ] **T127. A memory "zipper" (the owner, 14 October 2026).** "Can a zipper go through the data of a bank and zip it,
   with a database of bit patterns written beforehand ... shortening the information would raise the MT/s." [Claude:
@@ -2301,6 +2305,12 @@ The owner's order of 11 October 2026 for the kernel - 1, 2, 3, 4, 5, 9, 10, 13:
 
 ## Done since v3.0.66, in the order the owner gave (11 October 2026)
 
+- [ ] **v3.4.74** **T126 Photon: the textures in the Hierarchy, kept with the scene (tried in QEMU).** The Hierarchy has a folder
+Textures (how many) that opens with a click: a row a texture of Engine's memory - its colour, its name, how many
+photons wear it (counted at the sowing). A texture clicked shows in the Inspector: its ops, its sockets (each part
+after a |), its photons, the objects that wear it. File: Save keeps the textures in engine_scene too (a line each,
+`texture Name: ops | sockets`); a scene read adds the textures whose names Engine has not got (its own, of
+engine_levels or built in, stay). A new texture sows the photons anew.
 - [ ] **v3.4.73** **T126 Photon: the texture sockets live and variant (tried in QEMU).** A texture's line takes two more sockets after
 a |: `live: ops` - ops on W every step (add, set, cycle, fold, shift, drop; the trigger's socket can use them all
 now too), run in asm by picture_live; `variant: count n, scale k, patch s` - how its photons differ from the start
@@ -6312,7 +6322,10 @@ round on a real machine (docs/TESTS.md, parts C, K - T).
 
 ## To try now (the owner)
 
-- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.73):
+- [ ] **v3.0.93 - v3.0.95, asked by the owner to be reminded of** (the stick written anew with NinuxOS_v3\Puffus.exe; the start must say v3.4.74):
+      218. (v3.4.74) Engine: Hierarchy, Textures (5) - a click opens it: Wet, Autumn, Glow, Burn, Rust with their photons;
+click Burn - the Inspector: its ops, 150 photons, worn by Crate. File: Save, then Revert - the same 16 objects, the
+same 5 textures.
       217. (v3.4.73) Engine, Photon: bright glints come and go over the wet floor; the green pickup pulses in patches, not as
 one. Console: "[levels] ... sockets: 1 trigger, 1 live, 1 variant".
       216. (v3.4.72) Engine, Photon, Lighting on: the ship throws a shadow on the floor, and is not dark on itself. Select a box

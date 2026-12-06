@@ -3,6 +3,8 @@
 Newest first. v2.9.60 and later are written by hand; everything from v2.9.50 down is the text the v2.9.59
 kernel carries in itself.
 
+- **v3.4.74** (5 December 2026)
+  - T126 Photon: the textures in the Hierarchy (a folder, the Inspector shows one) and kept with the scene.
 - **v3.4.73** (5 December 2026)
   - T126 Photon: the texture sockets live (ops on W every step, in asm) and variant (W at the start: count, scale, patch).
 - **v3.4.72** (5 December 2026)

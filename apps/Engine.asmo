@@ -276,15 +276,24 @@ def _scene_text():
             m = "-"
         s = s + " " + str(MET[i]) + " " + str(RGH[i]) + " " + b + " " + t.replace(" ", "_") + " " + m + "\n"
         i = i + 1
+    r = 1
+    while r < len(LTEXT):               # v3.4.74: its textures, a line each - Name: ops | sockets
+        s = s + "texture " + LTEXT[r] + "\n"
+        r = r + 1
     return s
 
 
 def _scene_read(s):
     # the scene from its text: one object a line, 15 values (10 in the scenes of v3.3.40, 14 before v3.4.71: no
     # model); how many were read
+    global STEX
     got = 0
+    STEX = ""
     for one in s.split("\n"):
         p = one.split(" ")
+        if one[0:8] == "texture ":
+            STEX = STEX + one[8:len(one)] + "\n"
+            p = []
         if len(p) == 10 or len(p) == 14 or len(p) == 15:
             if got == 0:
                 _clear()
@@ -787,8 +796,11 @@ def _show_tree():
     text(x + 10, y + 3, "HIERARCHY", _c("text_dim"))
     text(x + LWW - 30, y + 3, "...", _c("text_dim"))
     rows = (h - 22 - 30) // 20
+    nt = len(NAME) + len(FOLDERS) + 1
+    if topen == 1:
+        nt = nt + len(LEVELS) - 1
     i = 0
-    while i < len(NAME) + len(FOLDERS) and i < rows:
+    while i < nt and i < rows:
         ry = y + 26 + i * 20
         if i < len(NAME):
             if i == sel:
@@ -800,10 +812,30 @@ def _show_tree():
                 bw = len(BADGE[i]) * 8 + 8
                 fill_round(x + LWW - 10 - bw, ry + 1, bw, 15, _c("panel_hi"), 7)
                 text(x + LWW - 6 - bw, ry, BADGE[i], _c("text_dim"))
-        else:
+        elif i < len(NAME) + len(FOLDERS):
             f = FOLDERS[i - len(NAME)]
             fill(x + 12, ry + 4, 10, 8, _c("text_dim"))
             text(x + 26, ry, f, _c("text_dim"))
+        elif i == len(NAME) + len(FOLDERS):
+            # v3.4.74: the textures of Engine's memory - a folder that opens
+            fill(x + 12, ry + 4, 10, 8, _c("accent"))
+            text(x + 26, ry, "Textures (" + str(len(LEVELS) - 1) + ")", _c("text"))
+            a = ">"
+            if topen == 1:
+                a = "v"
+            text(x + LWW - 20, ry, a, _c("text_dim"))
+        else:
+            r = i - len(NAME) - len(FOLDERS)
+            if r == tsel and sel == tsel_obj:
+                fill(x + 2, ry - 2, LWW - 4, 20, _c("panel_hi"))
+                fill(x + 2, ry - 2, 3, 20, _c("accent"))
+            fill(x + 30, ry + 4, 8, 8, _tex_col(r))
+            text(x + 44, ry, LEVELS[r], _c("text"))
+            if r < len(RCNT) and RCNT[r] > 0:
+                s = str(RCNT[r])
+                bw = len(s) * 8 + 8
+                fill_round(x + LWW - 10 - bw, ry + 1, bw, 15, _c("panel_hi"), 7)
+                text(x + LWW - 6 - bw, ry, s, _c("text_dim"))
         i = i + 1
     fy = y + h - 26
     fill(x, fy, LWW, 26, _c("ground"))
@@ -829,6 +861,52 @@ def _slider(x, y, w, v):
     fill_round(x + w * v // 100 - 6, y + 3, 12, 12, _c("accent"), 6)
 
 
+def _show_texture(x, y):
+    # v3.4.74: a texture of Engine's memory - its line (its ops, then its sockets), its photons, who wears it
+    r = tsel
+    text(x + 10, y + 28, LEVELS[r], _c("text"))
+    text(x + RWW - 66, y + 28, "Texture", _c("accent"))
+    fill_round(x + RWW - 90, y + 30, 14, 12, _tex_col(r), 3)
+    y = _section(x, y + 50, "OPS AND SOCKETS", "")
+    cw = (RWW - 20) // 8
+    bottom = BY + BH - 20
+    first = 1
+    for part in LTEXT[r].split("|"):
+        q = part
+        if first == 1:
+            w = q.split(":")
+            if len(w) >= 2:
+                q = w[1]
+        while len(q) > 0 and q[0:1] == " ":
+            q = q[1:len(q)]
+        col = _c("text")
+        if first == 0:
+            col = _c("accent")
+        while len(q) > 0 and y < bottom:
+            text(x + 10, y, q[0:cw], col)
+            q = q[cw:len(q)]
+            y = y + 18
+        y = y + 4
+        first = 0
+    if y < bottom - 60:
+        y = _section(x, y + 4, "PHOTONS", "")
+        n = 0
+        if r < len(RCNT):
+            n = RCNT[r]
+        text(x + 10, y, str(n) + " wear it (Photon)", _c("text"))
+        y = y + 22
+    if y < bottom - 40:
+        y = _section(x, y + 4, "WORN BY", "")
+        i = 0
+        while i < len(NAME) and y < bottom:
+            if _rule_of(i) == r:
+                fill(x + 12, y + 4, 8, 8, COL[i])
+                text(x + 26, y, NAME[i], _c("text"))
+                y = y + 20
+            i = i + 1
+    return 1
+
+
 def _show_inspector():
     if show_right == 0:
         return 0
@@ -837,6 +915,8 @@ def _show_inspector():
     fill(x, y, RWW, BH, _c("panel"))
     fill(x, y, RWW, 22, _c("ground"))
     text(x + 10, y + 3, "INSPECTOR", _c("text_dim"))
+    if tsel > 0 and tsel < len(LEVELS) and sel == tsel_obj:
+        return _show_texture(x, y)
     if sel >= len(NAME):
         return 0
     text(x + 10, y + 28, NAME[sel], _c("text"))
@@ -1295,6 +1375,12 @@ shi = 0
 # tag of the thing (Component - Live: Wet / Autumn / Glow); a new kind of level is a rule more in _level and a name
 # in LEVELS. The levels live a company a frame, as the light does - on the photons, not on the screen's dots.
 LEVELS = [""]
+LTEXT = [""]                            # v3.4.74: each texture's own line (shown in the Inspector, kept with the scene)
+RCNT = []                               # v3.4.74: how many photons wear each texture (counted at the sowing)
+STEX = ""                               # v3.4.74: the textures a scene brought, till Engine's own are read
+topen = 0                               # v3.4.74: the folder Textures open in the Hierarchy
+tsel = 0                                # the texture shown in the Inspector (0: the object)
+tsel_obj = -1                           # ... while this object is the one selected
 OPS = [[]]
 TRIG = [[]]                             # v3.4.67: a texture's socket trigger (its ops on W), [] for none
 LIVEW = [[]]                            # v3.4.73: its socket live - ops on W every step
@@ -1323,7 +1409,7 @@ lseed = 12345
 
 def _skey():
     # the scene alone: every thing, the floor's tiles, the light switch
-    k = tile * 53 + len(NAME) * 59 + lighting * 41 + grid * 43 + tab * 31
+    k = tile * 53 + len(NAME) * 59 + lighting * 41 + grid * 43 + tab * 31 + len(LEVELS) * 61
     i = 0
     while i < len(NAME):
         k = (k * 31 + OX[i] * 3 + OY[i] * 5 + OZ[i] * 7 + SX[i] + SY[i] * 13 + SZ[i] * 19 + ROT[i] * 23) & 0xFFFFFFF
@@ -1350,6 +1436,8 @@ def _sow(x, y, z, col, nx, ny, nz):
     picture_dot(PP, 7, pn, nz)
     picture_dot(PP, 8, pn, -1)
     picture_dot(PP, 9, pn, 0)
+    if prule > 0 and prule < len(RCNT):
+        RCNT[prule] = RCNT[prule] + 1
     if prule > 0 and prule < len(VARW):
         q = VARW[prule]
         if len(q) == 3 and q[0] > 0:  # v3.4.73: the socket variant - W one of count, times scale, in patches
@@ -1499,6 +1587,10 @@ def _photon_sow():
     global pn, PP, prule, powner
     while len(LV) > 0:
         LV.pop()
+    while len(RCNT) > 0:
+        RCNT.pop()
+    while len(RCNT) < len(LEVELS):
+        RCNT.append(0)
     if PP == 0:
         PP = picture(13, PMAX)            # v3.4.72: a 13th - whose (the object's number + 1)
     pn = 0
@@ -1671,6 +1763,7 @@ def _levels_read(s):
     while len(LEVELS) > 1:
         LEVELS.pop()
         OPS.pop()
+        LTEXT.pop()
         TRIG.pop()
         LIVEW.pop()
         VARW.pop()
@@ -1700,6 +1793,34 @@ def _ops_of(s):
                 ops.append(a)
                 ops.append(b)
     return ops
+
+
+def _tex_merge():
+    # v3.4.74: the textures a scene brought - those whose names Engine has not got are added (Engine's own, of
+    # engine_levels or built in, stay as they are)
+    global STEX
+    n = 0
+    for line in STEX.split("\n"):
+        q = line.split("|")[0].split(":")
+        if len(q) == 2:
+            name = q[0].replace(" ", "")
+            if name != "" and _level_no(name) == 0:
+                n = n + _levels_add(line)
+    STEX = ""
+    if n > 0:
+        _log("[levels] " + str(n) + " textures came with the scene")
+    return n
+
+
+def _tex_col(r):
+    # the colour a texture is seen by: its first tint or variant, else a grey
+    ops = OPS[r]
+    i = 0
+    while i < len(ops):
+        if ops[i] == 8 or ops[i] == 12:
+            return ops[i + 1]
+        i = i + 3
+    return 0x808890
 
 
 def _var_of(s):
@@ -1735,6 +1856,7 @@ def _levels_add(s):
             name = q[0].replace(" ", "")
             if len(name) > 0 and name[0:1] != "#":
                 LEVELS.append(name)
+                LTEXT.append(line)
                 OPS.append(_ops_of(q[1]))
                 tr = []
                 lv = []
@@ -2240,6 +2362,7 @@ def _act(t):
     elif t == "Open" or t == "Revert":
         s = load_text("engine_scene")
         if s != "" and _scene_read(s) > 0:
+            _tex_merge()
             sel = 0
             scene_name = "engine_scene"
             _log("[scene] read: engine_scene, " + str(len(NAME)) + " objects")
@@ -2430,7 +2553,7 @@ def _tick():
 
 def _click(mx, my):
     # what a click means; 1 if the whole window wants drawing again, 2 the view only
-    global sel, tab, open_menu
+    global sel, tab, open_menu, topen, tsel, tsel_obj
     if open_menu >= 0:                  # a menu is open: an item of it, or it closes
         items = ITEMS[open_menu]
         m = open_menu
@@ -2480,12 +2603,22 @@ def _click(mx, my):
         i = (my - (BY + 24)) // 20
         if i >= 0 and i < len(NAME):
             sel = i
+            tsel = 0
             return 1
         if i >= len(NAME) and i < len(NAME) + len(FOLDERS):
             _log("[folder] " + FOLDERS[i - len(NAME)] + ": folders open next (T126)")
             return 1
+        if i == len(NAME) + len(FOLDERS):
+            topen = 1 - topen               # v3.4.74: the folder Textures opened, closed
+            return 1
+        r = i - len(NAME) - len(FOLDERS)
+        if topen == 1 and r >= 1 and r < len(LEVELS):
+            tsel = r
+            tsel_obj = sel
+            _log("[levels] the texture " + LEVELS[r] + ": " + LTEXT[r])
+            return 1
         return 0
-    if show_right == 1 and mx >= RX and sel < len(NAME):
+    if show_right == 1 and mx >= RX and sel < len(NAME) and (tsel == 0 or sel != tsel_obj):
         return _click_inspector(mx, my)
     return 0
 
@@ -2668,6 +2801,7 @@ def open(sw, sh):
         s = LEVELS_TEXT
         src = "built in"
     _log("[levels] " + str(_levels_read(s)) + " rules of the colour's levels (" + src + ")")
+    _tex_merge()
     nt = 0
     nlv = 0
     nva = 0

@@ -169,6 +169,10 @@ docs/QC.md, събрани по **програма** (не по версия) и
    и си отиват; зелената аптечка пулсира на петна, а не цялата наведнъж. В конзолата: "sockets: 1 trigger,
    1 live, 1 variant".  →
 
+2.11х **Текстури в Hierarchy** [v3.4.74] - Engine: долу в Hierarchy има папка Textures (5); клик я отваря -
+   Wet, Autumn, Glow, Burn, Rust, всяка с цвят и брой фотони. Клик на Burn: в Inspector-а са операциите ѝ,
+   фотоните и Crate (кой я носи). File: Save, после Revert - същите 16 обекта и същите 5 текстури.  →
+
 2.12 **`switches`** [v3.4.43, T82] - три нови реда: IBPB, STIBP, SSBD (има ли ги процесорът, ON / off). `switches
    leaks` - STIBP и SSBD стават ON (където ги има), `switches leaks off` - off. Нищо не спира.  →
 
